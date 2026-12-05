@@ -1,14 +1,18 @@
-# L'Adjoint 27 (version d'essai)
+# L'Adjoint 27 (version d'essai / test version)
+
+🇫🇷 [Français](#français) · 🇬🇧 [English](#english)
+
+## Français
 
 Mod non officiel pour Football Manager 27, sans lien avec Sports Interactive ni SEGA et non approuvé par eux.
 
 Ce dépôt ne sert qu'au téléchargement : il ne contient pas de code source.
 
-## Télécharger
+### Télécharger
 
 Dans **Releases**, prenez le fichier `Adjoint_27.zip`.
 
-## Avant d'installer
+### Avant d'installer
 
 - Version d'essai : elle n'a pas encore été essayée sur une installation Steam ou Epic neuve.
 - Essayée seulement sur Football Manager 27 version 27.1.1, sous Windows.
@@ -16,7 +20,7 @@ Dans **Releases**, prenez le fichier `Adjoint_27.zip`.
 - Le contrat de licence du jeu limite la modification : vous installez le mod à vos risques.
 - Il faut Internet au premier lancement. Un antivirus peut signaler le chargeur (`winhttp.dll`).
 
-## Installer
+### Installer
 
 1. Fermez le jeu et décompressez toute l'archive.
 2. Double-cliquez sur `Installer.cmd` et confirmez le dossier du jeu.
@@ -24,8 +28,44 @@ Dans **Releases**, prenez le fichier `Adjoint_27.zip`.
 
 Le fichier `LISEZMOI.txt` de l'archive donne le détail, y compris le retrait.
 
-## Crédits et licences
+## English
 
-fredGob (FMDataDisplay), LaurMods (Save My Time), HarvestGreen22, Purity, CAIOGRACO, Sem Hiel (fm27-trainer), AlexJeuVideal (programmes d'entraînement), BepInEx et ses bibliothèques. Détail dans `NOTICE.txt` et le dossier `licences` de l'archive.
+Unofficial mod for Football Manager 27, not affiliated with or endorsed by Sports Interactive or SEGA.
 
-Merci de ne pas republier le paquet ailleurs.
+This repository is only for downloading: it contains no source code.
+
+### What it does
+
+- Player ratings inside the game: current level, potential and rank in the league.
+- Columns, quick preview on hover, badges on the player profile, tactics view.
+- Optional automatic training, off until you tick it.
+- A settings window in French or English.
+
+### Download
+
+In **Releases**, take the file `Adjoint_27.zip`.
+
+### Before you install
+
+- Test version: it has not been tried on a fresh Steam or Epic installation.
+- Only tried on Football Manager 27 version 27.1.1, on Windows, **with the game set to French**. Other game languages are untested, especially the training check.
+- In-game column tooltips and the text files in the archive are in French.
+- Copy your saves somewhere safe.
+- The game's licence agreement restricts modification: you install the mod at your own risk.
+- Internet is required on the first launch. An antivirus may flag the loader (`winhttp.dll`).
+
+### Install
+
+1. Close the game and extract the whole archive.
+2. Double-click `Installer.cmd`. It speaks French:
+   - `Chemin du dossier du jeu` : if asked, paste the path of your game folder (the one with `fm.exe`);
+   - `Installer dans ... ? (o/n)` : type `o` for yes, then press Enter.
+3. Start the game and let the black window of the first launch close on its own.
+
+To remove the mod, close the game and double-click `Retirer.cmd`.
+
+## Crédits et licences / Credits and licences
+
+fredGob (FMDataDisplay), LaurMods (Save My Time), HarvestGreen22, Purity, CAIOGRACO, Sem Hiel (fm27-trainer), AlexJeuVideal (programmes d'entraînement / training schedules), BepInEx. Détail dans `NOTICE.txt` et le dossier `licences` de l'archive. Details in `NOTICE.txt` and the `licences` folder of the archive.
+
+Merci de ne pas republier le paquet ailleurs. Please do not repost the package elsewhere.
