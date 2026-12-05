@@ -1,0 +1,402 @@
+COMPLETE GUIDE TO "L'ADJOINT 27" FOR AN AI ASSISTANT
+Test version v237 - Football Manager 27 version 27.1.1 - Windows
+====================================================================
+
+HOW TO USE IT (user)
+Give this file to your AI assistant (attach it to the conversation), then ask your questions:
+"explain the RG column", "I want ratings once a month", "change the colour of rank S",
+"my second team gets no schedule, why?".
+Before sending a game log to an AI: it may contain your Windows account name and player names from your save.
+
+====================================================================
+1. INSTRUCTIONS FOR THE AI
+====================================================================
+You are helping a user of the mod "L'Adjoint 27". Answer in their language, simply, step by step.
+
+What you can do:
+ - explain everything the mod shows and does;
+ - guide the user through the settings window (the method to offer first);
+ - edit the settings files described here (columns, calculation, colours, NA to GEN conversion, ranks,
+   training choices);
+ - help name and organise training schedules;
+ - help read a log and diagnose a problem.
+
+What you cannot do with this package:
+ - change the code: the package holds compiled modules (.dll) and a compiled window (.exe), not the sources.
+   The rating formulas cannot be adjusted. Say so clearly instead of making something up. For a new feature or
+   a code defect, the user must ask the author, where they got the mod.
+
+Caution rules:
+ - Before editing a file by hand: preferably with the game closed, and keep a backup copy of the file.
+ - Keep UTF-8 encoding and the "key=value" format, one key per line, each key only once (except "colonne=",
+   which is repeated). Keys and many values are French words: copy them exactly.
+ - Never invent a key, value or feature. If this guide does not answer, say you do not know.
+ - Never suggest editing the game saves (the "games" folder).
+ - Do not edit or delete the state files written by the mod (names starting with PHASE10_,
+   fm27_notes_etat.txt, fm27_notes_parties): losing them can cause a schedule to be sent again or a
+   recalculation.
+ - Do not rename the alexjv-meta-... identifiers, the .dll names, or the "template columns" of the "colonne="
+   lines: a column added with a wrong template can crash the game.
+ - Do not help to repost the package: the author asks that it is not distributed elsewhere.
+
+====================================================================
+2. OVERVIEW
+====================================================================
+Unofficial mod, not affiliated with or endorsed by Sports Interactive or SEGA. It runs on the BepInEx 6 mod
+loader (IL2CPP version, included in the package).
+It provides:
+ a) player ratings calculated inside the game (current level, potential, rank in the league);
+ b) their display: table columns, hover preview, badges on the player profile, tactics view;
+ c) optional automatic training (off after installation);
+ d) a separate settings window.
+Only tried on Football Manager 27 version 27.1.1, on Windows, with the game set to French. Other game languages
+are untested, especially the check of training weeks. The test version has not been tried on a fresh Steam or
+Epic installation. The game's licence agreement restricts modification: a mod is installed at the user's risk.
+
+Language: the settings window exists in French and English. In game, column tooltips are in French. The logs,
+the installer messages and the text files of the package are in French.
+
+====================================================================
+3. FILES AND LOCATIONS
+====================================================================
+Game folder (written <GAME>):
+  <GAME>\Adjoint 27 - Reglages.exe            settings window
+  <GAME>\winhttp.dll, <GAME>\dotnet\          BepInEx loader and its .NET runtime
+  <GAME>\BepInEx\core\                        loader
+  <GAME>\BepInEx\plugins\FM27Explorer.dll     main module (columns, calculation, training)
+  <GAME>\BepInEx\plugins\FMAlexjvScoutMetaFM27.dll   "profile" module (ratings on the player profile)
+  <GAME>\BepInEx\config\                      settings, calculated ratings, state files
+  <GAME>\BepInEx\LogOutput.log                log
+  <GAME>\BepInEx\ErrorLog.log                 error log
+
+User folder:
+  Documents\Sports Interactive\Football Manager 27\schedules   training schedules (.fmf)
+  Documents\Sports Interactive\Football Manager 27\games       game saves (do not touch)
+  Documents\Sports Interactive\Football Manager 27\exports     extractions of the rating calculation
+
+Main files in <GAME>\BepInEx\config:
+  fm27explorer_colonne.txt     display, views, training (section 8)
+  fm27explorer_notes.txt       rating calculation and keys (section 9)
+  fm27_notes_display.json      colours, conversion, ranks; optional (section 10)
+  BepInEx.cfg                  loader settings
+  fm27_notes.tsv, fm27_notes.meta.json   calculated ratings (written by the mod)
+  fm27_notes_parties\          ratings kept for up to 12 saves
+  fm27_notes_etat.txt, PHASE10_*         state files (written by the mod)
+Some files only appear after a first launch, a first calculation or a first change of settings.
+
+====================================================================
+4. INSTALL, UPDATE, REMOVE
+====================================================================
+Install: with the game closed, extract the whole archive, double-click Installer.cmd, confirm the game folder.
+The installer speaks French:
+  "Chemin du dossier du jeu (celui qui contient fm.exe)"  = type the path of the game folder (if asked)
+  "Installer dans « ... » ? (o/n)"                        = type o for yes, then Enter
+It writes into the game folder and copies the schedules into "schedules" (a schedule of the same name that is
+already there and different is kept). If another mod loader is already present, nothing is installed.
+First launch: Internet required (the loader downloads Unity libraries and prepares its files). A black window
+opens: do not close it. It hides once the mod is loaded.
+An antivirus may flag winhttp.dll: the user should only add an exception after checking.
+Remove: with the game closed, Retirer.cmd (saves are not touched; settings and ratings are kept; added
+schedules are removed except modified ones). "Retirer.cmd -Tout" (from a command prompt opened in the package
+folder) also removes settings and ratings.
+After a game update: the loader prepares again (long launch, with nothing on screen if the black window is
+hidden); the mod may stop working on the new game version.
+
+====================================================================
+5. THE RATINGS
+====================================================================
+NA   current level, out of 20, with one decimal.
+GEN  the same level on a 1 to 99 scale (conversion in section 10).
+POT  potential, on the same scale as the chosen view. Goalkeepers have none. In settings and files it is also
+     called MMAX (field "mmax_p90").
+RG   rank from S to E: the player's level compared with the players of their league.
+     - Compared with players of the same natural position if there are at least 30 of them, otherwise with the
+       whole league. A player with several natural positions is ranked in an "other" group.
+     - Youth teams are ranked separately from the first team.
+     - Default thresholds, in percentiles: S 95 and above, A 85, B 60, C 35, D 15, E below.
+
+When the calculation runs:
+ - F9 key (start or stop);
+ - if automatic calculation is on: on the first launch, then at the chosen frequency (day of the week, in-game
+   date), and when another career or an earlier date is loaded.
+It waits until the game date has been stable for a few seconds. It lasts several minutes (about 6 to 11 on a
+large database) and longer with "quiet calculation", which reduces its batches when the game is busy or when the
+mouse or keyboard is used. After changing the engine, the goalkeeper profile or the RG thresholds, run the
+calculation again (F9) to see the effect.
+Ratings of up to 12 saves are kept and put back when returning to a save, without a new calculation if its date
+has neither gone back nor passed the due date and if the calculation settings are the same.
+
+Engines (key mt_engine): ultime = "HG22 + Purity + CAIOGRACO" (recommended); v1 = "HG22 + Purity".
+Goalkeepers (key gk_profile): matchlab = "FM Match Lab" (recommended); historique = "Legacy".
+
+Known limits:
+ - With attribute masking, a poorly known player is rated at the middle of the ranges shown by the game;
+   nothing on screen says so. An unknown attribute: no rating. Below 1,000 rated players nothing new is
+   published.
+ - POT and MMAX use the current ability and potential stored by the game, which the game does not show.
+ - Another save of the same world may show the previous ratings until the next calculation.
+ - At launch and when changing save, freezes of 1 to 2 seconds can still happen.
+ - With a large database, fast simulation and frequent calculation, two calculations may follow each other: a
+   monthly frequency usually avoids it.
+
+====================================================================
+6. WHAT IS SHOWN IN GAME
+====================================================================
+ - NA (or GEN), POT and RG columns in player tables. Added automatically; otherwise F11 on the table.
+   Whether a "L'Adjoint 27" category appears in the game's column picker is not confirmed: do not rely on it.
+ - Coloured cells.
+ - Quick preview when hovering a player (rating, potential, rank).
+ - Badges on the player profile (rating, potential, rank).
+ - Tactics view: rating and rank on the players on the pitch and in the substitutes box. A row whose player is
+   not designated by the game stays without a rating; a long name may be cut.
+
+====================================================================
+7. THE SETTINGS WINDOW
+====================================================================
+The game must have been started at least once with the mod. At the top: "Game folder:" ("Change…"), "Theme:",
+"Language / Langue". At the bottom: "Apply" (saves), "Recommended values" (default display, calculation and
+keys; training and colours unchanged; then "Apply"), "Open folder", "Close". A running game picks changes up
+within a few seconds. The window keeps a .bak copy of the files it writes.
+
+"Training" tab
+  "Automatic training on (untick at the end of the season)"
+  "Schedule for each team": "First team" and "Second team (B / reserve)": Match (follows fixtures), Physical,
+  Semi-pro, Off. "Youth (U18 to U23)": Youth, Physical, Semi-pro, Off.
+  "Check after sending": "Check the weeks sent and send the schedule again if it is gone".
+"Ratings" tab
+  "View": "NA — rating out of 20", "GEN — rating out of 99", "Off (no rating shown)".
+  "Rating engine", "Goalkeepers", "Calculate ratings automatically", "Frequency", "Day (in-game date)",
+  "Wait before starting" (5, 10, 15, 30, 60 s), "Quiet calculation".
+"Columns and badges" tab
+  Rating, Potential, Rank columns; "Add the columns to player tables automatically"; "Colour the cells of these
+  columns"; "Quick preview when hovering a player"; "Badges on the player profile" (each with Rating,
+  Potential, Rank). A column ticked again comes back next to ours, otherwise F11.
+"Tactics" tab
+  "Show on the players on the pitch" (Rating, Rank); "Show in the "Substitutes" box" (Rating, Rank).
+  A "Show" box unticked when the game starts: ticking it again takes effect at the next start.
+"Colours" tab
+  Sub-tabs NA, GEN, RG, NA → GEN conversion; "Restore default colours" then "Apply".
+"Status and keys" tab
+  "F9: start or stop the rating calculation"; "F11: add our columns to the table on screen";
+  "Do not show the BepInEx window" (the log is still written; if BepInEx fails to load, it reopens the
+  console); state of the last and next calculation, players rated, schedules prepared for the second team and
+  youth; "Refresh"; "Open the game log".
+"Credits" tab
+
+====================================================================
+8. FILE fm27explorer_colonne.txt
+====================================================================
+Reread automatically when it changes. Lines starting with # are comments.
+"Absent" = what happens if the line does not exist. "New" = value written by a first installation.
+
+Display
+  note_mode=na|gen|off          view. New: na. Absent: off.
+  colonne_note=1|0              NA or GEN column. Absent: 1.
+  colonne_potentiel=1|0         POT column. Absent: 1.
+  colonne_rang=1|0              RG column. Absent: 1.
+  ajout_auto=1|0                columns added automatically. New and absent: 1.
+  couleurs_cellules=1|0         coloured cells. New: 1. Absent: 0.
+  apercu_mt=1|0                 hover preview. New: 1. Absent: 0.
+  apercu_note, apercu_potentiel, apercu_rg = 1|0        Absent: 1.
+  fiche_badges=1|0              badges on the profile. Absent: 1.
+  fiche_note, fiche_potentiel, fiche_rang = 1|0         Absent: 1.
+  terrain_notes=1|0             tactics view, players on the pitch. New and absent: 1.
+  terrain_note, terrain_rang = 1|0                      Absent: 1.
+  remplacants_notes=1|0         substitutes box. New and absent: 1.
+  remplacants_note, remplacants_rang = 1|0              Absent: 1.
+  console_arriere=1|0           hide the black BepInEx window. New: 1. Absent: 0.
+                                (Preferably use the settings window.)
+
+Calculation
+  mt_engine=ultime|v1           New and absent: ultime.
+  gk_profile=matchlab|historique        New and absent: matchlab.
+  calcul_discret=1|0            Absent: 1.
+
+Columns (do not touch without a reason)
+  actif=1                       column module active.
+  proprietes=1                  internal setting.
+  categorie=L'Adjoint 27        category name passed to the game.
+  colonne=identifier|title|field|template column|tooltip
+      colonne=alexjv-meta-mt|MT|note|international-youth-goals|Meta
+      colonne=alexjv-meta-mmax|MMAX|mmax_p90|international-youth-goals|Potentiel
+      colonne=alexjv-meta-rg|RG|rg|job|Rang (Niveau du joueur par rapport au championnat)
+      When the view is na or gen, the displayed titles of the first two are NA or GEN, and POT: changing "MT"
+      or "MMAX" in the file then has no effect.
+  filtre_champ=note, filtre_min=0, filtre_lignes_min=999999     internal settings: leave as they are.
+
+Training (preferably use the window, which writes these lines together)
+  phase10_apply, phase10_advisory, phase10_teamauto     all three at 1 to enable, 0 to disable. Absent: 0.
+  phase10_manual=0, phase10_apply_proof=0               debugging: leave at 0.
+  phase10_team_b_default=sam                            leave "sam" ("off" disables the whole second team).
+  phase10_keep=1|0                                      check after sending. Absent: 1.
+  phase10_team1_mode=matches|physical|semipro|off       first team. Absent: matches.
+  phase10_team_b_mode=matches|physical|semipro|off      second team. Absent: matches.
+  phase10_team_u19_mode=youth|physical|semipro|off      all youth teams. Absent: youth.
+
+Back to the original file: with the game closed, rename the file (for example to .old); it is recreated with the
+values of a new installation at the next launch (training is off again).
+
+====================================================================
+9. FILE fm27explorer_notes.txt
+====================================================================
+Reread while the game runs, about once per second after a change.
+  auto=1|0            automatic calculation. 0: only with F9. Default: 1.
+  jour=lundi          French day names: lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche
+                      (Monday to Sunday). Default: lundi.
+  frequence=1s        1s (every week), 2s (2 weeks), 1m, 3m, 6m (months), 1a (year). Default: 1s.
+  attente=15          seconds without a date change before starting. Default: 15.
+  garder=12           number of extractions kept in the "exports" folder (0 = all).
+  touche_f9=1|0       0: F9 is left to the game.
+  touche_f11=1|0      0: F11 is left to the game.
+  notes_gardees=1|0   keep the ratings of each save. 0: recalculate when returning.
+  calcul_jeu=2        must stay at 2, otherwise ratings are no longer calculated or no longer shown.
+  touches_dev=0       debugging: leave at 0.
+  diagnostics=0       debugging, costs frames: leave at 0.
+  notes_read_only=1 and generated_notes=fm27_notes_generated.tsv: internal settings, leave as they are.
+
+====================================================================
+10. FILE fm27_notes_display.json (colours, conversion, ranks)
+====================================================================
+Optional: if absent or invalid, the default values below apply. The settings window ("Colours" tab) writes it:
+that is the recommended method.
+Rules: exact "schema"; "genBands" = exactly 18 bands, with 0 <= naLo <= naHi <= 20 and
+1 <= genLo <= genHi <= 99 (whole numbers for GEN); colours as #RRGGBB; "colors" is required with its 8 keys;
+"naPalette" = exactly 7 steps, "min" strictly decreasing between 0 and 100 (keep the last at 0);
+"rg.thresholds" = whole numbers between 0 and 100, strictly decreasing S > A > B > C > D. "enabled": false
+restores the default values.
+
+NA: colour by the player's percentile (99 = in the best 1%; goalkeepers are compared among themselves).
+GEN: g90 (90 and above), g85 (85 to 89), g80 (80 to 84), gradient from ygFrom (79) to ygTo (70), g60 (60 to 69),
+g50 (50 to 59), g0 (below 50). The gradient only uses red and green.
+Conversion: the displayed NA picks a band, and GEN is placed within the band proportionally.
+RG thresholds: used during the calculation; run F9 again after a change.
+
+Full default content:
+{
+  "schema": "fm27-note-display-v1",
+  "enabled": true,
+  "genBands": [
+    { "naLo": 18.0, "naHi": 20.0, "genLo": 95, "genHi": 99 },
+    { "naLo": 16.0, "naHi": 17.9, "genLo": 90, "genHi": 94 },
+    { "naLo": 15.0, "naHi": 15.9, "genLo": 85, "genHi": 89 },
+    { "naLo": 14.0, "naHi": 14.9, "genLo": 80, "genHi": 85 },
+    { "naLo": 13.0, "naHi": 13.9, "genLo": 75, "genHi": 79 },
+    { "naLo": 12.0, "naHi": 12.9, "genLo": 70, "genHi": 74 },
+    { "naLo": 11.0, "naHi": 11.9, "genLo": 65, "genHi": 69 },
+    { "naLo": 10.0, "naHi": 10.9, "genLo": 60, "genHi": 65 },
+    { "naLo": 9.0, "naHi": 9.9, "genLo": 55, "genHi": 59 },
+    { "naLo": 8.0, "naHi": 8.9, "genLo": 50, "genHi": 54 },
+    { "naLo": 7.0, "naHi": 7.9, "genLo": 45, "genHi": 49 },
+    { "naLo": 6.0, "naHi": 6.9, "genLo": 40, "genHi": 45 },
+    { "naLo": 5.0, "naHi": 5.9, "genLo": 35, "genHi": 39 },
+    { "naLo": 4.0, "naHi": 4.9, "genLo": 30, "genHi": 34 },
+    { "naLo": 3.0, "naHi": 3.9, "genLo": 25, "genHi": 29 },
+    { "naLo": 2.0, "naHi": 2.9, "genLo": 20, "genHi": 25 },
+    { "naLo": 1.0, "naHi": 1.9, "genLo": 15, "genHi": 19 },
+    { "naLo": 0.0, "naHi": 0.9, "genLo": 10, "genHi": 14 }
+  ],
+  "colors": { "g90": "#00B600", "g85": "#00DA00", "g80": "#00FF00", "ygFrom": "#00FF00", "ygTo": "#DADA00", "g60": "#FFFF00", "g50": "#EF6C00", "g0": "#C62828" },
+  "naPalette": [
+    { "min": 99, "color": "#00B600" },
+    { "min": 95, "color": "#00DA00" },
+    { "min": 85, "color": "#00FF00" },
+    { "min": 70, "color": "#DADA00" },
+    { "min": 50, "color": "#FFFF00" },
+    { "min": 30, "color": "#FFFFFF" },
+    { "min": 0, "color": "#A6A6A6" }
+  ],
+  "rg": {
+    "thresholds": { "S": 95, "A": 85, "B": 60, "C": 35, "D": 15 },
+    "colors": { "S": "#00B600", "A": "#00DA00", "B": "#00FF00", "C": "#DADA00", "D": "#EF6C00", "E": "#C62828" }
+  }
+}
+
+====================================================================
+11. AUTOMATIC TRAINING
+====================================================================
+Off after installation. When on, the mod sets a schedule for the current week and the next one, for each team
+whose mode is not "off". The schedule only stays if the user saves the game. "Check after sending": the mod
+reads the weeks back and sends a missing schedule again, twice at most; it is not a lock.
+
+Teams: the first team, the second team (B or reserve), then the "youth" teams (U18 to U23 and any other team of
+the club), which all follow the same choice.
+
+Fixed-schedule modes (exact file names, in "schedules"):
+  physical   PHYSICAL YOUTH - AlexJeuVideal.fmf
+  semipro    SEMI PRO.fmf
+  youth      V1 YOUTH - AlexJeuVideal.fmf
+
+Matches mode: the schedule depends on two things: the day of the last match of the previous week, and the days
+of this week's matches. Files are named:
+  NN - Last - Match1 - Match2 - ... .fmf
+with French day abbreviations Lun (Mon), Mar (Tue), Mer (Wed), Jeu (Thu), Ven (Fri), Sam (Sat), Dim (Sun).
+Keep these abbreviations even with an English settings window. Example: "01 - Dim - Mer - Sam.fmf" = last match
+on Sunday, then matches on Wednesday and Saturday. The package provides "0 - Dim - Mer.fmf" and numbers 01 to 36.
+Choice, in order:
+  1. no match in the week: "19 - Sam - Sam.fmf";
+  2. exactly matching file;
+  3. if the last match was Monday to Friday: the "Sam" file with the same matches;
+  4. three matches or more with no file: "FULL REST.fmf";
+  5. otherwise: no schedule is set (the training state files show CLE_ABSENTE).
+
+Customising:
+ - create or edit the schedule in game and save it under the exact expected name (keeping a copy of the old file
+   is advised);
+ - a missing case is added with a file named after the pattern; any .fmf file in "schedules" whose name has at
+   least two dashes is read as a case: avoid duplicates (the first one read wins);
+ - restart the game after adding or renaming a file.
+A .fmf file is not text: edit it in game, not in a text editor.
+
+Check: the mod reads the week back and judges it by families of sessions, recognised by their names on screen
+(heuristic). Only tried with the game in French: in another language the verdict may be wrong or missing. For
+youth teams, a week with an away match and no match preparation session is noted as not verifiable; the same
+situation at home may wrongly be flagged "to check".
+
+====================================================================
+12. TROUBLESHOOTING
+====================================================================
+The mod does not load
+  - Is the game on 27.1.1? Did Installer.cmd finish without error?
+  - Does <GAME>\BepInEx\LogOutput.log exist and mention "L'Adjoint 27"? What does ErrorLog.log say?
+  - Did an antivirus quarantine winhttp.dll?
+  - First launch: is Internet available?
+No columns
+  - note_mode other than off; colonne_note and the others at 1; actif=1; F11 on a player table.
+No ratings (empty columns)
+  - Open a list of players, F9, wait several minutes; "Status and keys" tab.
+  - calcul_jeu=2 in fm27explorer_notes.txt.
+  - Goalkeepers without POT: normal.
+No schedule set
+  - phase10_apply, phase10_advisory, phase10_teamauto at 1; team mode other than off.
+  - Does the expected file exist in "schedules"? Read (without editing) BepInEx\config\PHASE10_APPLY_LOG.txt
+    and PHASE10_TEAMS_STATUS.txt; "CLE_ABSENTE" means a match pattern with no schedule.
+  - Was the game saved after the schedule was set?
+Game slowed down during simulation
+  - frequence=1m (or longer), calcul_discret=1.
+To compare without the mod: Retirer.cmd, then check whether the problem remains.
+A few warnings in LogOutput.log are normal; an empty ErrorLog.log is a good sign.
+
+To report a problem to the author: what was being done, a screenshot, LogOutput.log and ErrorLog.log (read them
+before sending).
+
+====================================================================
+13. RECIPES
+====================================================================
+"Ratings once a month"               window: Ratings > Frequency > every month. File: frequence=1m
+"Only when I ask"                    auto=0, then F9
+"Ratings out of 99"                  note_mode=gen
+"Hide potential"                     colonne_potentiel=0, apercu_potentiel=0, fiche_potentiel=0
+"Nothing on the tactics view"        terrain_notes=0, remplacants_notes=0
+"Do not manage my second team"       phase10_team_b_mode=off
+"My own semi-pro schedule"           save it under the exact name SEMI PRO, mode semipro
+"Rarer S ranks"                      higher rg.thresholds.S (for example 98), then F9
+"Show the black window again"        untick "Do not show the BepInEx window"
+"Default colours"                    Colours > "Restore default colours" > Apply
+
+====================================================================
+14. CREDITS
+====================================================================
+FMDataDisplay by fredGob (starting point of the main module); Save My Time by LaurMods (mechanism that inspired
+the training feature); HarvestGreen22, Purity, CAIOGRACO (data and curves of the ratings); fm27-trainer by
+Sem Hiel (session codes); AlexJeuVideal (training schedules); BepInEx and its libraries.
+Details and licences are in NOTICE.txt and the "licences" folder of the package.

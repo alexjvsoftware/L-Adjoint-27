@@ -2,6 +2,14 @@
 
 🇫🇷 [Français](#français) · 🇬🇧 [English](#english)
 
+## Tutos / Tutorials
+
+| | 🇫🇷 Français | 🇬🇧 English |
+|---|---|---|
+| Utilisation / Using the mod | [Tuto d'utilisation](tutos/UTILISATION_FR.md) | [Usage tutorial](tutos/USAGE_EN.md) |
+| Réglages / Settings | [Tuto de réglage](tutos/REGLAGES_FR.md) | [Settings tutorial](tutos/SETTINGS_EN.md) |
+| Guide à donner à une IA / Guide to give an AI | [Guide pour IA](tutos/GUIDE_IA_L_Adjoint_27.txt) | [AI guide](tutos/AI_GUIDE_L_Adjoint_27_EN.txt) |
+
 ## Français
 
 Mod non officiel pour Football Manager 27, sans lien avec Sports Interactive ni SEGA et non approuvé par eux.

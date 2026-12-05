@@ -1,0 +1,400 @@
+GUIDE COMPLET DE « L'ADJOINT 27 » POUR UNE INTELLIGENCE ARTIFICIELLE
+Version d'essai v237 - Football Manager 27 version 27.1.1 - Windows
+====================================================================
+
+COMMENT S'EN SERVIR (utilisateur)
+Donnez ce fichier à votre assistant IA (joignez-le à la conversation), puis posez vos questions :
+« explique-moi la colonne RG », « je veux les notes une fois par mois », « change la couleur des rangs S »,
+« l'équipe B ne reçoit pas de programme, pourquoi ? ».
+Avant d'envoyer un journal du jeu à une IA : il peut contenir le nom de votre compte Windows et des noms de
+joueurs de votre partie.
+
+====================================================================
+1. CONSIGNES POUR L'IA
+====================================================================
+Tu aides un utilisateur du mod « L'Adjoint 27 ». Réponds dans sa langue, simplement, pas à pas.
+
+Ce que tu peux faire :
+ - expliquer tout ce que le mod affiche et fait ;
+ - guider dans la fenêtre de réglages (méthode à proposer en premier) ;
+ - modifier les fichiers de réglages décrits ici (colonnes, calcul, couleurs, conversion NA vers GEN, rangs,
+   choix de l'entraînement) ;
+ - aider à nommer et organiser les programmes d'entraînement ;
+ - aider à lire un journal et à diagnostiquer un problème.
+
+Ce que tu ne peux pas faire avec ce paquet :
+ - modifier le code : le paquet contient des modules compilés (.dll) et une fenêtre compilée (.exe), pas les
+   sources. Les formules de calcul des notes ne sont pas réglables. Dis-le clairement au lieu d'inventer.
+   Pour une nouvelle fonction ou un défaut du code, l'utilisateur doit s'adresser à l'auteur, là où il a pris
+   le mod.
+
+Règles de prudence :
+ - Avant de modifier un fichier à la main : jeu fermé de préférence, et copie de sauvegarde du fichier.
+ - Garde l'encodage UTF-8 et le format « clé=valeur », une clé par ligne, une seule fois chaque clé
+   (sauf « colonne= », qui est répétée).
+ - N'invente aucune clé, valeur ou fonction. Si ce guide ne répond pas, dis que tu ne sais pas.
+ - Ne propose jamais de modifier les sauvegardes du jeu (dossier « games »).
+ - Ne modifie pas et n'efface pas les fichiers d'état écrits par le mod (noms commençant par PHASE10_,
+   fm27_notes_etat.txt, fm27_notes_parties) : leur perte peut provoquer un nouvel envoi de programme ou un
+   recalcul.
+ - Ne renomme pas les identifiants alexjv-meta-..., les noms des .dll, ni les « colonnes modèles » des lignes
+   « colonne= » : une colonne ajoutée avec un mauvais modèle peut faire planter le jeu.
+ - N'aide pas à republier le paquet : l'auteur demande de ne pas le diffuser ailleurs.
+
+====================================================================
+2. PRÉSENTATION
+====================================================================
+Mod non officiel, sans lien avec Sports Interactive ni SEGA. Il fonctionne avec le chargeur de mods BepInEx 6
+(version IL2CPP, fournie dans le paquet).
+Il apporte :
+ a) des notes de joueurs calculées dans le jeu (niveau actuel, potentiel, rang dans le championnat) ;
+ b) leur affichage : colonnes dans les tableaux, aperçu au survol, pastilles sur la fiche, vue tactique ;
+ c) un entraînement automatique facultatif (désactivé à l'installation) ;
+ d) une fenêtre de réglages séparée.
+Essayé seulement sur Football Manager 27 version 27.1.1, sous Windows. La version d'essai n'a pas encore été
+essayée sur une installation Steam ou Epic neuve. Le contrat de licence du jeu limite la modification : un mod
+s'installe aux risques de l'utilisateur.
+
+====================================================================
+3. FICHIERS ET EMPLACEMENTS
+====================================================================
+Dossier du jeu (noté <JEU>) :
+  <JEU>\Adjoint 27 - Reglages.exe            fenêtre de réglages
+  <JEU>\winhttp.dll, <JEU>\dotnet\           chargeur BepInEx et son environnement .NET
+  <JEU>\BepInEx\core\                        chargeur
+  <JEU>\BepInEx\plugins\FM27Explorer.dll     module principal (colonnes, calcul, entraînement)
+  <JEU>\BepInEx\plugins\FMAlexjvScoutMetaFM27.dll   module « fiche » (affichage des notes sur la fiche)
+  <JEU>\BepInEx\config\                      réglages, notes calculées, fichiers d'état
+  <JEU>\BepInEx\LogOutput.log                journal
+  <JEU>\BepInEx\ErrorLog.log                 journal des erreurs
+
+Dossier de l'utilisateur :
+  Documents\Sports Interactive\Football Manager 27\schedules   programmes d'entraînement (.fmf)
+  Documents\Sports Interactive\Football Manager 27\games       sauvegardes du jeu (ne pas toucher)
+  Documents\Sports Interactive\Football Manager 27\exports     extractions du calcul des notes
+
+Principaux fichiers dans <JEU>\BepInEx\config :
+  fm27explorer_colonne.txt     affichage, vues, entraînement (section 8)
+  fm27explorer_notes.txt       calcul des notes et touches (section 9)
+  fm27_notes_display.json      couleurs, conversion, rangs ; facultatif (section 10)
+  BepInEx.cfg                  réglages du chargeur
+  fm27_notes.tsv, fm27_notes.meta.json   notes calculées (écrits par le mod)
+  fm27_notes_parties\          notes gardées pour 12 parties au plus
+  fm27_notes_etat.txt, PHASE10_*         fichiers d'état (écrits par le mod)
+Certains fichiers n'apparaissent qu'après un premier lancement, un premier calcul ou un premier réglage.
+
+====================================================================
+4. INSTALLER, METTRE À JOUR, RETIRER
+====================================================================
+Installer : jeu fermé, décompresser toute l'archive, double-cliquer sur Installer.cmd, confirmer le dossier du
+jeu. L'installation écrit dans le dossier du jeu et copie les programmes dans « schedules » (un programme du
+même nom déjà présent et différent est gardé). Si un autre chargeur de mods est déjà là, rien n'est installé.
+Premier lancement : Internet requis (le chargeur télécharge des bibliothèques Unity et prépare ses fichiers).
+Une fenêtre noire s'ouvre : ne pas la fermer. Elle se masque quand le mod est chargé.
+Un antivirus peut signaler winhttp.dll : l'utilisateur ne doit ajouter une exception qu'après vérification.
+Retirer : jeu fermé, Retirer.cmd (les sauvegardes ne sont pas touchées ; réglages et notes gardés ; les
+programmes ajoutés sont retirés sauf ceux modifiés). « Retirer.cmd -Tout » (depuis une invite de commandes
+ouverte dans le dossier du paquet) enlève aussi réglages et notes.
+Après une mise à jour du jeu : le chargeur refait sa préparation (lancement long, sans rien à l'écran si la
+fenêtre noire est masquée) ; le mod peut ne plus fonctionner sur la nouvelle version du jeu.
+
+====================================================================
+5. LES NOTES
+====================================================================
+NA   niveau actuel, sur 20, avec une décimale.
+GEN  le même niveau sur une échelle de 1 à 99 (conversion de la section 10).
+POT  potentiel, sur la même échelle que la vue choisie. Les gardiens n'en ont pas. Dans les réglages et les
+     fichiers, il s'appelle aussi MMAX (champ « mmax_p90 »).
+RG   rang de S à E : niveau du joueur comparé à ceux de son championnat.
+     - Comparaison aux joueurs du même poste naturel s'ils sont au moins 30, sinon à tout le championnat.
+       Un joueur à plusieurs postes naturels est classé dans un groupe « autres ».
+     - Les équipes de jeunes sont classées à part de l'équipe première.
+     - Seuils d'origine, en centiles : S 95 et plus, A 85, B 60, C 35, D 15, E en dessous.
+
+Quand le calcul se fait :
+ - touche F9 (lance ou arrête) ;
+ - si le calcul automatique est activé : au premier lancement, puis au rythme choisi (jour de la semaine, date du
+   jeu), quand on charge une autre carrière ou une date plus ancienne.
+Il attend que la date du jeu soit stable pendant quelques secondes. Il dure plusieurs minutes (environ 6 à 11
+sur une grande base) et davantage avec le « calcul discret », qui réduit ses lots quand le jeu est occupé ou
+quand on utilise la souris ou le clavier. Après un changement de moteur, de profil des gardiens ou de seuils RG,
+relancer le calcul (F9) pour en voir l'effet.
+Les notes de 12 parties au plus sont gardées et remises au retour sur une partie, sans nouveau calcul si la date
+n'a ni reculé ni passé l'échéance et si les réglages du calcul sont les mêmes.
+
+Moteurs (clé mt_engine) : ultime = « HG22 + Purity + CAIOGRACO » (recommandé) ; v1 = « HG22 + Purity ».
+Gardiens (clé gk_profile) : matchlab = « FM Match Lab » (recommandé) ; historique.
+
+Limites à connaître :
+ - Avec le masquage des attributs, un joueur mal connu est noté au milieu des fourchettes montrées par le jeu ;
+   rien ne le signale à l'écran. Un attribut inconnu : pas de note. Sous 1 000 joueurs notés, rien de nouveau
+   n'est publié.
+ - POT et MMAX utilisent la capacité actuelle et le potentiel enregistrés par le jeu, que celui-ci n'affiche pas.
+ - Une autre sauvegarde du même monde peut montrer les notes précédentes jusqu'au calcul suivant.
+ - Au lancement et au changement de partie, des images figées de 1 à 2 secondes restent possibles.
+ - Avec une grande base, une simulation rapide et un calcul fréquent, deux calculs peuvent s'enchaîner : un
+   rythme au mois l'évite le plus souvent.
+
+====================================================================
+6. CE QUI S'AFFICHE EN JEU
+====================================================================
+ - Colonnes NA (ou GEN), POT, RG dans les tableaux de joueurs. Ajout automatique ; sinon F11 devant le tableau.
+   L'apparition d'une catégorie « L'Adjoint 27 » dans le menu de choix des colonnes du jeu n'est pas confirmée :
+   ne pas compter dessus.
+ - Cellules colorées.
+ - Aperçu rapide au survol d'un joueur (note, potentiel, rang).
+ - Pastilles sur la fiche du joueur (note, potentiel, rang).
+ - Vue tactique : note et rang sur les joueurs du terrain et dans l'encadré « Remplaçants ». Une ligne dont le
+   joueur n'est pas désigné par le jeu reste sans note ; un nom long peut être coupé.
+ - Les infobulles et les journaux sont en français. L'anglais ne concerne que la fenêtre de réglages.
+
+====================================================================
+7. LA FENÊTRE DE RÉGLAGES
+====================================================================
+Le jeu doit avoir été lancé au moins une fois avec le mod. En haut : « Dossier du jeu » (« Changer… »),
+« Thème », « Langue / Language ». En bas : « Appliquer » (enregistre), « Valeurs recommandées » (affichage, calcul
+et touches d'origine ; entraînement et couleurs inchangés ; puis « Appliquer »), « Ouvrir le dossier », « Fermer ».
+Un jeu ouvert prend les changements en compte en quelques secondes. La fenêtre garde une copie .bak des fichiers
+qu'elle écrit.
+
+Onglet Entraînement
+  « Entraînement automatique activé (décochez en fin de saison) »
+  « Programme de chaque équipe » : « Équipe 1 » et « Équipe 2 (B / réserve) » : Match (suit les matchs),
+  Physique, Semi-pro, Désactivé. « Jeunes (U18 à U23) » : Jeunes, Physique, Semi-pro, Désactivé.
+  « Contrôle après envoi » : « Vérifier les semaines posées et reposer le programme s'il a disparu ».
+Onglet Notes
+  « Vue » : NA (note sur 20), GEN (note sur 99), Désactivé (aucune note affichée).
+  « Moteur de calcul », « Gardiens », « Calculer les notes automatiquement », « Rythme », « Jour (date du jeu) »,
+  « Attendre avant de lancer » (5, 10, 15, 30, 60 s), « Calcul discret ».
+Onglet Colonnes et pastilles
+  Colonnes Note, Potentiel, Rang ; « Ajouter les colonnes d'elles-mêmes aux tableaux de joueurs » ; « Colorer les
+  cellules de ces colonnes » ; « Aperçu rapide au survol d'un joueur » ; « Pastilles sur la fiche du joueur »
+  (chacun avec Note, Potentiel, Rang). Une colonne recochée revient à côté des nôtres, sinon F11.
+Onglet Vue tactique
+  « Afficher sur les joueurs du terrain » (Note, Rang) ; « Afficher dans l'encadré « Remplaçants » » (Note, Rang).
+  Une case « Afficher » décochée au lancement du jeu : la recocher prend effet au lancement suivant.
+Onglet Couleurs
+  Sous-onglets NA, GEN, RG, Conversion NA vers GEN ; « Remettre les couleurs d'origine » puis « Appliquer ».
+Onglet État et touches
+  « F9 : lancer ou arrêter le calcul des notes » ; « F11 : ajouter nos colonnes au tableau affiché » ;
+  « Ne pas afficher la fenêtre BepInEx » (le journal reste écrit ; si BepInEx échoue à charger, il rouvre la
+  console) ; état du dernier et du prochain calcul, joueurs notés, programmes préparés pour l'équipe 2 et les
+  jeunes ; « Actualiser » ; « Ouvrir le journal du jeu ».
+Onglet Crédits
+
+====================================================================
+8. FICHIER fm27explorer_colonne.txt
+====================================================================
+Relu automatiquement quand il change. Les lignes commençant par # sont des commentaires.
+« Absent » = ce qui se passe si la ligne n'existe pas. « Neuf » = valeur écrite à la première installation.
+
+Affichage
+  note_mode=na|gen|off          vue. Neuf : na. Absent : off.
+  colonne_note=1|0              colonne NA ou GEN. Absent : 1.
+  colonne_potentiel=1|0         colonne POT. Absent : 1.
+  colonne_rang=1|0              colonne RG. Absent : 1.
+  ajout_auto=1|0                ajout automatique des colonnes. Neuf et absent : 1.
+  couleurs_cellules=1|0         cellules colorées. Neuf : 1. Absent : 0.
+  apercu_mt=1|0                 aperçu au survol. Neuf : 1. Absent : 0.
+  apercu_note, apercu_potentiel, apercu_rg = 1|0        Absent : 1.
+  fiche_badges=1|0              pastilles sur la fiche. Absent : 1.
+  fiche_note, fiche_potentiel, fiche_rang = 1|0         Absent : 1.
+  terrain_notes=1|0             vue tactique, joueurs du terrain. Neuf et absent : 1.
+  terrain_note, terrain_rang = 1|0                      Absent : 1.
+  remplacants_notes=1|0         encadré « Remplaçants ». Neuf et absent : 1.
+  remplacants_note, remplacants_rang = 1|0              Absent : 1.
+  console_arriere=1|0           masquer la fenêtre noire de BepInEx. Neuf : 1. Absent : 0.
+                                (Passer de préférence par la fenêtre de réglages.)
+
+Calcul
+  mt_engine=ultime|v1           Neuf et absent : ultime.
+  gk_profile=matchlab|historique        Neuf et absent : matchlab.
+  calcul_discret=1|0            Absent : 1.
+
+Colonnes (ne pas toucher sans raison)
+  actif=1                       module des colonnes actif.
+  proprietes=1                  réglage interne.
+  categorie=L'Adjoint 27        nom de catégorie transmis au jeu.
+  colonne=identifiant|titre|champ|colonne modèle|infobulle
+      colonne=alexjv-meta-mt|MT|note|international-youth-goals|Meta
+      colonne=alexjv-meta-mmax|MMAX|mmax_p90|international-youth-goals|Potentiel
+      colonne=alexjv-meta-rg|RG|rg|job|Rang (Niveau du joueur par rapport au championnat)
+      Quand la vue est na ou gen, les titres affichés des deux premières sont NA ou GEN, et POT : changer
+      « MT » ou « MMAX » dans le fichier n'a alors pas d'effet.
+  filtre_champ=note, filtre_min=0, filtre_lignes_min=999999     réglages internes : laisser tels quels.
+
+Entraînement (passer de préférence par la fenêtre, qui écrit ces lignes ensemble)
+  phase10_apply, phase10_advisory, phase10_teamauto     les trois à 1 pour activer, à 0 pour désactiver.
+                                                        Absents : 0.
+  phase10_manual=0, phase10_apply_proof=0               mise au point : laisser à 0.
+  phase10_team_b_default=sam                            laisser « sam » (« off » coupe toute l'équipe 2).
+  phase10_keep=1|0                                      contrôle après envoi. Absent : 1.
+  phase10_team1_mode=matches|physical|semipro|off       équipe 1. Absent : matches.
+  phase10_team_b_mode=matches|physical|semipro|off      équipe 2. Absent : matches.
+  phase10_team_u19_mode=youth|physical|semipro|off      toutes les équipes de jeunes. Absent : youth.
+
+Revenir au fichier d'origine : jeu fermé, renommer le fichier (par exemple en .ancien) ; il est recréé avec les
+valeurs d'une installation neuve au lancement suivant (l'entraînement redevient désactivé).
+
+====================================================================
+9. FICHIER fm27explorer_notes.txt
+====================================================================
+Relu pendant que le jeu tourne, environ une fois par seconde après un changement.
+  auto=1|0            calcul automatique. 0 : seulement avec F9. Défaut : 1.
+  jour=lundi          lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche. Défaut : lundi.
+  frequence=1s        1s (chaque semaine), 2s (2 semaines), 1m, 3m, 6m (mois), 1a (année). Défaut : 1s.
+  attente=15          secondes sans changement de date avant de lancer. Défaut : 15.
+  garder=12           nombre d'extractions gardées dans le dossier « exports » (0 = toutes).
+  touche_f9=1|0       0 : F9 est laissée au jeu.
+  touche_f11=1|0      0 : F11 est laissée au jeu.
+  notes_gardees=1|0   garder les notes de chaque partie. 0 : recalcul au retour.
+  calcul_jeu=2        doit rester à 2, sinon les notes ne sont plus calculées ou plus affichées.
+  touches_dev=0       mise au point : laisser à 0.
+  diagnostics=0       mise au point, coûte des images : laisser à 0.
+  notes_read_only=1 et generated_notes=fm27_notes_generated.tsv : réglages internes, laisser tels quels.
+
+====================================================================
+10. FICHIER fm27_notes_display.json (couleurs, conversion, rangs)
+====================================================================
+Facultatif : absent, ou invalide, les valeurs d'origine ci-dessous s'appliquent. La fenêtre de réglages (onglet
+Couleurs) l'écrit : c'est la méthode conseillée.
+Règles : « schema » exact ; « genBands » = exactement 18 tranches, avec 0 <= naLo <= naHi <= 20 et
+1 <= genLo <= genHi <= 99 (entiers pour GEN) ; couleurs au format #RRVVBB ; « colors » obligatoire avec ses 8
+clés ; « naPalette » = exactement 7 paliers, « min » strictement décroissants entre 0 et 100 (garder le dernier à
+0) ; « rg.thresholds » = entiers entre 0 et 100, strictement décroissants S > A > B > C > D. « enabled »: false
+remet les valeurs d'origine.
+
+NA : couleur selon le percentile du joueur (99 = parmi les 1 % meilleurs ; les gardiens sont comparés entre eux).
+GEN : g90 (90 et plus), g85 (85 à 89), g80 (80 à 84), dégradé de ygFrom (79) à ygTo (70), g60 (60 à 69),
+g50 (50 à 59), g0 (moins de 50). Le dégradé n'utilise que le rouge et le vert.
+Conversion : le NA affiché désigne une tranche, et le GEN se place dans la tranche au prorata.
+Seuils RG : utilisés pendant le calcul ; relancer avec F9 après un changement.
+
+Contenu complet d'origine :
+{
+  "schema": "fm27-note-display-v1",
+  "enabled": true,
+  "genBands": [
+    { "naLo": 18.0, "naHi": 20.0, "genLo": 95, "genHi": 99 },
+    { "naLo": 16.0, "naHi": 17.9, "genLo": 90, "genHi": 94 },
+    { "naLo": 15.0, "naHi": 15.9, "genLo": 85, "genHi": 89 },
+    { "naLo": 14.0, "naHi": 14.9, "genLo": 80, "genHi": 85 },
+    { "naLo": 13.0, "naHi": 13.9, "genLo": 75, "genHi": 79 },
+    { "naLo": 12.0, "naHi": 12.9, "genLo": 70, "genHi": 74 },
+    { "naLo": 11.0, "naHi": 11.9, "genLo": 65, "genHi": 69 },
+    { "naLo": 10.0, "naHi": 10.9, "genLo": 60, "genHi": 65 },
+    { "naLo": 9.0, "naHi": 9.9, "genLo": 55, "genHi": 59 },
+    { "naLo": 8.0, "naHi": 8.9, "genLo": 50, "genHi": 54 },
+    { "naLo": 7.0, "naHi": 7.9, "genLo": 45, "genHi": 49 },
+    { "naLo": 6.0, "naHi": 6.9, "genLo": 40, "genHi": 45 },
+    { "naLo": 5.0, "naHi": 5.9, "genLo": 35, "genHi": 39 },
+    { "naLo": 4.0, "naHi": 4.9, "genLo": 30, "genHi": 34 },
+    { "naLo": 3.0, "naHi": 3.9, "genLo": 25, "genHi": 29 },
+    { "naLo": 2.0, "naHi": 2.9, "genLo": 20, "genHi": 25 },
+    { "naLo": 1.0, "naHi": 1.9, "genLo": 15, "genHi": 19 },
+    { "naLo": 0.0, "naHi": 0.9, "genLo": 10, "genHi": 14 }
+  ],
+  "colors": { "g90": "#00B600", "g85": "#00DA00", "g80": "#00FF00", "ygFrom": "#00FF00", "ygTo": "#DADA00", "g60": "#FFFF00", "g50": "#EF6C00", "g0": "#C62828" },
+  "naPalette": [
+    { "min": 99, "color": "#00B600" },
+    { "min": 95, "color": "#00DA00" },
+    { "min": 85, "color": "#00FF00" },
+    { "min": 70, "color": "#DADA00" },
+    { "min": 50, "color": "#FFFF00" },
+    { "min": 30, "color": "#FFFFFF" },
+    { "min": 0, "color": "#A6A6A6" }
+  ],
+  "rg": {
+    "thresholds": { "S": 95, "A": 85, "B": 60, "C": 35, "D": 15 },
+    "colors": { "S": "#00B600", "A": "#00DA00", "B": "#00FF00", "C": "#DADA00", "D": "#EF6C00", "E": "#C62828" }
+  }
+}
+
+====================================================================
+11. ENTRAÎNEMENT AUTOMATIQUE
+====================================================================
+Désactivé à l'installation. Activé, le mod pose un programme pour la semaine en cours et la suivante, pour
+chaque équipe dont le mode n'est pas « off ». Le programme posé ne reste que si l'utilisateur sauvegarde sa
+partie. « Contrôle après envoi » : le mod relit les semaines et renvoie un programme disparu, 2 fois au plus ;
+ce n'est pas un verrou.
+
+Équipes : l'équipe première, l'équipe 2 (B ou réserve), puis les « jeunes » (U18 à U23 et toute autre équipe du
+club), qui suivent toutes le même choix.
+
+Modes à programme fixe (noms de fichiers exacts, dans « schedules ») :
+  physical   PHYSICAL YOUTH - AlexJeuVideal.fmf
+  semipro    SEMI PRO.fmf
+  youth      V1 YOUTH - AlexJeuVideal.fmf
+
+Mode matches : le programme dépend de deux choses : le jour du dernier match de la semaine précédente, et les
+jours des matchs de la semaine. Les fichiers s'appellent :
+  NN - Dernier - Match1 - Match2 - ... .fmf
+avec les jours Lun, Mar, Mer, Jeu, Ven, Sam, Dim. Exemple : « 01 - Dim - Mer - Sam.fmf » = dernier match le
+dimanche, puis matchs le mercredi et le samedi. Le paquet fournit « 0 - Dim - Mer.fmf » et les numéros 01 à 36.
+Choix, dans l'ordre :
+  1. aucun match dans la semaine : « 19 - Sam - Sam.fmf » ;
+  2. fichier correspondant exactement ;
+  3. si le dernier match tombait du lundi au vendredi : le fichier « Sam » avec les mêmes matchs ;
+  4. trois matchs ou plus sans fichier : « FULL REST.fmf » (repos complet) ;
+  5. sinon : aucun programme n'est posé (les fichiers d'état de l'entraînement indiquent CLE_ABSENTE).
+
+Personnaliser :
+ - créer ou modifier le programme dans le jeu et l'enregistrer sous le nom exact attendu (copie de l'ancien
+   fichier conseillée) ;
+ - un cas manquant s'ajoute avec un fichier nommé selon le modèle ; tout fichier .fmf de « schedules » dont le
+   nom contient au moins deux tirets est lu comme un cas : éviter les doublons (le premier lu l'emporte) ;
+ - relancer le jeu après avoir ajouté ou renommé un fichier.
+Le contenu d'un .fmf n'est pas du texte : il se modifie dans le jeu, pas dans un éditeur.
+
+Vérification : le mod relit la semaine posée et juge par familles de séances (heuristique). Pour les jeunes, une
+semaine avec match à l'extérieur sans séance de préparation est notée « non vérifiable » ; la même situation à
+domicile peut être signalée « à vérifier » à tort.
+
+====================================================================
+12. DÉPANNAGE
+====================================================================
+Le mod ne se charge pas
+  - Le jeu est-il en 27.1.1 ? Installer.cmd a-t-il fini sans erreur ?
+  - <JEU>\BepInEx\LogOutput.log existe-t-il et mentionne-t-il « L'Adjoint 27 » ? Que dit ErrorLog.log ?
+  - Un antivirus a-t-il mis winhttp.dll en quarantaine ?
+  - Premier lancement : Internet disponible ?
+Pas de colonnes
+  - note_mode différent de off ; colonne_note et les autres à 1 ; actif=1 ; F11 devant un tableau de joueurs.
+Pas de notes (colonnes vides)
+  - Ouvrir une liste de joueurs, F9, attendre plusieurs minutes ; onglet « État et touches ».
+  - calcul_jeu=2 dans fm27explorer_notes.txt.
+  - Gardiens sans POT : normal.
+Aucun programme posé
+  - phase10_apply, phase10_advisory, phase10_teamauto à 1 ; mode de l'équipe différent de off.
+  - Le fichier attendu existe-t-il dans « schedules » ? Lire (sans les modifier) BepInEx\config\PHASE10_APPLY_LOG.txt
+    et PHASE10_TEAMS_STATUS.txt ; « CLE_ABSENTE » signale un cas de matchs sans programme.
+  - La partie a-t-elle été sauvegardée après la pose ?
+Jeu ralenti pendant la simulation
+  - frequence=1m (ou plus long), calcul_discret=1.
+Tout désinstaller pour comparer : Retirer.cmd, puis vérifier que le problème persiste sans le mod.
+Quelques avertissements dans LogOutput.log sont normaux ; ErrorLog.log vide est bon signe.
+
+Pour signaler un problème à l'auteur : ce qui était fait, une capture, LogOutput.log et ErrorLog.log (à relire
+avant envoi).
+
+====================================================================
+13. RECETTES
+====================================================================
+« Les notes une fois par mois »      fenêtre : Notes > Rythme > chaque mois. Fichier : frequence=1m
+« Seulement quand je le demande »    auto=0, puis F9
+« Notes sur 99 »                     note_mode=gen
+« Cacher le potentiel »              colonne_potentiel=0, apercu_potentiel=0, fiche_potentiel=0
+« Rien sur la vue tactique »         terrain_notes=0, remplacants_notes=0
+« Ne gère pas mon équipe B »         phase10_team_b_mode=off
+« Mon propre programme semi-pro »    l'enregistrer sous le nom exact SEMI PRO, mode semipro
+« Rangs S plus rares »               rg.thresholds.S plus haut (ex. 98), puis F9
+« Revoir la fenêtre noire »          décocher « Ne pas afficher la fenêtre BepInEx »
+« Couleurs d'origine »               Couleurs > « Remettre les couleurs d'origine » > Appliquer
+
+====================================================================
+14. CRÉDITS
+====================================================================
+FMDataDisplay de fredGob (point de départ du module principal) ; Save My Time de LaurMods (mécanisme dont
+s'inspire l'entraînement) ; HarvestGreen22, Purity, CAIOGRACO (données et courbes des notes) ; fm27-trainer de
+Sem Hiel (codes des séances) ; AlexJeuVideal (programmes d'entraînement) ; BepInEx et ses bibliothèques.
+Le détail et les licences sont dans NOTICE.txt et le dossier « licences » du paquet.
