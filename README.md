@@ -18,7 +18,7 @@ Ce dépôt ne sert qu'au téléchargement : il ne contient pas de code source.
 
 ### Télécharger
 
-Dans **Releases**, prenez le fichier `Adjoint_27.zip`.
+Dernière version : [**v242-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v242-essai) (la v237 est dépassée). Dans **Releases**, prenez le fichier `Adjoint_27.zip`.
 
 ### Avant d'installer
 
@@ -51,7 +51,7 @@ This repository is only for downloading: it contains no source code.
 
 ### Download
 
-In **Releases**, take the file `Adjoint_27.zip`.
+Latest version: [**v242-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v242-essai) (v237 is outdated). In **Releases**, take the file `Adjoint_27.zip`.
 
 ### Before you install
 

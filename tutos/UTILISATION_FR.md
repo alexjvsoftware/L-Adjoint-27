@@ -1,6 +1,6 @@
 # Tuto 1 : utiliser L'Adjoint 27
 
-Version d'essai (v237) · Football Manager 27 version 27.1.1 · Windows
+Version d'essai (v242) · Football Manager 27 version 27.1.1 · Windows
 
 L'Adjoint 27 ajoute des notes de joueurs dans le jeu et peut poser les programmes d'entraînement à votre place. Mod **non officiel**, sans lien avec Sports Interactive ni SEGA.
 
@@ -54,6 +54,17 @@ Le mod pose alors les programmes de la semaine en cours et de la suivante : selo
 ⚠️ L'équipe B est gérée elle aussi : choisissez « Désactivé » si vous voulez vous en occuper.
 
 ⚠️ **Sauvegardez la partie** pour garder les programmes posés. Décochez la case en fin de saison.
+
+Pour aller plus loin (détails dans le Tuto 2) :
+
+- **Style des semaines de match** : Belle fiche (Meta + Efficacité) ou Dev Meta (Full Dev v2)
+- **Prépa chaînée** : SEM 1, SEM 2, puis SEM 3-6 sur six semaines pour l'équipe 1
+- **Calendrier** : un programme précis pour une équipe entre deux dates du jeu
+- **Effectif relu chaque jour** et colonne **COND** (condition en %)
+
+## Mise à jour depuis la v237 ou la v238
+
+Fermez le jeu, décompressez la nouvelle archive et relancez `Installer.cmd`. La fenêtre de réglages a été refaite en v242 : pages à gauche, recherche, compteur de changements à appliquer.
 
 ## Retirer le mod
 

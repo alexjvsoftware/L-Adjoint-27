@@ -1,5 +1,5 @@
 COMPLETE GUIDE TO "L'ADJOINT 27" FOR AN AI ASSISTANT
-Test version v237 - Football Manager 27 version 27.1.1 - Windows
+Test version v242 - Football Manager 27 version 27.1.1 - Windows
 ====================================================================
 
 HOW TO USE IT (user)
@@ -99,6 +99,7 @@ An antivirus may flag winhttp.dll: the user should only add an exception after c
 Remove: with the game closed, Retirer.cmd (saves are not touched; settings and ratings are kept; added
 schedules are removed except modified ones). "Retirer.cmd -Tout" (from a command prompt opened in the package
 folder) also removes settings and ratings.
+Update the mod (from v237 or v238): game closed, extract the new archive, run Installer.cmd again.
 After a game update: the loader prepares again (long launch, with nothing on screen if the black window is
 hidden); the mod may stop working on the new game version.
 
@@ -153,35 +154,53 @@ Known limits:
 ====================================================================
 7. THE SETTINGS WINDOW
 ====================================================================
-The game must have been started at least once with the mod. At the top: "Game folder:" ("Change…"), "Theme:",
-"Language / Langue". At the bottom: "Apply" (saves), "Recommended values" (default display, calculation and
-keys; training and colours unchanged; then "Apply"), "Open folder", "Close". A running game picks changes up
-within a few seconds. The window keeps a .bak copy of the files it writes.
+The game must have been started at least once with the mod. Since v242 the window has a list of pages on the left
+(Training, Calendar, Ratings, Columns and badges, Tactics, Colours, Status and keys, Credits); each setting is in a
+card, and long notes unfold with "More details". Top right: a search (accents and capitals ignored; settings found
+are highlighted, a counter marks the pages concerned, Esc clears it). Bottom left: "Everything is applied" (green)
+or "N changes to apply" (orange): nothing is written before "Apply". Also: "Game folder" ("Change…"), "Theme"
+(Same as Windows, Light, Dark), "Language / Langue". At the bottom: "Apply" (saves), "Recommended values" (default
+display, calculation and keys; training and colours unchanged; then "Apply"), "Open folder", "Close". A running
+game picks changes up within a few seconds. The window keeps a .bak copy of the files it writes.
 
-"Training" tab
+"Training" page
   "Automatic training on (untick at the end of the season)"
   "Schedule for each team": "First team" and "Second team (B / reserve)": Match (follows fixtures), Physical,
-  Semi-pro, Off. "Youth (U18 to U23)": Youth, Physical, Semi-pro, Off.
+  Semi-pro: season, Semi-pro: pre-season, Pre-season: week 1 / week 2 / weeks 3 to 6, Off.
+  "Youth (U18 to U23)": Youth, Youth: my schedule (a MON YOUTH file to create in the game), Physical, Semi-pro,
+  Pre-season, Off.
+  "Style of match weeks": Belle fiche (Meta + Efficiency) or Dev Meta (Full Dev v2), chosen separately for the
+  first team and for "Second team (B / reserve) and youth". Only applies to teams set to Match.
+  "Chained pre-season (first team)": tick box, "Start (DD/MM/YYYY)", "Guard" (see section 11 bis).
   "Check after sending": "Check the weeks sent and send the schedule again if it is gone".
-"Ratings" tab
+"Calendar" page (see section 11 bis)
+  Two-month visual calendar (click the first then the last day), list of phases set, "One phase": Career, Team,
+  Schedule, Style, Start, End (included), DD/MM/YYYY; "Add", "Replace the chosen line", "Remove the chosen line",
+  "Clear the chosen career's phases", "Clear everything".
+"Ratings" page
   "View": "NA — rating out of 20", "GEN — rating out of 99", "Off (no rating shown)".
   "Rating engine", "Goalkeepers", "Calculate ratings automatically", "Frequency", "Day (in-game date)",
   "Wait before starting" (5, 10, 15, 30, 60 s), "Quiet calculation".
-"Columns and badges" tab
-  Rating, Potential, Rank columns; "Add the columns to player tables automatically"; "Colour the cells of these
-  columns"; "Quick preview when hovering a player"; "Badges on the player profile" (each with Rating,
-  Potential, Rank). A column ticked again comes back next to ours, otherwise F11.
-"Tactics" tab
+  "Squad refreshed every day": "Refresh my squad's ratings every in-game day", "League refreshed" (every week,
+  every day, only with the full calculation), "Full calculation forced after" (2 to 12 weeks), "Also refresh the
+  club's other teams", "Squad condition (%) column".
+"Columns and badges" page
+  Rating, Potential, Rank columns; "Column titles" (French: NA, GEN, RG / English: CUR, OVR, RNK); "Add the
+  columns to player tables automatically"; "Colour the cells of these columns"; "Quick preview when hovering a
+  player"; "Badges on the player profile" (each with Rating, Potential, Rank). A column ticked again comes back
+  next to ours, otherwise F11.
+"Tactics" page
   "Show on the players on the pitch" (Rating, Rank); "Show in the "Substitutes" box" (Rating, Rank).
   A "Show" box unticked when the game starts: ticking it again takes effect at the next start.
-"Colours" tab
+"Colours" page
   Sub-tabs NA, GEN, RG, NA → GEN conversion; "Restore default colours" then "Apply".
-"Status and keys" tab
+"Status and keys" page
   "F9: start or stop the rating calculation"; "F11: add our columns to the table on screen";
   "Do not show the BepInEx window" (the log is still written; if BepInEx fails to load, it reopens the
   console); state of the last and next calculation, players rated, schedules prepared for the second team and
-  youth; "Refresh"; "Open the game log".
-"Credits" tab
+  youth; "Refresh"; "Open the game log"; "Prepare a diagnostic report…" (local zip, names and paths masked,
+  content shown before saving, nothing is sent: the user attaches it themself).
+"Credits" page
 
 ====================================================================
 8. FILE fm27explorer_colonne.txt
@@ -229,9 +248,21 @@ Training (preferably use the window, which writes these lines together)
   phase10_manual=0, phase10_apply_proof=0               debugging: leave at 0.
   phase10_team_b_default=sam                            leave "sam" ("off" disables the whole second team).
   phase10_keep=1|0                                      check after sending. Absent: 1.
-  phase10_team1_mode=matches|physical|semipro|off       first team. Absent: matches.
-  phase10_team_b_mode=matches|physical|semipro|off      second team. Absent: matches.
-  phase10_team_u19_mode=youth|physical|semipro|off      all youth teams. Absent: youth.
+  phase10_team1_mode=matches|physical|semipro|semiprep|prep1|prep2|prep36|off     first team. Absent: matches.
+  phase10_team_b_mode=matches|physical|semipro|semiprep|prep1|prep2|prep36|off    second team. Absent: matches.
+  phase10_team_u19_mode=youth|myyouth|physical|semipro|semiprep|prep1|prep2|prep36|off
+                                                        all youth teams. Absent: youth.
+  phase10_style=efficacite|fulldev                      style of match weeks, first team (Belle fiche |
+                                                        Dev Meta). Absent: efficacite.
+  phase10_style_b=efficacite|fulldev                    same for the second team and youth. Absent: efficacite.
+  prepa_chaine=1|0, prepa_debut=YYYY-MM-DD, prepa_garde=1|0     chained pre-season (section 11 bis). Absent: 0, empty, 0.
+  effectif_quotidien=1|0        squad refreshed every in-game day. Absent: 0.
+  condition_pct=1|0             COND column (condition in %). Absent: 0.
+  effectif_toutes_equipes=1|0   also refresh the reserve and youth teams. Absent: 0.
+  division_frequence=hebdo|quotidien|complet            league refresh (weekly, daily, only with the full calculation). Absent: hebdo.
+  couleurs_age_semaines=2|3|4|6|8|12                    full calculation forced after this many weeks. Absent: 4.
+  libelles=fr|en                column titles: NA, GEN, RG or CUR, OVR, RNK (POT unchanged), at the next start.
+                                Absent: fr.
 
 Back to the original file: with the game closed, rename the file (for example to .old); it is recreated with the
 values of a new installation at the next launch (training is off again).
@@ -325,6 +356,10 @@ Fixed-schedule modes (exact file names, in "schedules"):
   physical   PHYSICAL YOUTH - AlexJeuVideal.fmf
   semipro    SEMI PRO.fmf
   youth      V1 YOUTH - AlexJeuVideal.fmf
+  semiprep   SEMI PRO PREPA.fmf
+  prep1, prep2, prep36   PREP - Dim - SEM 1 - AJV.fmf, PREP - Dim - SEM 2 - AJV.fmf, PREP - Mer Dim - SEM 3-6 - AJV.fmf
+             (or PREPA SEM 1.fmf, PREPA SEM 2.fmf, PREPA SEM 3-6.fmf, created by the user)
+  myyouth    MON YOUTH.fmf (to be created in the game by the user)
 
 Matches mode: the schedule depends on two things: the day of the last match of the previous week, and the days
 of this week's matches. Files are named:
@@ -353,6 +388,37 @@ youth teams, a week with an away match and no match preparation session is noted
 situation at home may wrongly be flagged "to check".
 
 ====================================================================
+11 bis. WHAT'S NEW IN v242: CALENDAR, CHAINED PRE-SEASON, SQUAD REFRESH
+====================================================================
+Calendar ("Calendar" page; file BepInEx\config\fm27_calendrier.txt, written by the window, read by the mod)
+  One line per phase:
+    phase=<career|*>|<1|2|jeunes>|<start YYYY-MM-DD>|<end YYYY-MM-DD>|<schedule>[|<style efficacite|fulldev>]
+  A team follows a given schedule between two in-game dates (end included), whatever mode is chosen on the
+  Training page. A phase applies to the Monday-to-Sunday weeks it touches (a Sunday start = the following week).
+  Two phases of the same team do not overlap. A first-team phase takes precedence over the chained pre-season
+  (the window warns). The style only applies to the "matches" schedule. The schedules named must exist in the
+  game's schedules folder. Automatic training must be on, the team not set to "off". With no phase, nothing
+  changes. "career": the user's own is offered once the game has been started with the mod (file
+  fm27_carriere.txt); "*" = all.
+Chained pre-season (first team set to "matches", six weeks from prepa_debut)
+  WEEK 1: PREP - Dim - SEM 1 - AJV; WEEK 2: PREP - Dim - SEM 2 - AJV; then WEEKS 3-6: PREP - Mer Dim - SEM 3-6 -
+  AJV for the remaining weeks; then the chosen style takes over. The names PREPA SEM 1 / PREPA SEM 2 / PREPA
+  SEM 3-6 that the user may have created are accepted too. The start is set by hand (no detection); a Sunday
+  start opens the following week. Guard (prepa_garde, off by default): keeps the style schedule if a match falls
+  on a day the pre-season does not plan (WEEK 1 and 2: no match; WEEKS 3-6: Wednesday and Sunday). If one of the
+  three files is missing, the window says so.
+Squad refreshed every day (off by default; a first full calculation is required)
+  Each in-game day, game idle: the first team's ratings are read again (and, according to division_frequence,
+  those of its league), merged into the last full calculation, RG ranks recalculated. The S/A/B/C/D colour
+  thresholds stay those of the last full calculation; beyond couleurs_age_semaines, a full calculation starts
+  again. Changing career or calculation settings needs a new one.
+COND column (id alexjv-meta-cnd, category "L'Adjoint 27")
+  Condition in % of the user's squad only; added by the user from the game's column menu; movable like the
+  game's columns.
+Diagnostic report ("Status and keys" page)
+  Local zip, names and paths masked, content shown before saving, nothing is sent.
+
+====================================================================
 12. TROUBLESHOOTING
 ====================================================================
 The mod does not load
@@ -363,7 +429,7 @@ The mod does not load
 No columns
   - note_mode other than off; colonne_note and the others at 1; actif=1; F11 on a player table.
 No ratings (empty columns)
-  - Open a list of players, F9, wait several minutes; "Status and keys" tab.
+  - Open a list of players, F9, wait several minutes; "Status and keys" page.
   - calcul_jeu=2 in fm27explorer_notes.txt.
   - Goalkeepers without POT: normal.
 No schedule set

@@ -1,6 +1,6 @@
 # TUTORIAL 1: USING L'ADJOINT 27
 
-Test version (v237) · Football Manager 27 version 27.1.1 · Windows
+Test version (v242) · Football Manager 27 version 27.1.1 · Windows
 
 L'Adjoint 27 adds player ratings inside the game and can set training schedules for you. Unofficial mod, not affiliated with Sports Interactive or SEGA.
 
@@ -57,6 +57,17 @@ The mod then sets the schedules for the current week and the next one: based on 
 ⚠️ The second team is managed too: set it to "Off" if you want to handle it yourself.
 
 ⚠️ Save your game to keep the schedules. Untick at the end of the season.
+
+To go further (details in Tutorial 2):
+
+- Style of match weeks: Belle fiche (Meta + Efficiency) or Dev Meta (Full Dev v2)
+- Chained pre-season: WEEK 1, WEEK 2, then WEEKS 3-6 over six weeks for the first team
+- Calendar: a given schedule for a team between two in-game dates
+- Squad refreshed every day, and the COND column (condition in %)
+
+## Updating from v237 or v238
+
+Close the game, extract the new archive and run Installer.cmd again. The settings window was rebuilt in v242: pages on the left, search, a counter of changes to apply.
 
 ## Removing the mod
 

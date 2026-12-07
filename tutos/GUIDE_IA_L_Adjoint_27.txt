@@ -1,5 +1,5 @@
 GUIDE COMPLET DE « L'ADJOINT 27 » POUR UNE INTELLIGENCE ARTIFICIELLE
-Version d'essai v237 - Football Manager 27 version 27.1.1 - Windows
+Version d'essai v242 - Football Manager 27 version 27.1.1 - Windows
 ====================================================================
 
 COMMENT S'EN SERVIR (utilisateur)
@@ -95,6 +95,7 @@ Un antivirus peut signaler winhttp.dll : l'utilisateur ne doit ajouter une excep
 Retirer : jeu fermé, Retirer.cmd (les sauvegardes ne sont pas touchées ; réglages et notes gardés ; les
 programmes ajoutés sont retirés sauf ceux modifiés). « Retirer.cmd -Tout » (depuis une invite de commandes
 ouverte dans le dossier du paquet) enlève aussi réglages et notes.
+Mettre à jour le mod (depuis la v237 ou la v238) : jeu fermé, décompresser la nouvelle archive, relancer Installer.cmd.
 Après une mise à jour du jeu : le chargeur refait sa préparation (lancement long, sans rien à l'écran si la
 fenêtre noire est masquée) ; le mod peut ne plus fonctionner sur la nouvelle version du jeu.
 
@@ -151,36 +152,55 @@ Limites à connaître :
 ====================================================================
 7. LA FENÊTRE DE RÉGLAGES
 ====================================================================
-Le jeu doit avoir été lancé au moins une fois avec le mod. En haut : « Dossier du jeu » (« Changer… »),
-« Thème », « Langue / Language ». En bas : « Appliquer » (enregistre), « Valeurs recommandées » (affichage, calcul
-et touches d'origine ; entraînement et couleurs inchangés ; puis « Appliquer »), « Ouvrir le dossier », « Fermer ».
+Le jeu doit avoir été lancé au moins une fois avec le mod. Depuis la v242, la fenêtre a une colonne de pages à gauche
+(Entraînement, Calendrier, Notes, Colonnes et pastilles, Vue tactique, Couleurs, État et touches, Crédits) ; chaque
+réglage est dans une carte, ses notes longues se déplient avec « Plus de détails ». En haut à droite : une recherche
+(accents et majuscules ignorés ; les réglages trouvés sont surlignés, un compteur marque les pages concernées,
+Échap la vide). En bas à gauche : « Tout est appliqué » (vert) ou « N changements à appliquer » (orange) : rien n'est
+écrit avant « Appliquer ». Aussi : « Dossier du jeu » (« Changer… »), « Thème » (Comme Windows, Clair, Sombre),
+« Langue / Language ». En bas : « Appliquer » (enregistre), « Valeurs recommandées » (affichage, calcul et touches
+d'origine ; entraînement et couleurs inchangés ; puis « Appliquer »), « Ouvrir le dossier », « Fermer ».
 Un jeu ouvert prend les changements en compte en quelques secondes. La fenêtre garde une copie .bak des fichiers
 qu'elle écrit.
 
-Onglet Entraînement
+Page Entraînement
   « Entraînement automatique activé (décochez en fin de saison) »
-  « Programme de chaque équipe » : « Équipe 1 » et « Équipe 2 (B / réserve) » : Match (suit les matchs),
-  Physique, Semi-pro, Désactivé. « Jeunes (U18 à U23) » : Jeunes, Physique, Semi-pro, Désactivé.
+  « Programme de chaque équipe » : « Équipe 1 » et « Équipe 2 (B / réserve) » : Match (suit les matchs), Physique,
+  Semi-pro : saison, Semi-pro : préparation, Pré-saison : semaine 1 / semaine 2 / semaines 3 à 6, Désactivé.
+  « Jeunes (U18 à U23) » : Jeunes, Jeunes : mon programme (fichier MON YOUTH à créer dans le jeu), Physique,
+  Semi-pro, Pré-saison, Désactivé.
+  « Style des semaines de match » : Belle fiche (Meta + Efficacité) ou Dev Meta (Full Dev v2), choix séparé pour
+  l'équipe 1 et pour « Équipe 2 et jeunes ». Ne concerne que les équipes sur Match.
+  « Prépa chaînée (équipe 1) » : case, « Début (JJ/MM/AAAA) », « Garde » (voir la section 11 bis).
   « Contrôle après envoi » : « Vérifier les semaines posées et reposer le programme s'il a disparu ».
-Onglet Notes
+Page Calendrier (voir la section 11 bis)
+  Calendrier visuel sur deux mois (clic sur le premier puis le dernier jour), liste des phases posées, « Une
+  phase » : Carrière, Équipe, Programme, Style, Début, Fin (comprise), JJ/MM/AAAA ; « Ajouter », « Remplacer la
+  ligne choisie », « Supprimer la ligne choisie », « Effacer les phases de la carrière choisie », « Tout effacer ».
+Page Notes
   « Vue » : NA (note sur 20), GEN (note sur 99), Désactivé (aucune note affichée).
   « Moteur de calcul », « Gardiens », « Calculer les notes automatiquement », « Rythme », « Jour (date du jeu) »,
   « Attendre avant de lancer » (5, 10, 15, 30, 60 s), « Calcul discret ».
-Onglet Colonnes et pastilles
-  Colonnes Note, Potentiel, Rang ; « Ajouter les colonnes d'elles-mêmes aux tableaux de joueurs » ; « Colorer les
-  cellules de ces colonnes » ; « Aperçu rapide au survol d'un joueur » ; « Pastilles sur la fiche du joueur »
-  (chacun avec Note, Potentiel, Rang). Une colonne recochée revient à côté des nôtres, sinon F11.
-Onglet Vue tactique
+  « Effectif relu chaque jour » : « Relire les notes de mon effectif chaque jour de jeu », « Championnat relu »
+  (chaque semaine, chaque jour, seulement avec le calcul complet), « Calcul complet imposé après » (2 à 12
+  semaines), « Relire aussi les autres équipes du club », « Colonne de condition (%) de mon effectif ».
+Page Colonnes et pastilles
+  Colonnes Note, Potentiel, Rang ; « Titres des colonnes » (Français : NA, GEN, RG / Anglais : CUR, OVR, RNK) ;
+  « Ajouter les colonnes d'elles-mêmes aux tableaux de joueurs » ; « Colorer les cellules de ces colonnes » ;
+  « Aperçu rapide au survol d'un joueur » ; « Pastilles sur la fiche du joueur » (chacun avec Note, Potentiel,
+  Rang). Une colonne recochée revient à côté des nôtres, sinon F11.
+Page Vue tactique
   « Afficher sur les joueurs du terrain » (Note, Rang) ; « Afficher dans l'encadré « Remplaçants » » (Note, Rang).
   Une case « Afficher » décochée au lancement du jeu : la recocher prend effet au lancement suivant.
-Onglet Couleurs
+Page Couleurs
   Sous-onglets NA, GEN, RG, Conversion NA vers GEN ; « Remettre les couleurs d'origine » puis « Appliquer ».
-Onglet État et touches
+Page État et touches
   « F9 : lancer ou arrêter le calcul des notes » ; « F11 : ajouter nos colonnes au tableau affiché » ;
   « Ne pas afficher la fenêtre BepInEx » (le journal reste écrit ; si BepInEx échoue à charger, il rouvre la
   console) ; état du dernier et du prochain calcul, joueurs notés, programmes préparés pour l'équipe 2 et les
-  jeunes ; « Actualiser » ; « Ouvrir le journal du jeu ».
-Onglet Crédits
+  jeunes ; « Actualiser » ; « Ouvrir le journal du jeu » ; « Préparer un rapport de diagnostic… » (zip local, noms
+  et chemins masqués, contenu montré avant l'enregistrement, rien n'est envoyé : l'utilisateur le joint lui-même).
+Page Crédits
 
 ====================================================================
 8. FICHIER fm27explorer_colonne.txt
@@ -229,9 +249,21 @@ Entraînement (passer de préférence par la fenêtre, qui écrit ces lignes ens
   phase10_manual=0, phase10_apply_proof=0               mise au point : laisser à 0.
   phase10_team_b_default=sam                            laisser « sam » (« off » coupe toute l'équipe 2).
   phase10_keep=1|0                                      contrôle après envoi. Absent : 1.
-  phase10_team1_mode=matches|physical|semipro|off       équipe 1. Absent : matches.
-  phase10_team_b_mode=matches|physical|semipro|off      équipe 2. Absent : matches.
-  phase10_team_u19_mode=youth|physical|semipro|off      toutes les équipes de jeunes. Absent : youth.
+  phase10_team1_mode=matches|physical|semipro|semiprep|prep1|prep2|prep36|off     équipe 1. Absent : matches.
+  phase10_team_b_mode=matches|physical|semipro|semiprep|prep1|prep2|prep36|off    équipe 2. Absent : matches.
+  phase10_team_u19_mode=youth|myyouth|physical|semipro|semiprep|prep1|prep2|prep36|off
+                                                        toutes les équipes de jeunes. Absent : youth.
+  phase10_style=efficacite|fulldev                      style des semaines de match, équipe 1 (Belle fiche |
+                                                        Dev Meta). Absent : efficacite.
+  phase10_style_b=efficacite|fulldev                    idem pour l'équipe 2 et les jeunes. Absent : efficacite.
+  prepa_chaine=1|0, prepa_debut=AAAA-MM-JJ, prepa_garde=1|0     prépa chaînée (section 11 bis). Absents : 0, vide, 0.
+  effectif_quotidien=1|0        effectif relu chaque jour de jeu. Absent : 0.
+  condition_pct=1|0             colonne COND (condition en %). Absent : 0.
+  effectif_toutes_equipes=1|0   relire aussi la réserve et les jeunes. Absent : 0.
+  division_frequence=hebdo|quotidien|complet            relecture du championnat. Absent : hebdo.
+  couleurs_age_semaines=2|3|4|6|8|12                    calcul complet imposé après ce nombre de semaines. Absent : 4.
+  libelles=fr|en                titres des colonnes : NA, GEN, RG ou CUR, OVR, RNK (POT inchangé), au lancement
+                                suivant. Absent : fr.
 
 Revenir au fichier d'origine : jeu fermé, renommer le fichier (par exemple en .ancien) ; il est recréé avec les
 valeurs d'une installation neuve au lancement suivant (l'entraînement redevient désactivé).
@@ -325,6 +357,10 @@ Modes à programme fixe (noms de fichiers exacts, dans « schedules ») :
   physical   PHYSICAL YOUTH - AlexJeuVideal.fmf
   semipro    SEMI PRO.fmf
   youth      V1 YOUTH - AlexJeuVideal.fmf
+  semiprep   SEMI PRO PREPA.fmf
+  prep1, prep2, prep36   PREP - Dim - SEM 1 - AJV.fmf, PREP - Dim - SEM 2 - AJV.fmf, PREP - Mer Dim - SEM 3-6 - AJV.fmf
+             (ou PREPA SEM 1.fmf, PREPA SEM 2.fmf, PREPA SEM 3-6.fmf, créés par l'utilisateur)
+  myyouth    MON YOUTH.fmf (à créer dans le jeu par l'utilisateur)
 
 Mode matches : le programme dépend de deux choses : le jour du dernier match de la semaine précédente, et les
 jours des matchs de la semaine. Les fichiers s'appellent :
@@ -351,6 +387,37 @@ semaine avec match à l'extérieur sans séance de préparation est notée « no
 domicile peut être signalée « à vérifier » à tort.
 
 ====================================================================
+11 bis. NOUVEAUTÉS v242 : CALENDRIER, PRÉPA CHAÎNÉE, EFFECTIF RELU
+====================================================================
+Calendrier (page Calendrier ; fichier BepInEx\config\fm27_calendrier.txt, écrit par la fenêtre, lu par le mod)
+  Une ligne par phase :
+    phase=<carrière|*>|<1|2|jeunes>|<début AAAA-MM-JJ>|<fin AAAA-MM-JJ>|<programme>[|<style efficacite|fulldev>]
+  Une équipe suit tel programme entre deux dates du jeu (fin comprise), quel que soit le mode choisi sur la page
+  Entraînement. Une phase s'applique aux semaines lundi-dimanche qu'elle touche (début en dimanche = semaine
+  suivante). Deux phases de la même équipe ne se chevauchent pas. Une phase de l'équipe 1 l'emporte sur la prépa
+  chaînée (la fenêtre avertit). Le style ne vaut que pour le programme « matches ». Les programmes cités doivent
+  exister dans le dossier schedules du jeu. L'entraînement automatique doit être activé, l'équipe pas sur « off ».
+  Sans phase, rien ne change. « carrière » : celle de l'utilisateur est proposée une fois le jeu lancé avec le mod
+  (fichier fm27_carriere.txt) ; « * » = toutes.
+Prépa chaînée (équipe 1 sur « matches », six semaines à partir de prepa_debut)
+  SEM 1 : PREP - Dim - SEM 1 - AJV ; SEM 2 : PREP - Dim - SEM 2 - AJV ; puis SEM 3-6 : PREP - Mer Dim - SEM 3-6 -
+  AJV pour les semaines restantes ; ensuite le style choisi reprend. Les noms PREPA SEM 1 / PREPA SEM 2 / PREPA
+  SEM 3-6 que l'utilisateur aurait créés sont acceptés aussi. Le début est réglé à la main (pas de détection) ; un
+  début en dimanche ouvre la semaine suivante. Garde (prepa_garde, éteinte par défaut) : garde le programme du
+  style si un match tombe un jour que la prépa ne prévoit pas (SEM 1 et 2 : aucun match ; SEM 3-6 : mercredi et
+  dimanche). Si un des trois fichiers manque, la fenêtre le dit.
+Effectif relu chaque jour (éteint par défaut ; premier calcul complet nécessaire)
+  Chaque jour de jeu, jeu au repos : les notes de l'équipe 1 sont relues (et, selon division_frequence, celles de
+  son championnat), fusionnées dans le dernier calcul complet, rangs RG recalculés. Les seuils de couleur
+  S/A/B/C/D restent ceux du dernier calcul complet ; au-delà de couleurs_age_semaines, un calcul complet repart.
+  Changer de carrière ou de réglages du calcul en demande un nouveau.
+Colonne COND (identifiant alexjv-meta-cnd, catégorie « L'Adjoint 27 »)
+  Condition en % de l'effectif seulement ; ajoutée par l'utilisateur depuis le menu des colonnes du jeu ;
+  déplaçable comme les colonnes du jeu.
+Rapport de diagnostic (page État et touches)
+  Zip local, noms et chemins masqués, contenu montré avant l'enregistrement, rien n'est envoyé.
+
+====================================================================
 12. DÉPANNAGE
 ====================================================================
 Le mod ne se charge pas
@@ -361,7 +428,7 @@ Le mod ne se charge pas
 Pas de colonnes
   - note_mode différent de off ; colonne_note et les autres à 1 ; actif=1 ; F11 devant un tableau de joueurs.
 Pas de notes (colonnes vides)
-  - Ouvrir une liste de joueurs, F9, attendre plusieurs minutes ; onglet « État et touches ».
+  - Ouvrir une liste de joueurs, F9, attendre plusieurs minutes ; page « État et touches ».
   - calcul_jeu=2 dans fm27explorer_notes.txt.
   - Gardiens sans POT : normal.
 Aucun programme posé
