@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Explorer/AutoRules.cs" />
+    <Compile Include="../Explorer/UserActivity.cs" />
+    <Compile Include="../Explorer/CellRules.cs" />
+    <Compile Include="../Explorer/Vitesse.cs" />
+    <Compile Include="../Explorer/SlowTrace.cs" />
+    <Compile Include="../Explorer/BackgroundFiles.cs" />
+    <Compile Include="../Explorer/Journal.cs" />
+    <Compile Include="../Explorer/Phase10Rules.cs" />
+    <Compile Include="../Explorer/Phase10Sessions.cs" />
+    <Compile Include="../Explorer/Phase10WeekRecords.cs" />
+    <Compile Include="../Explorer/ColonneSettings.cs" />
+    <Compile Include="../Mission1/PreviewSettle.cs" />
+    <Compile Include="../Note/NotesPublish.cs" />
+    <Compile Include="../Note/RgEngine.cs" />
+    <Compile Include="../Note/SquadRefresh.cs" />
+    <Compile Include="../Note/NotesStore.cs" />
+    <Compile Include="../Note/GameValue.cs" />
+    <Compile Include="../Note/MtTables.g.cs" />
+    <Compile Include="../Note/MtEngine.cs" />
+    <Compile Include="../Shared/MtContract.cs" />
+    <Compile Include="../Shared/MtRepository.cs" />
+    <Compile Include="../Shared/NotesGate.cs" />
+    <Compile Include="../Shared/NoteModes.cs" />
+    <Compile Include="../Shared/Lecture.cs" />
+    <Compile Include="../Shared/Rythme.cs" />
+    <Compile Include="../Shared/Credits.cs" />
+    <Compile Include="../Shared/CalendrierPhases.cs" />
+    <Compile Include="../Shared/Interrupteurs.cs" />
+    <Compile Include="../MmaxGameHarness/Stubs.cs" />
+  </ItemGroup>
+
+</Project>

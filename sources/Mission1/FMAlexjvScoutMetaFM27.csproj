@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>FMAlexjvScoutMetaFM27</AssemblyName>
+    <RootNamespace>FMAlexjvScoutMetaFM27</RootNamespace>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Deterministic>true</Deterministic>
+    <!-- Aucun chemin du poste de développement dans les DLL distribuées -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PathMap>$([System.IO.Path]::GetDirectoryName('$(MSBuildProjectDirectory)'))=/src</PathMap>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(GameDir)/BepInEx</BepInExDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Plugin.cs" />
+    <Compile Include="MetaWindow.cs" />
+    <Compile Include="NativeMetaUi.cs" />
+    <Compile Include="HoverBadges.cs" />
+    <Compile Include="PreviewSettle.cs" />
+    <Compile Include="Properties/AssemblyInfo.cs" />
+    <Compile Include="../Shared/MtContract.cs" Link="Shared/MtContract.cs" />
+    <Compile Include="../Shared/MtRepository.cs" Link="Shared/MtRepository.cs" />
+    <Compile Include="../Shared/NotesGate.cs" Link="Shared/NotesGate.cs" />
+    <Compile Include="../Shared/MtViewPolicy.cs" Link="Shared/MtViewPolicy.cs" />
+    <Compile Include="../Shared/NoteModes.cs" Link="Shared/NoteModes.cs" />
+    <Compile Include="../Shared/Lecture.cs" Link="Shared/Lecture.cs" />
+    <Compile Include="../Shared/Interrupteurs.cs" Link="Shared/Interrupteurs.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(BepInExDir)/core/BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/0Harmony.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/UnityEngine.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/SI.Bindable.Reference.Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/SI.Bindable.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/SI.Interop.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/SI.Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/SI.Marshalling.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/FM.GamePlugin.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/FM.UI.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/UnityEngine.UIElementsModule.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Unity.Addressables.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Unity.ResourceManager.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/SI.UI.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/SI.Addressables.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/UnityEngine.TextRenderingModule.dll" Private="false" />
+  </ItemGroup>
+</Project>

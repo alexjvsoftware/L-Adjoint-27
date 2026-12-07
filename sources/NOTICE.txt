@@ -1,0 +1,76 @@
+L'Adjoint 27 - attributions et composants tiers
+=====================================================
+
+Mod non officiel, sans lien avec Sports Interactive ni SEGA et non approuvé par eux.
+Football Manager est une marque de ses propriétaires.
+
+Ce fichier dit ce qui est repris et de qui. Il ne vaut pas autorisation.
+
+1. FMDataDisplay, créé par fredGob
+   https://github.com/fredGob/FMDataDisplay
+   Le module principal, FM27Explorer.dll, est parti de la version 0.12.0 : lecture des
+   données du jeu, colonnes dans les tableaux et une partie importante du code, dont
+   CaEquivalent.cs. Son dépôt n'affiche pas de licence ; ici, cette partie suit celle de L'Adjoint 27.
+
+2. Save My Time, de LaurMods
+   L'entraînement automatique s'inspire de son mécanisme (lecture des matchs, import et pose des
+   programmes), étudié par désassemblage puis réimplémenté.
+
+3. HarvestGreen22
+   Essais d'attributs et essais d'entraînement : courbes du niveau actuel et trajectoires du
+   plafond, intégrées au calcul des notes.
+
+4. Purity
+   Poids des attributs par poste (« Purity v3 »).
+
+5. CAIOGRACO
+   Courbes reprises dans le moteur « ultime » et poids des gardiens de l'étude FM Match Lab.
+   Dépôt Fm-Match-Lab (caiograco289), licence MIT pour son code, issu de FM Tactics Lab (lqf0624).
+   https://github.com/caiograco289/Fm-Match-Lab
+
+6. fm27-trainer, de Sem Hiel
+   Codes des séances d'entraînement tirés de sa documentation.
+   https://github.com/SemHiel2003/fm27-trainer
+
+   MIT License
+
+   Copyright (c) 2026 Sem Hiel
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+7. Chargeur et bibliothèques livrés avec lui, sans modification
+   BepInEx 6.0.0-be.793 (LGPL-2.1 ou ultérieure) ; Il2CppInterop 1.5.3 (LGPL-3.0) ;
+   0Harmony 2.10.2 ; AsmResolver 6.0.0-beta.5 ; AssetRipper.CIL 1.2.2 ; AssetRipper.Primitives 3.2.0 ;
+   Cpp2IL, LibCpp2IL, StableNameDotNet, WasmDisassembler, Disarm 2022.1.0 ; Capstone.NET 2.3.2 ;
+   Iced 1.21.0 ; Mono.Cecil 0.11.4 ; MonoMod 22.07.31.01 et 1.1.2 ; SemanticVersioning 2.0.2 ;
+   dobby ; environnement .NET.
+
+   Le texte de licence de chacun et l'adresse de ses sources sont dans le dossier « licences » du paquet.
+
+8. Programmes d'entraînement, de AlexJeuVideal
+   Les 37 programmes numérotés (pack « META + EFFICACITÉ 1.1, toutes séances »), les deux programmes des
+   jeunes (« TRAINING JEUNE v1 ») et les trois programmes de préparation (pack « PREP - 4-6 Semaine FM 27 » :
+   PREP - Dim - SEM 1, PREP - Dim - SEM 2, PREP - Mer Dim - SEM 3-6), repris sans modification.
+   Les programmes « DEV » (pack « FULL DEV ++ v2, toutes séances ») sont les siens, renommés avec le
+   préfixe DEV : 35 sont fournis sur 37 (DEV 01 et DEV 03 ne le sont pas). FULL REST, SEMI PRO et
+   SEMI PRO PREPA ont été composés pour ce mod, les deux semi-pro d'après ses fiches.
+
+9. Idées
+   La colonne de condition (COND) et l'idée de montrer des pourcentages viennent de RocknRolla (« Idée :
+   RocknRolla »). Son skin n'est pas repris ni livré : ce mod n'en copie aucun fichier.

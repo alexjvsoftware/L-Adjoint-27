@@ -1,0 +1,91 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>FM27Explorer</AssemblyName>
+    <RootNamespace>FM27Explorer</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- Chemin d'installation de FM27 (surcharge possible : dotnet build -p:GameDir=...) -->
+    <GameDir Condition="'$(GameDir)' == ''">$(HOME)/.local/share/Steam/steamapps/common/Football Manager 27</GameDir>
+    <BepInExDir>$(GameDir)/BepInEx</BepInExDir>
+    <!-- Normal builds must not write into a user-managed game installation. -->
+    <SkipPluginDeploy Condition="'$(SkipPluginDeploy)' == ''">true</SkipPluginDeploy>
+    <!-- Aucun chemin du poste de développement dans les DLL distribuées -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PathMap>$([System.IO.Path]::GetDirectoryName('$(MSBuildProjectDirectory)'))=/src</PathMap>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Contrat de couleurs partage avec la fiche joueur (fonctions pures + repository) -->
+    <Compile Include="../Shared/MtContract.cs" Link="Shared/MtContract.cs" />
+    <Compile Include="../Shared/MtRepository.cs" Link="Shared/MtRepository.cs" />
+    <Compile Include="../Shared/NotesGate.cs" Link="Shared/NotesGate.cs" />
+    <Compile Include="../Shared/NoteModes.cs" Link="Shared/NoteModes.cs" />
+    <Compile Include="../Shared/Lecture.cs" Link="Shared/Lecture.cs" />
+    <Compile Include="../Shared/Rythme.cs" Link="Shared/Rythme.cs" />
+    <Compile Include="../Shared/Credits.cs" Link="Shared/Credits.cs" />
+    <Compile Include="../Shared/CalendrierPhases.cs" Link="Shared/CalendrierPhases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- BepInEx core -->
+    <Reference Include="BepInEx.Core.dll"><HintPath>$(BepInExDir)/core/BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP.dll"><HintPath>$(BepInExDir)/core/BepInEx.Unity.IL2CPP.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime.dll"><HintPath>$(BepInExDir)/core/Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common.dll"><HintPath>$(BepInExDir)/core/Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony.dll"><HintPath>$(BepInExDir)/core/0Harmony.dll</HintPath><Private>false</Private></Reference>
+
+    <!-- Interop gÃ©nÃ©rÃ©s Ã  partir de FM27 -->
+    <Reference Include="Il2Cppmscorlib.dll"><HintPath>$(BepInExDir)/interop/Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.dll"><HintPath>$(BepInExDir)/interop/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule.dll"><HintPath>$(BepInExDir)/interop/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule.dll"><HintPath>$(BepInExDir)/interop/UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem.dll"><HintPath>$(BepInExDir)/interop/Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SI.Bindable.Reference.Core.dll"><HintPath>$(BepInExDir)/interop/SI.Bindable.Reference.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SI.Bindable.dll"><HintPath>$(BepInExDir)/interop/SI.Bindable.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SI.Interop.dll"><HintPath>$(BepInExDir)/interop/SI.Interop.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SI.Core.dll"><HintPath>$(BepInExDir)/interop/SI.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SI.Marshalling.dll"><HintPath>$(BepInExDir)/interop/SI.Marshalling.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FM.GamePlugin.dll"><HintPath>$(BepInExDir)/interop/FM.GamePlugin.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FM.UI.dll"><HintPath>$(BepInExDir)/interop/FM.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIElementsModule.dll"><HintPath>$(BepInExDir)/interop/UnityEngine.UIElementsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule.dll"><HintPath>$(BepInExDir)/interop/UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Addressables.dll"><HintPath>$(BepInExDir)/interop/Unity.Addressables.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.ResourceManager.dll"><HintPath>$(BepInExDir)/interop/Unity.ResourceManager.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SI.UI.dll"><HintPath>$(BepInExDir)/interop/SI.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SI.Addressables.dll"><HintPath>$(BepInExDir)/interop/SI.Addressables.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Moteur de note partagÃ© avec l'outil hors jeu (Note/Outil) -->
+    <Compile Include="../Note/NoteEngine.cs" />
+    <Compile Include="../Note/CaEquivalent.cs" />
+    <Compile Include="../Note/NoteData.cs" />
+    <Compile Include="../Note/StaffEngine.cs" />
+    <Compile Include="../Note/MtTables.g.cs" />
+    <Compile Include="../Note/GameValue.cs" />
+    <Compile Include="../Note/MtEngine.cs" />
+    <Compile Include="../Note/MmaxTables.g.cs" />
+    <Compile Include="../Note/MmaxEngine.cs" />
+    <Compile Include="../Note/RgEngine.cs" />
+    <Compile Include="../Note/SquadRefresh.cs" />
+    <Compile Include="../Note/NotesPublish.cs" />
+    <Compile Include="../Note/NotesStore.cs" />
+  </ItemGroup>
+
+  <!-- Copie automatique dans BepInEx/plugins aprÃ¨s compilation -->
+  <Target Name="CopyToPlugins" AfterTargets="Build" Condition="'$(SkipPluginDeploy)' != 'true'">
+    <!-- Suppression puis copie (nouveau fichier) : si le jeu tourne, il garde son ancienne copie intacte -->
+    <Delete Files="$(BepInExDir)/plugins/$(TargetFileName)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExDir)/plugins" />
+    <Message Importance="high" Text="FM27Explorer.dll copiÃ© dans $(BepInExDir)/plugins" />
+  </Target>
+
+</Project>
+
+

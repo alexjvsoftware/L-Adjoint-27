@@ -1,0 +1,72 @@
+L'Adjoint 27 - limites connues (v242, 07/12/2026)
+=======================================================
+
+Notes
+ - Masquage des attributs activé : un joueur mal connu est noté au milieu des fourchettes montrées par le jeu.
+   La note est donc approximative, et rien ne la distingue à l'écran. Un joueur dont un attribut est inconnu
+   n'a pas de note. Sous 1 000 joueurs notés, aucune nouvelle note n'est publiée.
+ - Le POT et le MMAX utilisent la capacité actuelle et le potentiel enregistrés par le jeu, que celui-ci
+   n'affiche pas, y compris quand le masquage des attributs est activé.
+ - Les gardiens n'ont pas de MMAX ni de POT.
+ - Une autre sauvegarde du même monde, avec les mêmes joueurs aux mêmes rangs, passe le contrôle des notes :
+   ses notes restent montrées jusqu'au calcul suivant.
+ - Les notes de douze parties au plus sont gardées (BepInEx/config/fm27_notes_parties). Au retour sur une partie,
+   elles sont remises sans calcul si sa date n'a ni reculé ni passé l'échéance et si les réglages du calcul sont
+   les mêmes. Une partie n'a de notes gardées qu'après avoir été reconnue au moins une fois avec elles.
+
+Vue tactique
+ - Encadré « Remplaçants » : niveau et rang entre le nom et le poste. Une ligne dont le joueur n'est pas désigné
+   par le jeu reste sans note. Un nom long peut y être coupé : la note prend sa place dans la case.
+ - Terrain et remplaçants ont chacun leurs cases (affichage, note, rang), dans la fenêtre de réglages. Une case
+   « Afficher » décochée au lancement du jeu : la recocher prend effet au lancement suivant.
+
+Fenêtre de réglages et console
+ - La fenêtre de réglages existe en français et en anglais ; elle a été refaite en v242 (navigation à gauche,
+   recherche, thèmes clair et sombre). Les journaux restent en français ; les programmes d'entraînement gardent
+   leurs noms. Les titres de colonnes CUR / OVR / RNK et leurs infobulles anglaises (réglage « Titres des
+   colonnes ») n'ont pas été vus dans un jeu en anglais.
+ - Le mod n'a été essayé qu'avec le jeu réglé en français : le contrôle des semaines d'entraînement reconnaît
+   les séances par leur libellé, un jeu dans une autre langue peut donc ne pas être contrôlé.
+ - « Ne pas afficher la fenêtre BepInEx » coupe la console dans BepInEx.cfg : elle ne s'ouvre plus aux lancements
+   suivants. Cochée pendant que le jeu tourne, la console ouverte est masquée tout de suite ; dans « Terminal
+   Windows », elle peut rester visible jusqu'au lancement suivant (non essayé).
+ - Installation neuve : la console s'affiche au tout premier lancement, pendant que BepInEx prépare le jeu, puis
+   se masque quand le mod est chargé et ne s'ouvre plus. Décocher la case dans la fenêtre de réglages la rend.
+ - Sans console, rien ne montre l'avancement quand BepInEx prépare le jeu (juste après une mise à jour du jeu, par
+   exemple) : le lancement peut sembler long. Le journal BepInEx\LogOutput.log reste écrit.
+ - Si BepInEx lui-même échoue à charger les modules, il rouvre la console pour montrer l'erreur.
+
+Programmes fournis
+ - Les programmes DEV 01 et DEV 03 ne sont pas fournis (en attente d'une correction de leur auteur). Avec le style
+   Dev Meta, ces deux semaines-types n'ont donc pas leur programme DEV : ce cas n'a pas été essayé en jeu.
+ - Le jeu garde le nom écrit dans un programme, pas le nom du fichier : ceux du paquet portent le bon nom.
+   Si vous renommez un fichier à la main, le mod peut ne plus le retrouver.
+
+Colonne COND et effectif relu chaque jour (éteints par défaut)
+ - COND (condition en %) ne montre que votre effectif. Les notes de l'effectif ne sont relues chaque jour qu'après
+   un premier calcul complet (F9 ou automatique) ; les joueurs aux attributs masqués restent sans note.
+ - La colonne COND peut se déplacer, mais le jeu reconstruit parfois le tableau : le mod rejoue alors le
+   déplacement ; des écarts brefs sont possibles.
+
+Calendrier et prépa chaînée
+ - Le calendrier (onglet Calendrier) impose un programme à une équipe entre deux dates du jeu ; il l'emporte sur
+   la prépa chaînée. Les programmes cités doivent exister dans Documents\Sports Interactive\Football Manager 27\schedules :
+   la fenêtre signale ceux qui manquent.
+ - Prépa chaînée : six semaines (SEM 1, SEM 2, puis SEM 3-6 quatre fois), début à régler à la main, pas de détection
+   automatique ; si la fatigue est forte, repoussez le début d'une semaine. La « garde » (garder le programme du style
+   si un match tombe un jour non prévu par la prépa) est éteinte par défaut.
+
+Entraînement automatique
+ - Équipes de jeunes, semaine avec match à l'extérieur sans séance de préparation : le mod ne peut pas vérifier
+   que son programme a bien été appliqué. Il l'écrit « non vérifiable » dans son journal.
+ - La même situation sans déplacement (match à domicile) peut encore être signalée « à vérifier » à tort.
+
+Vitesse
+ - Des images figées restent possibles. Mesuré le 05/12 avec la v233 sur un mois simulé (base de 58 500
+   joueurs) : aucune image d'une seconde ou plus pendant la simulation ; au pire, le mod a pris 0,8 s sur une
+   image. Au lancement et au changement de partie, des images de 1 à 2 s restent, dues surtout au jeu.
+ - Avec une grande base et un calcul fréquent, une simulation rapide peut enchaîner deux calculs (environ 6 à
+   11 minutes chacun) ; un rythme au mois l'évite le plus souvent.
+ - Le calcul discret réduit ses lots quand le jeu est occupé : le calcul dure alors plus longtemps.
+ - Les fichiers d'état de l'entraînement (envois faits, semaines posées) restent écrits sur le fil du jeu,
+   volontairement : leur perte ferait renvoyer un programme.

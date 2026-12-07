@@ -1,0 +1,15 @@
+#!/bin/sh
+# Compile et lance les essais de la fenêtre. Usage : sh essayer.sh <dossier de travail neuf> [<config du jeu> [captures]]
+set -e
+ici=$(cd "$(dirname "$0")" && pwd -W)
+travail=$1; shift
+sortie=$(mkdir -p "$travail/exe" && cd "$travail/exe" && pwd -W)
+FW='C:/Windows/Microsoft.NET/Framework64/v4.0.30319'
+CSC='C:/Program Files/dotnet/sdk/10.0.303/Roslyn/bincore/csc.dll'
+refs=""
+for d in mscorlib System System.Core System.IO.Compression System.Drawing System.Windows.Forms System.Web.Extensions; do
+    refs="$refs -r:$FW/$d.dll"
+done
+dotnet "$CSC" -nologo -noconfig -nostdlib+ -utf8output -warnaserror+ -target:exe -platform:anycpu -win32manifest:"$ici/../app.manifest" -out:"$sortie/Essais.exe" $refs \
+    "$ici/Essais.cs" "$ici/../Langue.cs" "$ici/../Theme.cs" "$ici/../Shell.cs" "$ici/../Fenetre.cs" "$ici/../Reglages.cs" "$ici/../Rapport.cs" "$ici/../Calendrier.cs" "$ici/../VueCalendrier.cs" "$ici/../ChampDate.cs" "$ici/../../Shared/Rythme.cs" "$ici/../../Shared/Credits.cs" "$ici/../../Shared/CalendrierPhases.cs"
+"$sortie/Essais.exe" "$travail/donnees" "$@"

@@ -14,7 +14,7 @@
 
 Mod non officiel pour Football Manager 27, sans lien avec Sports Interactive ni SEGA et non approuvé par eux.
 
-Ce dépôt ne sert qu'au téléchargement : il ne contient pas de code source.
+Le paquet (zip) se télécharge dans **Releases**. Le code source est dans le dossier [`sources`](sources/), sous licence MIT : voir [`LICENSE`](LICENSE) et [`sources/PERIMETRE.md`](sources/PERIMETRE.md). Les programmes d'entraînement d'AlexJeuVideal, dans le paquet, ne sont pas couverts : ne republiez pas le paquet.
 
 ### Télécharger
 
@@ -40,7 +40,7 @@ Le fichier `LISEZMOI.txt` de l'archive donne le détail, y compris le retrait.
 
 Unofficial mod for Football Manager 27, not affiliated with or endorsed by Sports Interactive or SEGA.
 
-This repository is only for downloading: it contains no source code.
+The package (zip) is downloaded from **Releases**. The source code is in the [`sources`](sources/) folder, under the MIT licence: see [`LICENSE`](LICENSE) and [`sources/PERIMETRE.md`](sources/PERIMETRE.md). AlexJeuVideal's training schedules, inside the package, are not covered: do not repost the package.
 
 ### What it does
 

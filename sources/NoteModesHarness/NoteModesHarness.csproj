@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/NoteModes.cs" Link="Shared/NoteModes.cs" />
+    <Compile Include="../Shared/Lecture.cs" Link="Shared/Lecture.cs" />
+    <Compile Include="../Shared/MtRepository.cs" Link="Shared/MtRepository.cs" />
+    <Compile Include="../Shared/NotesGate.cs" Link="Shared/NotesGate.cs" />
+    <Compile Include="../Shared/MtContract.cs" Link="Shared/MtContract.cs" />
+  </ItemGroup>
+</Project>
