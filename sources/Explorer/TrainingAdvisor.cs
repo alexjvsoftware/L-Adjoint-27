@@ -149,7 +149,7 @@ internal static class TrainingAdvisor
         return false;
     }
 
-    // Mode manuel : le joueur saisit les jours dans PHASE10_MATCHES.txt (ligne = S+0|L|M1,M2).
+    // Mode manuel : on saisit les jours dans PHASE10_MATCHES.txt (ligne = S+0|L|M1,M2).
     // Aucune lecture du calendrier, aucune écriture dans FM. Le programme est choisi automatiquement.
     private static bool ManualMode() => ColonneSettings.Flag("phase10_manual");
 
@@ -606,14 +606,14 @@ internal static class TrainingAdvisor
                         days.Add(((int)date.DayOfWeek + 6) % 7);
                 var matches = new List<string>();
                 foreach (var d in days) matches.Add(DayFr((DayOfWeek)((d + 1) % 7)));
-                // Règle du projet : pas de match = Sam-Sam.
+                // Règle retenue : pas de match = Sam-Sam.
                 // Dernier match de la semaine précédente, sinon Sam par défaut.
                 string last = "";
                 var lastDate = DateTime.MinValue;
                 foreach (var date in allDates)
                     if (date >= start.AddDays(-7) && date < start && date > lastDate)
                     { lastDate = date; last = DayFr(date.DayOfWeek); }
-                // Règle du projet : pas de match la semaine précédente (début de partie,
+                // Règle retenue : pas de match la semaine précédente (début de partie,
                 // trêve) => L=Sam. Ce repli porte sur L UNIQUEMENT, jamais sur M :
                 // l'ancienne injection de "Sam" dans M masquait les listes tronquées.
                 if (string.IsNullOrEmpty(last)) last = "Sam";
@@ -632,7 +632,7 @@ internal static class TrainingAdvisor
                 // Le calendrier n'est lisible que par moments : la pose n'attend plus l'écran
                 // Entraînement. Le conseil est recalculé en continu et corrigé dès qu'il est lu.
                 var source = observable ? "" : " (liste des matchs seule, calendrier non lu)";
-                // Règle du projet (06/12) : semaine sans match = comme un match le samedi, après le
+                // Règle retenue (06/12) : semaine sans match = comme un match le samedi, après le
                 // dernier match joué. Appliquée UNIQUEMENT après la garde de couverture : l'ancienne
                 // injection de "Sam" AVANT cette garde transformait une liste tronquée en semaine vide.
                 if (matches.Count == 0)

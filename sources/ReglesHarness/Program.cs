@@ -126,6 +126,12 @@ internal static class Program
             Check("v240 : 5 semaines saute la semaine 2, 4 semaines saute les semaines 1 et 2",
                 M(0, "5") == "prep1" && M(1, "5") == "prep36" && M(4, "5") == "prep36" && M(5, "5") == ""
                 && M(0, "4") == "prep36" && M(3, "4") == "prep36" && M(4, "4") == "");
+            var conseil = new[] { "gameDate=2026-07-13", "S+0 S+0 | L=Sam | M= | DEV 19", "S+1 S+1 | L=Sam | M= | FULL REST" };
+            var avant = Phase10Rules.DispatchKey(conseil, "DEV 19 - Sam - Sam.fmf", "FULL REST.fmf");
+            Check("v243h : prépa réglée en cours de partie, même conseil : l'envoi repart",
+                avant.Length > 0 && avant != Phase10Rules.DispatchKey(conseil, Phase10Rules.PackPreSeason1, Phase10Rules.PackPreSeason2)
+                && avant == Phase10Rules.DispatchKey(conseil, "DEV 19 - Sam - Sam.fmf", "FULL REST.fmf")
+                && Phase10Rules.DispatchKey(new[] { "gameDate=2026-07-13" }, "a", "b") == "");
             Check("v240 : durée inconnue ou pas de date : rien",
                 M(0, "7") == "" && M(0, "") == "" && Phase10Rules.PrepaMode(DateTime.MinValue, "6", start, "", true, out _) == "");
             Check("v240 : un dimanche ouvre la semaine suivante ; un mardi appartient à sa semaine",
@@ -249,6 +255,90 @@ internal static class Program
         Check("lecture vide passagère : stabilité gardée", !settle.Observe(none, 22000) && settle.Observe(longer, 23000));
     }
 
+    private static void VacancesParTouches()
+    {
+        // Elements tels que releves dans le jeu le 07/12 (PROBE_V239_VACANCES.txt)
+        const string fin = ",PropertyValue=SI.Core.DynamicNumber:";
+        var liste = new[]
+        {
+            "{DisplayValue=System.String:Next week (11/17/26)" + fin + "0}",
+            "{DisplayValue=System.String:Next month (12/10/26)" + fin + "1}",
+            "{DisplayValue=System.String:Next match (11/21/26)" + fin + "2}",
+            "{DisplayValue=System.String:Choose..." + fin + "4}",
+        };
+        var raccourcis = VacancesTouches.Raccourcis;
+        Check("v243d : vacances : touches par défaut inchangées, une par durée",
+            raccourcis.Select(r => r.Option).SequenceEqual(new[] { 2, 1, 0 })
+            && raccourcis.All(r => VacancesTouches.Normaliser("", r.Defaut) == r.Defaut && VacancesTouches.Normaliser(r.Defaut, "x") == r.Defaut));
+        Check("v243d : vacances : raccourci choisi relu quelle que soit sa casse ; touche seule, F4, F9 ou texte inconnu : aucune",
+            VacancesTouches.Normaliser(" altgr + f12 ", "Ctrl+F12") == "AltGr+F12" && VacancesTouches.Normaliser("AltGr+Maj+v", "Ctrl+F12") == "AltGr+Maj+V"
+            && new[] { "F12", "Maj+F12", "Alt+F4", "Ctrl+F9", "Ctrl+F10", "Ctrl+F11", "Ctrl+A", "aucune", "n'importe quoi" }.All(x => VacancesTouches.Normaliser(x, "Ctrl+F12") == "aucune")
+            && VacancesTouches.Separer("AltGr+Maj+V", out var m, out var k) && m == "AltGr+Maj" && k == "V" && !VacancesTouches.Separer("aucune", out _, out _));
+        // (Ctrl gauche, Ctrl droit, Maj, Alt gauche, Alt droit) ; AltGr sous Windows = Alt droit + Ctrl gauche
+        Check("v243d : vacances : AltGr reconnu avec le Ctrl que Windows lui ajoute, et jamais pris pour Ctrl+Alt",
+            VacancesTouches.Memes("AltGr", true, false, false, false, true) && VacancesTouches.Memes("AltGr", false, false, false, false, true)
+            && !VacancesTouches.Memes("Ctrl+Alt", true, false, false, false, true) && !VacancesTouches.Memes("Ctrl", true, false, false, false, true)
+            && VacancesTouches.Memes("AltGr+Maj", true, false, true, false, true));
+        Check("v243d : vacances : les modificateurs doivent être exactement ceux choisis",
+            VacancesTouches.Memes("Ctrl", true, false, false, false, false) && VacancesTouches.Memes("Ctrl", false, true, false, false, false)
+            && VacancesTouches.Memes("Ctrl+Maj", true, false, true, false, false) && VacancesTouches.Memes("Ctrl+Alt", true, false, false, true, false)
+            && !VacancesTouches.Memes("Ctrl", true, false, true, false, false) && !VacancesTouches.Memes("Ctrl", false, false, false, false, false)
+            && VacancesTouches.Memes("Alt", false, false, false, true, false));
+        var le13 = new DateTime(2026, 7, 13);
+        Check("v243g : vacances : prochain match le jour même reconnu (jeu en français et en anglais)",
+            VacancesRegles.MatchAujourdhui("Pour le prochain match (13/7/26)", "Dans une semaine (20/7/26)", le13) == true
+            && VacancesRegles.MatchAujourdhui("Next match (7/13/26)", "Next week (7/20/26)", le13) == true
+            && VacancesRegles.MatchAujourdhui("Next match (2026-07-13)", "Next week (2026-07-20)", le13) == true);
+        Check("v243g : vacances : match un autre jour : pas de refus",
+            VacancesRegles.MatchAujourdhui("Pour le prochain match (18/7/26)", "Dans une semaine (20/7/26)", le13) == false
+            && VacancesRegles.MatchAujourdhui("Next match (11/21/26)", "Next week (11/24/26)", new DateTime(2026, 11, 17)) == false);
+        Check("v243g : vacances : date illisible, liste périmée ou date inconnue : on ne sait pas (la touche est refusée)",
+            VacancesRegles.MatchAujourdhui("Pour le prochain match (18 juil. 2026)", "Dans une semaine (20 juil. 2026)", le13) == null
+            && VacancesRegles.MatchAujourdhui("Pour le prochain match (18/7/26)", "Dans une semaine (27/7/26)", le13) == null
+            && VacancesRegles.MatchAujourdhui("Pour le prochain match", "Dans une semaine (20/7/26)", le13) == null
+            && VacancesRegles.MatchAujourdhui("Pour le prochain match (18/7/26)", null, le13) == null
+            && VacancesRegles.MatchAujourdhui("Pour le prochain match (18/7/26)", "Dans une semaine (20/7/26)", null) == null);
+        Check("v244 : vacances : le jour d'un match, aucune durée ; sans date lisible, pas de « prochain match »",
+            VacancesRegles.MatchRefuse(0, true) && VacancesRegles.MatchRefuse(1, true) && VacancesRegles.MatchRefuse(2, true)
+            && !VacancesRegles.MatchRefuse(0, null) && !VacancesRegles.MatchRefuse(1, null) && VacancesRegles.MatchRefuse(2, null)
+            && !VacancesRegles.MatchRefuse(0, false) && !VacancesRegles.MatchRefuse(2, false));
+        Check("v244 : vacances : départ au second appui de la même touche, dans le délai",
+            VacancesRegles.Confirme(2, 2, 900) && VacancesRegles.Confirme(0, 0, VacancesRegles.ConfirmationMs)
+            && !VacancesRegles.Confirme(1, 2, 900) && !VacancesRegles.Confirme(2, -1, 900)
+            && !VacancesRegles.Confirme(2, 2, VacancesRegles.ConfirmationMs + 1));
+        const string non = "System.Boolean:False", oui = "System.Boolean:True";
+        Check("v244b : vacances : départ seulement si offres, joueurs listés et candidatures sont ceux voulus",
+            VacancesRegles.ReglagesSurs(2, false, "SI.Core.DynamicNumber:2", non, non)
+            && VacancesRegles.ReglagesSurs(2, true, "SI.Core.DynamicNumber:2", non, non)
+            && VacancesRegles.ReglagesSurs(1, true, "SI.Core.DynamicNumber:1", oui, non)
+            && !VacancesRegles.ReglagesSurs(1, true, "SI.Core.DynamicNumber:1", non, non)
+            && !VacancesRegles.ReglagesSurs(1, true, "SI.Core.DynamicNumber:0", oui, non)
+            && !VacancesRegles.ReglagesSurs(2, false, "SI.Core.DynamicNumber:2", non, oui)
+            && !VacancesRegles.ReglagesSurs(2, false, null, null, null));
+        Check("v244b : vacances : offres refusées par défaut, résumé affiché selon les choix",
+            VacancesTouches.Offres(null) == 2 && VacancesTouches.Offres("") == 2 && VacancesTouches.Offres("5") == 2
+            && VacancesTouches.Offres(" 0 ") == 0 && VacancesTouches.Offres("1") == 1
+            && VacancesRegles.Resume(2, true, false, false, false) == "offres refusées"
+            && VacancesRegles.Resume(1, true, true, false, false) == "offres au prix demandé acceptées, joueurs listés seulement, tactique actuelle"
+            && VacancesRegles.Resume(0, false, false, true, true) == "all offers accepted, team selection");
+        Check("v243 : vacances : la durée est cherchée par sa valeur dans la liste du jeu",
+            VacancesRegles.Rang(liste, 0) == 0 && VacancesRegles.Rang(liste, 2) == 2 && VacancesRegles.Rang(liste, 3) == -1 && VacancesRegles.Rang(null, 0) == -1
+            && VacancesRegles.Rang(new[] { "{DisplayValue=System.String:x" + fin + "12}" }, 2) == -1
+            && VacancesRegles.TexteElement(liste[2]) == "Next match (11/21/26)" && VacancesRegles.TexteElement("null") == null
+            && VacancesRegles.TexteElement("{DisplayValue=System.String:" + fin + "2}") == null);
+        Check("v243 : vacances : départ envoyé seulement si le texte de retour du jeu est celui de la durée choisie",
+            VacancesRegles.DureePrise("System.String:Next match (11/21/26)", liste[2])
+            && !VacancesRegles.DureePrise("System.String:Next week (11/24/26)", liste[2])
+            && !VacancesRegles.DureePrise("null", liste[2]) && !VacancesRegles.DureePrise("System.String:Next match (11/21/26)", null)
+            && !VacancesRegles.DureePrise(null, "null"));
+        Check("v243 : vacances : refus déjà en vacances, trop tôt, en cours, jeu muet ou refusant",
+            VacancesRegles.Refus(true, false, 60000, false) == null && VacancesRegles.Refus(null, false, 60000, false) == null
+            && VacancesRegles.Refus(true, true, 60000, false) != null && VacancesRegles.Refus(true, null, 60000, false) != null
+            && VacancesRegles.Refus(false, false, 60000, false) != null && VacancesRegles.Refus(true, false, 29999, false) != null
+            && VacancesRegles.Refus(true, false, 60000, true) != null
+            && VacancesRegles.Booleen("System.Boolean:True") == true && VacancesRegles.Booleen("System.Boolean:False") == false && VacancesRegles.Booleen("null") == null);
+    }
+
     private static void Check(string name, bool ok, string detail = "")
     {
         if (ok) _pass++; else _fail++;
@@ -354,6 +444,9 @@ internal static class Program
         Check("F9 désactivable", plugin.Contains("NoteAuto.F9Enabled && Keys.Pressed(KeyCode.F9"));
         Check("palettes surveillées par les deux modules", plugin.Contains("fm27_notes_display.json") && Source("Mission1", "Plugin.cs").Contains("ColorsStamp()"));
         var apply = Source("Explorer", "Phase10Apply.cs");
+        Check("v243h : l'envoi compare les programmes retenus après le calendrier et la prépa",
+              apply.Contains("Phase10Rules.DispatchKey(lines, Files[0], Files[1])")
+              && apply.IndexOf("ApplyPrepa();", StringComparison.Ordinal) < apply.IndexOf("Phase10Rules.DispatchKey(lines, Files[0], Files[1])", StringComparison.Ordinal));
         Check("équipe 1 désactivée : ni envoi ni vérification",
               apply.Contains("if (!Phase10Rules.TeamEnabled(mode)) { _dispatch = false; return false; }")
               && apply.Contains("if (!Phase10Rules.TeamEnabled(ColonneSettings.Value(\"phase10_team1_mode\", \"matches\"))) return;"));
@@ -1722,6 +1815,80 @@ internal static class Program
     }
 
     // v234 : interrupteurs de la vue tactique et fenêtre de BepInEx
+    private static void RelectureApresNouvelleCarriere(string root)
+    {
+        var source = File.ReadAllText(Path.Combine(root, "Explorer", "ExtractEffectif.cs"));
+        Check("v243 : notes calculées avant que l'équipe soit connue : même carrière pour la relecture de l'effectif",
+            !AutoRules.CareerChanged("7/", "7/602") && AutoRules.CareerChanged("7/602", "8/866")
+            && source.Contains("AutoRules.CareerChanged(state.Career, career)") && !source.Contains("state.Career != career"));
+    }
+
+    private static void DeplacementDeColonnes()
+    {
+        Console.WriteLine("— déplacement de nos colonnes (v243)");
+        var nos = new[] { "fm27-na", "fm27-rg" };
+        // Comme le tableau du jeu : des colonnes sans nom et plusieurs séparateurs
+        var jeu = new[] { "select", "position", "name", "age", "sep", "", "", "determination", "sep", "pace", "", "wage" };
+        var avant = new[] { "select", "fm27-na", "fm27-rg", "position", "name", "age", "sep", "", "", "determination", "sep", "pace", "", "wage" };
+        int Place(List<string> vue, string id)
+        {
+            var cur = jeu.ToList();
+            foreach (var n in nos.OrderBy(x => vue.IndexOf(x)))
+                cur.Insert(AutoRules.PlaceFromLayout(n, cur, vue), n);
+            return cur.IndexOf(id);
+        }
+        var apres = AutoRules.Move(avant, "fm27-rg", "pace");
+        Check("v243 : colonne déplacée après un second séparateur : elle y reste",
+            apres.IndexOf("fm27-rg") == 11 && Place(apres, "fm27-rg") == 11);
+        var vide = AutoRules.Move(avant, "fm27-rg", "", 12);
+        Check("v243d : posée après la troisième colonne sans nom (place donnée par le jeu)",
+            vide.IndexOf("fm27-rg") == 12 && Place(vide, "fm27-rg") == 12);
+        // Le cas vu en jeu : NA, juste après la première colonne, tirée à gauche ; le jeu donne « » comme colonne de devant
+        var debut = AutoRules.Move(avant, "fm27-na", "");
+        Check("v243d : rien devant : tout à gauche, pas au bout du tableau",
+            debut.IndexOf("fm27-na") == 0 && Place(debut, "fm27-na") == 0
+            && AutoRules.Move(avant, "fm27-na", "", 0).IndexOf("fm27-na") == 0);
+        // Vu en jeu aussi : « » donné alors que la colonne n'est pas tirée au début ; la place d'arrivée décide
+        var milieu = AutoRules.Move(avant, "fm27-na", "", 5);
+        Check("v243d : rien devant mais place d'arrivée donnée : la colonne va à cette place",
+            milieu.IndexOf("fm27-na") == 5 && Place(milieu, "fm27-na") == 5 && AutoRules.Move(avant, "fm27-na", "", 99).IndexOf("fm27-na") == 13);
+        Check("v243d : colonne de devant introuvable ou colonne absente : on ne bouge rien",
+            AutoRules.Move(avant, "fm27-rg", "inconnue") == null && AutoRules.Move(avant, "inconnue", "age") == null);
+        var gauche = AutoRules.Move(apres, "fm27-rg", "select");
+        Check("v243d : ramenée à gauche : juste après la colonne donnée", gauche.IndexOf("fm27-rg") == 1 && Place(gauche, "fm27-rg") == 1);
+        // Titres à l'écran : case 0-40, NA 40-100, RG 100-160, liste 160-190, infos 190-230, nom 230-430, poste 430-500
+        var titres = new (string, float, float)[] { ("default-selection-column", 0, 40), ("fm27-na", 40, 60), ("fm27-rg", 100, 60),
+            ("position-dropdown", 160, 30), ("inf-team", 190, 40), ("name", 230, 200), ("position", 430, 70) };
+        Check("v243e : lâchée à droite d'un titre : après lui ; à droite de tout : au bout",
+            AutoRules.Drop(titres, "fm27-na", 480) == ("position", 6) && AutoRules.Drop(titres, "fm27-na", 340) == ("name", 5)
+            && AutoRules.Drop(titres, "fm27-na", 9999) == ("position", 6) && AutoRules.Drop(titres, "fm27-na", 140) == ("fm27-rg", 2));
+        Check("v243e : lâchée tout à gauche : juste après la case de sélection, jamais avant",
+            AutoRules.Drop(titres, "fm27-na", 5) == ("default-selection-column", 1)
+            && AutoRules.Drop(titres, "name", -50) == ("default-selection-column", 1));
+        // Les titres du jeu le 07/12 : NA 85-145, RG 145-345. Lâchée à 180 et 195, elle revenait à sa place
+        var vus = new (string, float, float)[] { ("default-selection-column", 41, 44), ("fm27-na", 85, 60), ("fm27-rg", 145, 200), ("position-dropdown", 345, 140) };
+        Check("v243f : il suffit d'entrer sur la colonne voisine pour passer de l'autre côté",
+            AutoRules.Drop(vus, "fm27-na", 180) == ("fm27-rg", 2) && AutoRules.Drop(vus, "fm27-na", 195) == ("fm27-rg", 2)
+            && AutoRules.Drop(vus, "fm27-na", 146) == ("fm27-rg", 2) && AutoRules.Drop(vus, "fm27-rg", 140) == ("default-selection-column", 1));
+        Check("v243f : lâchée sur elle-même : elle reste ; vers la gauche : devant la colonne visée",
+            AutoRules.Drop(vus, "fm27-na", 120) == ("default-selection-column", 1) && AutoRules.Drop(titres, "name", 120) == ("fm27-na", 2));
+        var lache = AutoRules.Drop(titres, "fm27-na", 340);
+        var posee = AutoRules.Move(titres.Select(e => e.Item1).ToList(), "fm27-na", lache.Devant, lache.Rang);
+        Check("v243e : la vue obtenue met la colonne là où elle a été lâchée",
+            posee.IndexOf("fm27-na") == 5 && posee[4] == "name" && posee[6] == "position");
+        var gardees = new Dictionary<string, List<string>> { ["playertable"] = new() { "select", "", "name", "fm27-na", "Séparateur épais", "" }, ["Table"] = new() { "fm27-rg" } };
+        var relues = AutoRules.ReadLayouts("﻿" + AutoRules.LayoutsText(gardees).Replace("\n", "\r\n"));
+        Check("v243g : places des colonnes écrites puis relues à l'identique (colonnes sans nom comprises)",
+            relues.Count == 2 && relues["playertable"].SequenceEqual(gardees["playertable"]) && relues["Table"].SequenceEqual(gardees["Table"]));
+        Check("v243g : fichier absent, vide ou abîmé : aucune place, sans erreur",
+            AutoRules.ReadLayouts(null).Count == 0 && AutoRules.ReadLayouts("n'importe quoi\n\t\nplayertable\t").Count == 0);
+        Check("v243g : au lancement suivant, la colonne revient après la même colonne du jeu",
+            AutoRules.PlaceFromLayout("fm27-na", new[] { "select", "", "name", "age" }, relues["playertable"]) == 3);
+        Check("v243 : le même tableau est reconnu sans ses colonnes à nous, un autre non",
+            AutoRules.SameColumns(jeu, avant, nos) && !AutoRules.SameColumns(new[] { "select", "name", "age" }, avant, nos)
+            && !AutoRules.SameColumns(jeu.Take(11).Append("autre").ToArray(), avant, nos));
+    }
+
     private static void VueEtConsole(string root)
     {
         Console.WriteLine("— vue tactique et fenêtre de BepInEx");
@@ -1963,6 +2130,9 @@ internal static class Program
         Gels(root);
         Remplacants(root);
         VueEtConsole(root);
+        VacancesParTouches();
+        DeplacementDeColonnes();
+        RelectureApresNouvelleCarriere(root);
 
         Training();
 

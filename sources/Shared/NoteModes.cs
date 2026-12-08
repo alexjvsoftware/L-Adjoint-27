@@ -94,7 +94,7 @@ internal static class NoteModes
         return fallback;
     }
 
-    // Infobulles courtes (choix du projet) : plus de long texte explicatif.
+    // Infobulles courtes (decision du 03/12) : plus de long texte explicatif.
     // Le libelle suit le mode actif ; POT et RG gardent leur libelle fixe.
     internal static string Hint(string field, string fallback)
     {
@@ -346,7 +346,7 @@ internal static class NoteModes
         catch { ResetDisplayDefaults(); }
     }
 
-    // Table LITTERALE (v137) : chaque bande NA -> bande GEN. Les bornes qui se
+    // Table LITTERALE demandee (v137) : chaque bande NA -> bande GEN. Les bornes qui se
     // repetent (85, 65, 45, 25) sont conservees telles quelles.
     // Le GEN est tire de la bande NA : NA 14,0 -> 80 (bande 85-80), NA 17,0 -> 92.
     // NA affiché (une décimale) à partir de la valeur sur 100

@@ -30,6 +30,7 @@
     <Compile Include="../Shared/Rythme.cs" Link="Shared/Rythme.cs" />
     <Compile Include="../Shared/Credits.cs" Link="Shared/Credits.cs" />
     <Compile Include="../Shared/CalendrierPhases.cs" Link="Shared/CalendrierPhases.cs" />
+    <Compile Include="../Shared/VacancesTouches.cs" Link="Shared/VacancesTouches.cs" />
   </ItemGroup>
 
   <ItemGroup>

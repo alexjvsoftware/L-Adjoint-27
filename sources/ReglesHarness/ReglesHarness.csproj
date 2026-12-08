@@ -19,6 +19,7 @@
     <Compile Include="../Explorer/Phase10Sessions.cs" />
     <Compile Include="../Explorer/Phase10WeekRecords.cs" />
     <Compile Include="../Explorer/ColonneSettings.cs" />
+    <Compile Include="../Explorer/VacancesRegles.cs" />
     <Compile Include="../Mission1/PreviewSettle.cs" />
     <Compile Include="../Note/NotesPublish.cs" />
     <Compile Include="../Note/RgEngine.cs" />
@@ -35,6 +36,7 @@
     <Compile Include="../Shared/Rythme.cs" />
     <Compile Include="../Shared/Credits.cs" />
     <Compile Include="../Shared/CalendrierPhases.cs" />
+    <Compile Include="../Shared/VacancesTouches.cs" />
     <Compile Include="../Shared/Interrupteurs.cs" />
     <Compile Include="../MmaxGameHarness/Stubs.cs" />
   </ItemGroup>

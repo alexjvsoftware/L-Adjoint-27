@@ -94,6 +94,9 @@ internal sealed class Grille
 
     internal void Titre(string texte) => _carte = Nouvelle(texte);
 
+    // La carte en cours, pour la montrer ou la cacher en entier
+    internal Control Carte => Courante();
+
     // Note : le premier paragraphe se lit tout de suite, la suite s'ouvre à la demande
     internal void Note(string texte)
     {

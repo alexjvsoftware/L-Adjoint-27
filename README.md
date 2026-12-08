@@ -14,11 +14,11 @@
 
 Mod non officiel pour Football Manager 27, sans lien avec Sports Interactive ni SEGA et non approuvé par eux.
 
-Le paquet (zip) se télécharge dans **Releases**. Le code source est dans le dossier [`sources`](sources/), sous licence MIT : voir [`LICENSE`](LICENSE) et [`sources/PERIMETRE.md`](sources/PERIMETRE.md). Les programmes d'entraînement d'AlexJeuVideal, dans le paquet, ne sont pas couverts : ne republiez pas le paquet.
+L'installateur et le paquet (zip) se téléchargent dans **Releases**. Le code source est dans le dossier [`sources`](sources/), sous licence MIT : voir [`LICENSE`](LICENSE) et [`sources/PERIMETRE.md`](sources/PERIMETRE.md). Les programmes d'entraînement d'AlexJeuVideal, dans le paquet, ne sont pas couverts : ne republiez pas le paquet.
 
 ### Télécharger
 
-Dernière version : [**v242-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v242-essai) (la v237 est dépassée). Dans **Releases**, prenez le fichier `Adjoint_27.zip`.
+Dernière version : [**v244-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v244-essai) (les v242 et v237 sont dépassées). Prenez `Installer_Adjoint_27.exe`, ou `Adjoint_27.zip` si vous préférez les scripts.
 
 ### Avant d'installer
 
@@ -30,28 +30,29 @@ Dernière version : [**v242-essai**](https://github.com/alexjvsoftware/L-Adjoint
 
 ### Installer
 
-1. Fermez le jeu et décompressez toute l'archive.
-2. Double-cliquez sur `Installer.cmd` et confirmez le dossier du jeu.
+1. Fermez le jeu et lancez `Installer_Adjoint_27.exe`. Il n'est pas signé : Windows peut avertir « éditeur inconnu ».
+2. Vérifiez le dossier du jeu, cliquez « Installer » et attendez le message « Installation terminée ».
 3. Lancez le jeu et laissez la fenêtre noire du premier lancement se fermer seule.
 
-Le fichier `LISEZMOI.txt` de l'archive donne le détail, y compris le retrait.
+Pour retirer le mod : bouton « Retirer le mod » de l'installateur. Autre façon : décompressez `Adjoint_27.zip` et lancez `Installer.cmd` ; le fichier `LISEZMOI.txt` donne le détail.
 
 ## English
 
 Unofficial mod for Football Manager 27, not affiliated with or endorsed by Sports Interactive or SEGA.
 
-The package (zip) is downloaded from **Releases**. The source code is in the [`sources`](sources/) folder, under the MIT licence: see [`LICENSE`](LICENSE) and [`sources/PERIMETRE.md`](sources/PERIMETRE.md). AlexJeuVideal's training schedules, inside the package, are not covered: do not repost the package.
+The installer and the package (zip) are downloaded from **Releases**. The source code is in the [`sources`](sources/) folder, under the MIT licence: see [`LICENSE`](LICENSE) and [`sources/PERIMETRE.md`](sources/PERIMETRE.md). AlexJeuVideal's training schedules, inside the package, are not covered: do not repost the package.
 
 ### What it does
 
 - Player ratings inside the game: current level, potential and rank in the league.
 - Columns, quick preview on hover, badges on the player profile, tactics view.
 - Optional automatic training, off until you tick it.
+- Optional holiday keys, off until you tick them (idea: RocknRolla).
 - A settings window in French or English.
 
 ### Download
 
-Latest version: [**v242-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v242-essai) (v237 is outdated). In **Releases**, take the file `Adjoint_27.zip`.
+Latest version: [**v244-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v244-essai) (v242 and v237 are outdated). Take `Installer_Adjoint_27.exe`, or `Adjoint_27.zip` if you prefer scripts.
 
 ### Before you install
 
@@ -64,16 +65,14 @@ Latest version: [**v242-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/
 
 ### Install
 
-1. Close the game and extract the whole archive.
-2. Double-click `Installer.cmd`. It speaks French:
-   - `Chemin du dossier du jeu` : if asked, paste the path of your game folder (the one with `fm.exe`);
-   - `Installer dans ... ? (o/n)` : type `o` for yes, then press Enter.
+1. Close the game and run `Installer_Adjoint_27.exe` (it follows the Windows language). It is not signed: Windows may warn "unknown publisher".
+2. Check the game folder, click "Install" and wait for "Installation complete".
 3. Start the game and let the black window of the first launch close on its own.
 
-To remove the mod, close the game and double-click `Retirer.cmd`.
+To remove the mod: the installer's "Remove the mod" button. Other way: extract `Adjoint_27.zip` and run `Installer.cmd` / `Retirer.cmd` (these scripts speak French).
 
 ## Crédits et licences / Credits and licences
 
-fredGob (FMDataDisplay), LaurMods (Save My Time), HarvestGreen22, Purity, CAIOGRACO, Sem Hiel (fm27-trainer), AlexJeuVideal (programmes d'entraînement / training schedules), BepInEx. Détail dans `NOTICE.txt` et le dossier `licences` de l'archive. Details in `NOTICE.txt` and the `licences` folder of the archive.
+fredGob (FMDataDisplay), LaurMods (Save My Time), HarvestGreen22, Purity, CAIOGRACO, Sem Hiel (fm27-trainer), AlexJeuVideal (programmes d'entraînement / training schedules), RocknRolla (idée / idea), BepInEx. Détail dans `NOTICE.txt` et le dossier `licences` de l'archive. Details in `NOTICE.txt` and the `licences` folder of the archive.
 
 Merci de ne pas republier le paquet ailleurs. Please do not repost the package elsewhere.

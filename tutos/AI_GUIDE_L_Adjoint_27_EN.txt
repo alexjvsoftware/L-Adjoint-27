@@ -1,5 +1,5 @@
 COMPLETE GUIDE TO "L'ADJOINT 27" FOR AN AI ASSISTANT
-Test version v242 - Football Manager 27 version 27.1.1 - Windows
+Test version v244 - Football Manager 27 version 27.1.1 - Windows
 ====================================================================
 
 HOW TO USE IT (user)
@@ -87,19 +87,21 @@ Some files only appear after a first launch, a first calculation or a first chan
 ====================================================================
 4. INSTALL, UPDATE, REMOVE
 ====================================================================
-Install: with the game closed, extract the whole archive, double-click Installer.cmd, confirm the game folder.
-The installer speaks French:
+Install: with the game closed, run Installer_Adjoint_27.exe (it follows the Windows language), or extract
+Adjoint_27.zip, double-click Installer.cmd and confirm the game folder.
+Installer.cmd speaks French:
   "Chemin du dossier du jeu (celui qui contient fm.exe)"  = type the path of the game folder (if asked)
   "Installer dans « ... » ? (o/n)"                        = type o for yes, then Enter
 It writes into the game folder and copies the schedules into "schedules" (a schedule of the same name that is
-already there and different is kept). If another mod loader is already present, nothing is installed.
+already there and different is kept). An existing BepInEx 6 IL2CPP is kept (not tried with other mods); any other kind of loader: nothing is
+installed.
 First launch: Internet required (the loader downloads Unity libraries and prepares its files). A black window
 opens: do not close it. It hides once the mod is loaded.
 An antivirus may flag winhttp.dll: the user should only add an exception after checking.
 Remove: with the game closed, Retirer.cmd (saves are not touched; settings and ratings are kept; added
 schedules are removed except modified ones). "Retirer.cmd -Tout" (from a command prompt opened in the package
 folder) also removes settings and ratings.
-Update the mod (from v237 or v238): game closed, extract the new archive, run Installer.cmd again.
+Update the mod: game closed, run the new installer (settings and ratings are kept).
 After a game update: the loader prepares again (long launch, with nothing on screen if the black window is
 hidden); the mod may stop working on the new game version.
 
@@ -419,6 +421,25 @@ Diagnostic report ("Status and keys" page)
   Local zip, names and paths masked, content shown before saving, nothing is sent.
 
 ====================================================================
+11 ter. NEW IN v244: HOLIDAY KEYS, COLUMNS, POT
+====================================================================
+Holiday keys (Status and keys page; off by default)
+  vacances_touches=1|0                     Absent: 0.
+  vacances_touche_match=Ctrl+F12           next match; "aucune": no key
+  vacances_touche_mois=Ctrl+Maj+F12        one month (Maj = Shift)
+  vacances_touche_semaine=Ctrl+Alt+F12     one week
+  vacances_offres=0|1|2                    0 all accepted, 1 at asking price, 2 all refused. Absent: 2.
+  vacances_liste=1|0  vacances_tactique=1|0  vacances_selection=1|0     Absent: 0.
+  Press twice to leave; a message appears on screen each time. Nothing leaves on a match day. Never applies for a
+  job. If the game does not take the length or the offers asked for, nothing is sent. Log:
+  BepInEx\config\VACANCES.txt. The game moves on: advise a copy of the save. Tried on one computer only, game
+  set to French; another game language may refuse "next match" because the date is read from the game's text.
+Columns: can be dragged, their place is kept between launches (BepInEx\config\fm27_colonnes_places.txt); F11 puts
+  them back at the start and forgets the place.
+POT and MMAX: only shown in a career created with the game's built-in editor option on (free).
+Training: a pre-season or calendar setting changed during a save is sent without waiting.
+
+====================================================================
 12. TROUBLESHOOTING
 ====================================================================
 The mod does not load
@@ -464,5 +485,5 @@ before sending).
 ====================================================================
 FMDataDisplay by fredGob (starting point of the main module); Save My Time by LaurMods (mechanism that inspired
 the training feature); HarvestGreen22, Purity, CAIOGRACO (data and curves of the ratings); fm27-trainer by
-Sem Hiel (session codes); AlexJeuVideal (training schedules); BepInEx and its libraries.
+Sem Hiel (session codes); AlexJeuVideal (training schedules); RocknRolla (ideas); BepInEx and its libraries.
 Details and licences are in NOTICE.txt and the "licences" folder of the package.

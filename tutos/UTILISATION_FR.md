@@ -1,6 +1,6 @@
 # Tuto 1 : utiliser L'Adjoint 27
 
-Version d'essai (v242) · Football Manager 27 version 27.1.1 · Windows
+Version d'essai (v244) · Football Manager 27 version 27.1.1 · Windows
 
 L'Adjoint 27 ajoute des notes de joueurs dans le jeu et peut poser les programmes d'entraînement à votre place. Mod **non officiel**, sans lien avec Sports Interactive ni SEGA.
 
@@ -14,11 +14,11 @@ L'Adjoint 27 ajoute des notes de joueurs dans le jeu et peut poser les programme
 ## Installer
 
 1. Fermez le jeu.
-2. Décompressez toute l'archive (clic droit > Extraire tout).
-3. Double-cliquez sur `Installer.cmd` et confirmez le dossier du jeu.
+2. Lancez `Installer_Adjoint_27.exe`, vérifiez le dossier du jeu, cliquez « Installer ». (Autre façon : décompressez `Adjoint_27.zip` et lancez `Installer.cmd`.)
+3. Windows peut avertir « éditeur inconnu », le fichier n'étant pas signé : vérifiez que vous l'avez pris sur la page officielle.
 4. Lancez le jeu. La première fois, une fenêtre noire s'ouvre pendant la préparation : **ne la fermez pas**. C'est long, c'est normal. Elle disparaît quand le mod est chargé.
 
-Si un autre chargeur de mods est déjà dans le jeu, rien n'est installé.
+D'autres mods ? Un BepInEx 6 (IL2CPP) déjà là est gardé et seul l'Adjoint est ajouté (pas encore essayé avec d'autres mods). Un chargeur d'un autre type : rien n'est installé.
 
 Un antivirus peut signaler le chargeur (`winhttp.dll`) : n'ajoutez pas d'exception sans avoir vérifié vous-même.
 
@@ -33,7 +33,7 @@ Le calcul prend du temps, surtout avec une grande base. Il ralentit de lui-même
 ## Les notes
 
 - **NA** : niveau actuel sur 20 (ou **GEN** sur 99, au choix)
-- **POT** : potentiel (les gardiens n'en ont pas)
+- **POT** : potentiel (les gardiens n'en ont pas). Il faut une carrière créée avec le petit éditeur intégré au jeu activé (gratuit), sinon la colonne reste vide.
 - **RG** : rang de S à E, le niveau du joueur par rapport à son championnat. Il est comparé aux joueurs du même poste quand ils sont au moins 30, sinon à tout le championnat.
 
 ## Où les voir
@@ -62,13 +62,23 @@ Pour aller plus loin (détails dans le Tuto 2) :
 - **Calendrier** : un programme précis pour une équipe entre deux dates du jeu
 - **Effectif relu chaque jour** et colonne **COND** (condition en %)
 
-## Mise à jour depuis la v237 ou la v238
+## Mise à jour
 
-Fermez le jeu, décompressez la nouvelle archive et relancez `Installer.cmd`. La fenêtre de réglages a été refaite en v242 : pages à gauche, recherche, compteur de changements à appliquer.
+Fermez le jeu et relancez l'installateur de la nouvelle version : réglages et notes sont gardés.
+
+## Vacances par touches (éteintes au départ)
+
+Fenêtre de réglages, page « État et touches » : cochez « Partir en vacances avec des touches », puis « Appliquer ».
+
+- **Ctrl+F12** : jusqu'au prochain match ; **Ctrl+Maj+F12** : un mois ; **Ctrl+Alt+F12** : une semaine (touches au choix)
+- **Deux appuis** : le premier affiche la date de retour, le second fait partir
+- Aucun départ le jour d'un match
+
+⚠️ La partie avance : copiez votre sauvegarde avant le premier essai.
 
 ## Retirer le mod
 
-Jeu fermé, double-cliquez sur `Retirer.cmd`. Vos sauvegardes ne sont pas touchées. Vos réglages et vos notes sont gardés. Les programmes ajoutés sont retirés, sauf ceux que vous avez modifiés.
+Jeu fermé, bouton « Retirer le mod » de l'installateur, ou `Retirer.cmd`. Vos sauvegardes ne sont pas touchées. Vos réglages et vos notes sont gardés. Les programmes ajoutés sont retirés, sauf ceux que vous avez modifiés.
 
 ## Bon à savoir
 
@@ -91,4 +101,4 @@ Merci de ne pas republier le paquet ailleurs.
 
 ## Crédits
 
-fredGob (FMDataDisplay), LaurMods (Save My Time), HarvestGreen22, Purity, CAIOGRACO, Sem Hiel (fm27-trainer), AlexJeuVideal (programmes d'entraînement). Détail dans `NOTICE.txt`.
+fredGob (FMDataDisplay), LaurMods (Save My Time), HarvestGreen22, Purity, CAIOGRACO, Sem Hiel (fm27-trainer), AlexJeuVideal (programmes d'entraînement), RocknRolla (idées). Détail dans `NOTICE.txt`.

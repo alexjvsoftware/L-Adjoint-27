@@ -1,6 +1,6 @@
 # TUTORIAL 1: USING L'ADJOINT 27
 
-Test version (v242) · Football Manager 27 version 27.1.1 · Windows
+Test version (v244) · Football Manager 27 version 27.1.1 · Windows
 
 L'Adjoint 27 adds player ratings inside the game and can set training schedules for you. Unofficial mod, not affiliated with Sports Interactive or SEGA.
 
@@ -15,13 +15,11 @@ L'Adjoint 27 adds player ratings inside the game and can set training schedules 
 ## Install
 
 1. Close the game.
-2. Extract the whole archive (right click > Extract All).
-3. Double-click Installer.cmd. It speaks French:
-   - "Chemin du dossier du jeu" = paste the path of your game folder (the one with fm.exe), if asked
-   - "Installer dans ... ? (o/n)" = type o for yes, then Enter
+2. Run Installer_Adjoint_27.exe, check the game folder, click "Install". (Other way: extract Adjoint_27.zip and run Installer.cmd, in French: type o for yes.)
+3. Windows may warn "unknown publisher" because the file is not signed: check you took it from the official page.
 4. Start the game. The first time, a black window opens while it prepares: do not close it. It takes a long time, that is normal. It disappears once the mod is loaded.
 
-If another mod loader is already in the game, nothing is installed.
+Other mods? An existing BepInEx 6 (IL2CPP) is kept and only L'Adjoint is added (not tried with other mods yet). Any other kind of loader: nothing is installed.
 
 An antivirus may flag the loader (winhttp.dll): do not add an exception without checking for yourself.
 
@@ -36,7 +34,7 @@ The calculation takes a while, especially on a large database. It slows itself d
 ## The ratings
 
 - NA: current level out of 20 (or GEN out of 99, your choice)
-- POT: potential (goalkeepers have none)
+- POT: potential (goalkeepers have none). Needs a career created with the game's built-in editor option on (free), otherwise it stays empty.
 - RG: rank from S to E, the player's level compared with their league. Compared with players in the same position when there are at least 30 of them, otherwise with the whole league.
 
 ## Where to see them
@@ -65,9 +63,19 @@ To go further (details in Tutorial 2):
 - Calendar: a given schedule for a team between two in-game dates
 - Squad refreshed every day, and the COND column (condition in %)
 
-## Updating from v237 or v238
+## Updating
 
-Close the game, extract the new archive and run Installer.cmd again. The settings window was rebuilt in v242: pages on the left, search, a counter of changes to apply.
+Close the game and run the new version's installer: settings and ratings are kept.
+
+## Holiday keys (off at first)
+
+Settings window, "Status and keys" page: tick "Go on holiday with keyboard keys", then "Apply".
+
+- Ctrl+F12: until the next match; Ctrl+Shift+F12: one month; Ctrl+Alt+F12: one week (you can change them)
+- Press twice: the first press shows the return date, the second one leaves
+- Nothing leaves on a match day
+
+⚠️ The game moves on: copy your save before the first try.
 
 ## Removing the mod
 
@@ -94,4 +102,4 @@ Please do not repost the package elsewhere.
 
 ## Credits
 
-fredGob (FMDataDisplay), LaurMods (Save My Time), HarvestGreen22, Purity, CAIOGRACO, Sem Hiel (fm27-trainer), AlexJeuVideal (training schedules). Details in NOTICE.txt.
+fredGob (FMDataDisplay), LaurMods (Save My Time), HarvestGreen22, Purity, CAIOGRACO, Sem Hiel (fm27-trainer), AlexJeuVideal (training schedules), RocknRolla (ideas). Details in NOTICE.txt.

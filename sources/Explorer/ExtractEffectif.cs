@@ -227,6 +227,8 @@ internal static partial class Extract
             var meta = NotesPublish.ReadMeta(BepInEx.Paths.ConfigPath);
             if (meta == null || run.Date is not DateTime date) return;
             var old = SquadState.Load(StatePath);
+            // v243 : les équipes d'une autre carrière ne sont jamais reprises (elles donnaient un « effectif » d'un joueur)
+            if (old != null && AutoRules.CareerChanged(old.Career, run.Career)) old = null;
             new SquadState
             {
                 Career = run.Career ?? "",
@@ -307,7 +309,9 @@ internal static class Effectif
             Extract.Start(auto: true);
             return;
         }
-        if (state.Career != career) { Once("autre-carriere", "les notes de référence sont celles d'une autre carrière : un calcul complet est nécessaire."); _decided = key; return; }
+        // v243 : notes calculées avant que le jeu donne l'équipe (« entraîneur/ ») : c'est la même carrière. La comparaison
+        // stricte bloquait la relecture de l'effectif : COND vide, NA et RG figés
+        if (AutoRules.CareerChanged(state.Career, career)) { Once("autre-carriere", "les notes de référence sont celles d'une autre carrière : un calcul complet est nécessaire."); _decided = key; return; }
         if (state.Signature != Extract.Signature()) { Once("reglages", "réglages du calcul changés depuis la lecture complète : un calcul complet est nécessaire."); _decided = key; return; }
         var meta = FM27Note.NotesPublish.ReadMeta(BepInEx.Paths.ConfigPath);
         if (meta == null || !string.Equals(meta.TsvSha256, state.PublishedSha, StringComparison.OrdinalIgnoreCase))
@@ -335,7 +339,8 @@ internal static class Effectif
         var teams = TeamFixtures.Teams
             .Where(t => (ColonneSettings.Flag("effectif_toutes_equipes") || t.Type == 0) && t.Dref != 0).ToList();
         var drefs = teams.Select(t => t.Dref.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-        if (drefs.Length == 0) drefs = state.TeamDrefs.Where((d, i) => ColonneSettings.Flag("effectif_toutes_equipes")
+        // Sans équipe connue au calcul, les références gardées peuvent venir d'ailleurs : on attend celles du jeu
+        if (drefs.Length == 0 && !state.Career.EndsWith("/", StringComparison.Ordinal)) drefs = state.TeamDrefs.Where((d, i) => ColonneSettings.Flag("effectif_toutes_equipes")
                                                                         || (i < state.TeamTypes.Length && state.TeamTypes[i] == "0")).ToArray();
         if (drefs.Length == 0) return;   // équipes pas encore lues : on réessaie
 

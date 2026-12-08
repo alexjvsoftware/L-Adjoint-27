@@ -142,6 +142,19 @@ internal sealed class Fenetre : Form
     private readonly CheckBox _f11 = Case(T("F11 : ajouter nos colonnes au tableau affiché", "F11: add our columns to the table on screen"));
     private readonly CheckBox _console = Case(T("Ne pas afficher la fenêtre BepInEx", "Do not show the BepInEx window"));
     private readonly TextBox _etat = Texte(110), _equipes = Texte(150);
+    // Vacances par touches : une case pour les activer, puis pour chaque durée les modificateurs et la touche
+    private readonly CheckBox _vacActif = Case(T("Partir en vacances avec des touches", "Go on holiday with keyboard keys"));
+    private readonly ComboBox[] _vacMod = VacancesTouches.Raccourcis.Select(x => Courte(new[] { new[] { VacancesTouches.Aucune, T("Aucune", "None") } }
+        .Concat(VacancesTouches.Modificateurs.Select(m => new[] { m, T(m, m.Replace("Maj", "Shift")) })).ToArray())).ToArray();
+    private readonly ComboBox[] _vacTouche = VacancesTouches.Raccourcis.Select(x => Courte(VacancesTouches.Touches.Select(k => new[] { k, k }).ToArray())).ToArray();
+    private Control _carteVacances;
+    private readonly ComboBox _vacOffres = Liste(new[] {
+        new[] { "2", T("Refuser toutes les offres", "Reject all offers") },
+        new[] { "1", T("Accepter les offres au prix demandé", "Accept offers matching the asking price") },
+        new[] { "0", T("Accepter toute offre", "Accept every offer") } });
+    private readonly CheckBox _vacListe = Case(T("Vendre uniquement les joueurs sur la liste des transferts", "Only sell transfer-listed players"));
+    private readonly CheckBox _vacTactique = Case(T("Utiliser la tactique de match actuelle", "Use the current match tactics"));
+    private readonly CheckBox _vacSelection = Case(T("Utiliser la sélection d'équipe si possible", "Use the team selection if possible"));
 
     internal Fenetre(string config, Action<string> retenir, string theme = "auto", Action<string> retenirTheme = null,
                      Action<string> retenirLangue = null)
@@ -518,6 +531,17 @@ internal sealed class Fenetre : Form
         return p.Page(T("Conversion NA → GEN", "NA → GEN conversion"));
     }
 
+    private void ActiverVacances()
+    {
+        for (int i = 0; i < _vacMod.Length; i++)
+        {
+            _vacMod[i].Enabled = _vacActif.Checked;
+            _vacTouche[i].Enabled = _vacActif.Checked && _vacMod[i].SelectedItem != null && Code(_vacMod[i]) != VacancesTouches.Aucune;
+        }
+        _vacOffres.Enabled = _vacTactique.Enabled = _vacSelection.Enabled = _vacActif.Checked;
+        _vacListe.Enabled = _vacActif.Checked && _vacOffres.SelectedItem != null && Code(_vacOffres) != "2";
+    }
+
     private TabPage PageEtat()
     {
         var p = new Grille();
@@ -525,6 +549,23 @@ internal sealed class Fenetre : Form
         p.Large(_f9);
         p.Large(_f11);
         p.Note(T("Décochée, la touche est rendue au jeu.", "Unticked, the key is left to the game."));
+        p.Titre(T("Vacances par touches", "Holiday keys"));
+        _carteVacances = p.Carte;
+        p.Large(_vacActif);
+        _vacActif.CheckedChanged += (s, e) => ActiverVacances();
+        var durees = new[] { T("Jusqu'au prochain match", "Until the next match"), T("Un mois", "One month"), T("Une semaine", "One week") };
+        for (int i = 0; i < durees.Length; i++)
+        {
+            p.Rangee(Etiquette(durees[i], 220), _vacMod[i], _vacTouche[i]);
+            _vacMod[i].SelectedIndexChanged += (s, e) => ActiverVacances();
+        }
+        p.Champ(T("Offres de transfert", "Transfer offers"), _vacOffres);
+        _vacOffres.SelectedIndexChanged += (s, e) => ActiverVacances();
+        p.Large(_vacListe);
+        p.Large(_vacTactique);
+        p.Large(_vacSelection);
+        p.Note(T("Appuyez deux fois : le premier appui affiche la date de retour, le second fait partir. Les touches partent avec les choix ci-dessus, sans candidature à un poste. Le jour d'un match, rien ne part. AltGr est la touche Alt de droite. Idée : RocknRolla.",
+                 "Press twice: the first press shows the return date, the second one leaves. The keys leave with the choices above and never apply for a job. Nothing happens on a match day. AltGr is the right Alt key. Idea: RocknRolla."));
         p.Titre(T("Fenêtre BepInEx (la console noire)", "BepInEx window (the black console)"));
         p.Large(_console);
         p.Note(T("Cochée : la console ne s'ouvre plus au lancement du jeu ; si le jeu tourne, elle disparaît tout de suite. Le journal reste écrit (bouton ci-dessous). Juste après une mise à jour du jeu, le lancement peut sembler long sans rien afficher.",
@@ -620,6 +661,16 @@ internal sealed class Fenetre : Form
         _apercu.Checked = r.Apercu; _apercuNote.Checked = r.ApercuNote; _apercuPotentiel.Checked = r.ApercuPotentiel; _apercuRang.Checked = r.ApercuRang;
         _fiche.Checked = r.Fiche; _ficheNote.Checked = r.FicheNote; _fichePotentiel.Checked = r.FichePotentiel; _ficheRang.Checked = r.FicheRang;
         _f9.Checked = r.F9; _f11.Checked = r.F11;
+        _vacActif.Checked = r.Vacances;
+        Choisir(_vacOffres, r.VacancesOffres);
+        _vacListe.Checked = r.VacancesListe; _vacTactique.Checked = r.VacancesTactique; _vacSelection.Checked = r.VacancesSelection;
+        for (int i = 0; i < _vacMod.Length; i++)
+        {
+            bool une = VacancesTouches.Separer(r.TouchesVacances[i], out var modificateur, out var touche);
+            Choisir(_vacMod[i], une ? modificateur : VacancesTouches.Aucune);
+            Choisir(_vacTouche[i], une ? touche : VacancesTouches.Touches[0]);
+        }
+        ActiverVacances();
         _chargement = false;
         Griser();
     }
@@ -643,6 +694,10 @@ internal sealed class Fenetre : Form
         Apercu = _apercu.Checked, ApercuNote = _apercuNote.Checked, ApercuPotentiel = _apercuPotentiel.Checked, ApercuRang = _apercuRang.Checked,
         Fiche = _fiche.Checked, FicheNote = _ficheNote.Checked, FichePotentiel = _fichePotentiel.Checked, FicheRang = _ficheRang.Checked,
         F9 = _f9.Checked, F11 = _f11.Checked,
+        Vacances = _vacActif.Checked,
+        VacancesOffres = Code(_vacOffres), VacancesListe = _vacListe.Checked, VacancesTactique = _vacTactique.Checked,
+        VacancesSelection = _vacSelection.Checked,
+        TouchesVacances = _vacMod.Select((m, i) => Code(m) == VacancesTouches.Aucune ? VacancesTouches.Aucune : Code(m) + "+" + Code(_vacTouche[i])).ToArray(),
     };
 
     private void MontrerPalette(Palette p)
@@ -686,6 +741,13 @@ internal sealed class Fenetre : Form
         {
             Dire(T("Prépa chaînée : indiquez une date de début valable (JJ/MM/AAAA, par exemple 15/07/2026).", "Chained pre-season: enter a valid start date (DD/MM/YYYY, for example 15/07/2026)."), true);
             Onglets.SelectedIndex = 0;
+            return false;
+        }
+        var prises = reglages.TouchesVacances.Where(x => x != VacancesTouches.Aucune).ToList();
+        if (_vacActif.Checked && prises.Distinct().Count() != prises.Count)
+        {
+            Dire(T("Vacances : deux durées ont les mêmes touches.", "Holidays: two durations use the same keys."), true);
+            Onglets.SelectedTab = Onglets.TabPages.Cast<TabPage>().First(x => x.Contains(_carteVacances));
             return false;
         }
         try
@@ -939,6 +1001,13 @@ internal sealed class Fenetre : Form
         var c = new ListeTheme { DropDownStyle = ComboBoxStyle.DropDownList, Width = Echelle.E(300) };
         foreach (var x in choix) c.Items.Add(new Element(x[0], x[1]));
         c.SelectedIndex = 0;
+        return c;
+    }
+
+    private static ComboBox Courte(string[][] choix)
+    {
+        var c = Liste(choix);
+        c.Width = Echelle.E(130);
         return c;
     }
 

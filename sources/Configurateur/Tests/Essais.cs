@@ -158,6 +158,20 @@ internal static class Essais
             && o.CalculAuto && o.Rythme == "1s" && o.Couleurs && o.Apercu && o.Terrain && o.Remplacants && o.RemplacantsRang && o.Console);
         Verifier("notes du terrain décochées dans le fichier : lues décochées",
             !Lus(d, "terrain_notes=0\r\n", "").Terrain);
+        var v = Lus(d, "", "");
+        Verifier("vacances : éteintes sans ligne dans le fichier, touches par défaut",
+            !v.Vacances && string.Join(" ", v.TouchesVacances) == "Ctrl+F12 Ctrl+Maj+F12 Ctrl+Alt+F12", string.Join(" ", v.TouchesVacances));
+        v = Lus(d, "vacances_essai=1\r\nvacances_touche_match=altgr+f12\r\nvacances_touche_mois=F12\r\n", "");
+        Verifier("vacances : raccourci choisi lu, touche seule refusée",
+            v.Vacances && string.Join(" ", v.TouchesVacances) == "AltGr+F12 aucune Ctrl+Alt+F12", string.Join(" ", v.TouchesVacances));
+        var o2 = Lus(d, "", "");
+        var o1 = Lus(d, "vacances_offres=1\r\nvacances_liste=1\r\nvacances_tactique=1\r\n", "");
+        Verifier("vacances : offres refusées par défaut ; choix du fichier relus",
+            o2.VacancesOffres == "2" && !o2.VacancesListe && !o2.VacancesTactique && !o2.VacancesSelection
+            && o1.VacancesOffres == "1" && o1.VacancesListe && o1.VacancesTactique && !o1.VacancesSelection
+            && Lus(d, "vacances_offres=9\r\n", "").VacancesOffres == "2");
+        Verifier("vacances : la nouvelle ligne l'emporte sur l'ancienne",
+            Lus(d, "vacances_touches=1\r\n", "").Vacances && !Lus(d, "vacances_essai=1\r\nvacances_touches=0\r\n", "").Vacances);
         var sans = Path.Combine(d, "sans_chargeur");
         Directory.CreateDirectory(sans);
         Verifier("console : BepInEx.cfg absent, jamais créé",
@@ -239,6 +253,32 @@ internal static class Essais
             Cocher(f, "_console", false);
             Verifier("console redemandée : BepInEx.cfg revenu à l'identique",
                 f.Appliquer() && Fichier.Lire(colonnes).Valeur("console_arriere", "") == "0" && Memes(g0, File.ReadAllBytes(chargeur)), Message(f));
+
+            // Vacances : éteintes tant que la case n'est pas cochée
+            Verifier("vacances : éteintes par défaut",
+                Champ<Control>(f, "_carteVacances") != null && Fichier.Lire(colonnes).Valeur("vacances_touches", "0") == "0");
+            Cocher(f, "_vacActif", true);
+            var mods = Champ<ComboBox[]>(f, "_vacMod");
+            var touches = Champ<ComboBox[]>(f, "_vacTouche");
+            Action<ComboBox, string> prendre = (l, code) => l.SelectedIndex = Enumerable.Range(0, l.Items.Count).First(i => (string)l.Items[i].GetType()
+                .GetField("Code", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l.Items[i]) == code);
+            prendre(Champ<ComboBox>(f, "_vacOffres"), "1");
+            Cocher(f, "_vacListe", true);
+            Cocher(f, "_vacTactique", true);
+            Verifier("vacances : offres au prix demandé, joueurs listés et tactique actuelle sont écrits",
+                f.Appliquer() && Fichier.Lire(colonnes).Valeur("vacances_offres", "") == "1" && Fichier.Lire(colonnes).Valeur("vacances_liste", "") == "1"
+                && Fichier.Lire(colonnes).Valeur("vacances_tactique", "") == "1", Message(f));
+            prendre(mods[0], "AltGr");
+            Verifier("vacances : AltGr+F12 choisi est écrit, les autres lignes ne bougent pas",
+                f.Appliquer() && Fichier.Lire(colonnes).Valeur("vacances_touche_match", "") == "AltGr+F12"
+                && Fichier.Lire(colonnes).Valeur("vacances_touche_mois", "absente") == "absente", Message(f));
+            prendre(mods[1], "AltGr");
+            var avantDoublon = File.ReadAllBytes(colonnes);
+            Verifier("vacances : deux durées sur les mêmes touches : refusé, rien d'écrit",
+                !f.Appliquer() && Message(f).StartsWith("Vacances") && Memes(avantDoublon, File.ReadAllBytes(colonnes)), Message(f));
+            prendre(mods[1], "aucune");
+            Verifier("vacances : « Aucune » grise la touche et s'écrit",
+                !touches[1].Enabled && f.Appliquer() && Fichier.Lire(colonnes).Valeur("vacances_touche_mois", "") == "aucune", Message(f));
 
             // v240 : prépa chaînée
             Cocher(f, "_prepa", true);

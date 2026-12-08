@@ -1,6 +1,6 @@
 # Tuto 2 : régler L'Adjoint 27
 
-Version d'essai v242 · Football Manager 27 version 27.1.1 · Windows
+Version d'essai v244 · Football Manager 27 version 27.1.1 · Windows
 
 Tout se règle dans `Adjoint 27 - Reglages.exe`, dans le dossier du jeu. Lancez d'abord le jeu au moins une fois avec le mod.
 
@@ -98,7 +98,9 @@ Un premier calcul complet est nécessaire d'abord (F9 ou automatique). Changer d
 
 Une colonne décochée est retirée. Recochée, elle revient à côté des autres ; sinon, **F11**.
 
-**Colonne COND** : la condition (%) de votre effectif, de 0 à 100. Ajoutez-la depuis le menu des colonnes du jeu (catégorie « L'Adjoint 27 »), après avoir coché la case de condition dans la page « Notes ». Elle ne montre que votre effectif et se déplace comme les colonnes du jeu.
+**Colonne COND** : la condition (%) de votre effectif, de 0 à 100. Ajoutez-la depuis le menu des colonnes du jeu (catégorie « L'Adjoint 27 »), après avoir coché la case de condition dans la page « Notes ». Elle ne montre que votre effectif.
+
+Nos colonnes se déplacent à la souris et gardent leur place au lancement suivant. **F11** les remet au début.
 
 ## Page « Vue tactique »
 
@@ -122,6 +124,13 @@ Une case « Afficher » décochée au lancement du jeu ne reprend effet qu'au la
 - Vous y lisez le dernier calcul, le prochain, le nombre de joueurs notés et les programmes préparés pour l'équipe B et les jeunes
 - **Actualiser** et **Ouvrir le journal du jeu**
 - **Préparer un rapport de diagnostic…** : prépare un zip sur votre ordinateur, noms et chemins masqués. Vous voyez son contenu avant de l'enregistrer, et rien n'est envoyé : c'est vous qui le joignez à votre message.
+
+## Vacances par touches
+
+- La case pour les activer, puis les touches de chaque durée (AltGr = Alt de droite)
+- **Offres de transfert** : refusées au départ ; ou au prix demandé, ou toutes acceptées
+- Joueurs listés seulement, tactique actuelle, sélection d'équipe : au choix
+- Les touches ne postulent jamais à un poste
 
 ## Petits soucis
 

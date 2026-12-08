@@ -268,6 +268,7 @@ public class ExplorerBehaviour : MonoBehaviour
             RefProbe.Tick();
             if (NoteAuto.F9Enabled && Keys.Pressed(KeyCode.F9, k => k.f9Key)) Extract.Toggle();
             using (Sections.Measure("lecture F9")) Extract.Tick();
+            Vacances.Tick();         // v244 : vacances par touches (éteintes par défaut)
             using (Sections.Measure("suivi des notes")) NoteAuto.Tick();
         }
         catch (Exception e)

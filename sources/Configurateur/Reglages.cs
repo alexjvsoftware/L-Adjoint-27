@@ -182,6 +182,10 @@ internal sealed class Reglages
     internal bool Fiche, FicheNote, FichePotentiel, FicheRang;
     // Touches
     internal bool F9, F11, Console;   // Console : fenêtre de BepInEx non affichée
+    // Vacances par touches : éteintes par défaut (vacances_touches ; vacances_essai, l'ancienne ligne, reste lue)
+    internal bool Vacances, VacancesListe, VacancesTactique, VacancesSelection;
+    internal string VacancesOffres;      // "0", "1" ou "2" (valeurs du jeu)
+    internal string[] TouchesVacances;   // dans l'ordre de VacancesTouches.Raccourcis
 
     internal static readonly string[] Jours = { "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche" };
     internal static readonly int[] Attentes = { 5, 10, 15, 30, 60 };
@@ -267,6 +271,11 @@ internal sealed class Reglages
             FicheRang = C("fiche_rang", "1") == "1",
             F9 = Oui(N("touche_f9", "1")),
             F11 = Oui(N("touche_f11", "1")),
+            Vacances = C("vacances_touches", C("vacances_essai", "0")) == "1",
+            TouchesVacances = VacancesTouches.Raccourcis.Select(x => VacancesTouches.Normaliser(C(x.Cle, ""), x.Defaut)).ToArray(),
+            VacancesOffres = VacancesTouches.Offres(C(VacancesTouches.CleOffres, "")).ToString(),
+            VacancesListe = C(VacancesTouches.CleListe, "0") == "1", VacancesTactique = C(VacancesTouches.CleTactique, "0") == "1",
+            VacancesSelection = C(VacancesTouches.CleSelection, "0") == "1",
         };
         r.Attente = double.TryParse(N("attente", "15"), NumberStyles.Float, CultureInfo.InvariantCulture, out var a) && a >= 1 && a <= 600
             ? (int)Math.Round(a) : 15;
@@ -284,6 +293,10 @@ internal sealed class Reglages
 
     internal Dictionary<string, string> PourColonnes() => new Dictionary<string, string>
     {
+        { VacancesTouches.Raccourcis[0].Cle, TouchesVacances[0] }, { VacancesTouches.Raccourcis[1].Cle, TouchesVacances[1] },
+        { VacancesTouches.Raccourcis[2].Cle, TouchesVacances[2] }, { "vacances_touches", B(Vacances) },
+        { VacancesTouches.CleOffres, VacancesOffres ?? "2" }, { VacancesTouches.CleListe, B(VacancesListe) },
+        { VacancesTouches.CleTactique, B(VacancesTactique) }, { VacancesTouches.CleSelection, B(VacancesSelection) },
         { "phase10_apply", B(Entrainement) }, { "phase10_advisory", B(Entrainement) }, { "phase10_teamauto", B(Entrainement) },
         { "phase10_manual", "0" }, { "phase10_apply_proof", "0" },
         { "phase10_team_b_default", "sam" }, { "phase10_keep", B(Reposer) },
@@ -334,6 +347,9 @@ internal sealed class Reglages
         Apercu = ApercuNote = ApercuPotentiel = ApercuRang = true;
         Fiche = FicheNote = FichePotentiel = FicheRang = true;
         F9 = F11 = true;
+        Vacances = VacancesListe = VacancesTactique = VacancesSelection = false;
+        VacancesOffres = "2";
+        TouchesVacances = VacancesTouches.Raccourcis.Select(x => x.Defaut).ToArray();
     }
 
     internal string Empreinte() =>

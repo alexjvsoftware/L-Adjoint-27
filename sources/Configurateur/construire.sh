@@ -13,5 +13,5 @@ for d in mscorlib System System.Core System.IO.Compression System.Drawing System
 done
 dotnet "$CSC" -nologo -noconfig -nostdlib+ -deterministic -optimize+ -utf8output -warnaserror+ -target:winexe \
     -platform:anycpu -win32manifest:"$ici/app.manifest" -out:"$sortie/Adjoint 27 - Reglages.exe" $refs \
-    "$ici/Programme.cs" "$ici/Langue.cs" "$ici/Theme.cs" "$ici/Shell.cs" "$ici/Fenetre.cs" "$ici/Reglages.cs" "$ici/Rapport.cs" "$ici/Calendrier.cs" "$ici/VueCalendrier.cs" "$ici/ChampDate.cs" "$ici/../Shared/Rythme.cs" "$ici/../Shared/Credits.cs" "$ici/../Shared/CalendrierPhases.cs"
+    "$ici/Programme.cs" "$ici/Langue.cs" "$ici/Theme.cs" "$ici/Shell.cs" "$ici/Fenetre.cs" "$ici/Reglages.cs" "$ici/Rapport.cs" "$ici/Calendrier.cs" "$ici/VueCalendrier.cs" "$ici/ChampDate.cs" "$ici/../Shared/Rythme.cs" "$ici/../Shared/Credits.cs" "$ici/../Shared/CalendrierPhases.cs" "$ici/../Shared/VacancesTouches.cs"
 echo "OK $sortie/Adjoint 27 - Reglages.exe"

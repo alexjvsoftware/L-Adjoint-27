@@ -72,5 +72,5 @@ Ce fichier dit ce qui est repris et de qui. Il ne vaut pas autorisation.
    SEMI PRO PREPA ont été composés pour ce mod, les deux semi-pro d'après ses fiches.
 
 9. Idées
-   La colonne de condition (COND) et l'idée de montrer des pourcentages viennent de RocknRolla (« Idée :
-   RocknRolla »). Son skin n'est pas repris ni livré : ce mod n'en copie aucun fichier.
+   La colonne de condition (COND), l'idée de montrer des pourcentages et les vacances par touches viennent de
+   RocknRolla (« Idée : RocknRolla »). Son skin n'est pas repris ni livré : ce mod n'en copie aucun fichier.

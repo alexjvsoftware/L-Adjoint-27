@@ -1,5 +1,5 @@
 GUIDE COMPLET DE « L'ADJOINT 27 » POUR UNE INTELLIGENCE ARTIFICIELLE
-Version d'essai v242 - Football Manager 27 version 27.1.1 - Windows
+Version d'essai v244 - Football Manager 27 version 27.1.1 - Windows
 ====================================================================
 
 COMMENT S'EN SERVIR (utilisateur)
@@ -86,16 +86,17 @@ Certains fichiers n'apparaissent qu'après un premier lancement, un premier calc
 ====================================================================
 4. INSTALLER, METTRE À JOUR, RETIRER
 ====================================================================
-Installer : jeu fermé, décompresser toute l'archive, double-cliquer sur Installer.cmd, confirmer le dossier du
-jeu. L'installation écrit dans le dossier du jeu et copie les programmes dans « schedules » (un programme du
-même nom déjà présent et différent est gardé). Si un autre chargeur de mods est déjà là, rien n'est installé.
+Installer : jeu fermé, lancer Installer_Adjoint_27.exe (ou décompresser Adjoint_27.zip et lancer Installer.cmd),
+confirmer le dossier du jeu. L'installation écrit dans le dossier du jeu et copie les programmes dans « schedules » (un programme du
+même nom déjà présent et différent est gardé). Un BepInEx 6 IL2CPP déjà là est gardé (non essayé avec d'autres
+mods) ; un chargeur d'un autre type : rien n'est installé.
 Premier lancement : Internet requis (le chargeur télécharge des bibliothèques Unity et prépare ses fichiers).
 Une fenêtre noire s'ouvre : ne pas la fermer. Elle se masque quand le mod est chargé.
 Un antivirus peut signaler winhttp.dll : l'utilisateur ne doit ajouter une exception qu'après vérification.
 Retirer : jeu fermé, Retirer.cmd (les sauvegardes ne sont pas touchées ; réglages et notes gardés ; les
 programmes ajoutés sont retirés sauf ceux modifiés). « Retirer.cmd -Tout » (depuis une invite de commandes
 ouverte dans le dossier du paquet) enlève aussi réglages et notes.
-Mettre à jour le mod (depuis la v237 ou la v238) : jeu fermé, décompresser la nouvelle archive, relancer Installer.cmd.
+Mettre à jour le mod : jeu fermé, relancer l'installateur de la nouvelle version (réglages et notes gardés).
 Après une mise à jour du jeu : le chargeur refait sa préparation (lancement long, sans rien à l'écran si la
 fenêtre noire est masquée) ; le mod peut ne plus fonctionner sur la nouvelle version du jeu.
 
@@ -418,6 +419,25 @@ Rapport de diagnostic (page État et touches)
   Zip local, noms et chemins masqués, contenu montré avant l'enregistrement, rien n'est envoyé.
 
 ====================================================================
+11 ter. NOUVEAUTÉS v244 : VACANCES PAR TOUCHES, COLONNES, POT
+====================================================================
+Vacances par touches (page État et touches ; éteintes par défaut)
+  vacances_touches=1|0                     Absent : 0.
+  vacances_touche_match=Ctrl+F12           prochain match ; « aucune » : pas de touche
+  vacances_touche_mois=Ctrl+Maj+F12        un mois
+  vacances_touche_semaine=Ctrl+Alt+F12     une semaine
+  vacances_offres=0|1|2                    0 toutes acceptées, 1 au prix demandé, 2 toutes refusées. Absent : 2.
+  vacances_liste=1|0  vacances_tactique=1|0  vacances_selection=1|0     Absent : 0.
+  Deux appuis pour partir, message à l'écran à chaque réponse. Aucun départ le jour d'un match. Jamais de
+  candidature à un poste. Si le jeu ne prend pas la durée ou les offres voulues, rien ne part. Relevé :
+  BepInEx\config\VACANCES.txt. La partie avance : conseiller une copie de sauvegarde. Essayé sur un seul poste,
+  jeu en français.
+Colonnes : déplaçables à la souris, place gardée entre lancements (BepInEx\config\fm27_colonnes_places.txt) ;
+  F11 les remet au début et oublie la place.
+POT et MMAX : visibles seulement dans une carrière créée avec le petit éditeur intégré activé (gratuit).
+Entraînement : un réglage de prépa ou de calendrier changé en cours de partie est envoyé sans attendre.
+
+====================================================================
 12. DÉPANNAGE
 ====================================================================
 Le mod ne se charge pas
@@ -463,5 +483,5 @@ avant envoi).
 ====================================================================
 FMDataDisplay de fredGob (point de départ du module principal) ; Save My Time de LaurMods (mécanisme dont
 s'inspire l'entraînement) ; HarvestGreen22, Purity, CAIOGRACO (données et courbes des notes) ; fm27-trainer de
-Sem Hiel (codes des séances) ; AlexJeuVideal (programmes d'entraînement) ; BepInEx et ses bibliothèques.
+Sem Hiel (codes des séances) ; AlexJeuVideal (programmes d'entraînement) ; RocknRolla (idées) ; BepInEx et ses bibliothèques.
 Le détail et les licences sont dans NOTICE.txt et le dossier « licences » du paquet.

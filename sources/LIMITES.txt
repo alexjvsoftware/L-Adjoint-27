@@ -1,4 +1,4 @@
-L'Adjoint 27 - limites connues (v242, 07/12/2026)
+L'Adjoint 27 - limites connues (v244, 08/12/2026)
 =======================================================
 
 Notes
@@ -7,6 +7,11 @@ Notes
    n'a pas de note. Sous 1 000 joueurs notés, aucune nouvelle note n'est publiée.
  - Le POT et le MMAX utilisent la capacité actuelle et le potentiel enregistrés par le jeu, que celui-ci
    n'affiche pas, y compris quand le masquage des attributs est activé.
+ - Le POT et le MMAX ne s'affichent que dans une carrière où le petit éditeur intégré au jeu a été activé à sa
+   création (option gratuite, ce n'est pas l'éditeur payant). Sans cette option, le jeu ne donne pas ces valeurs
+   et le POT reste vide. NA, GEN et RG fonctionnent dans les deux cas.
+   (POT and MMAX only show in a career created with the game's built-in editor option enabled. It is free, not
+   the paid add-on. Without it POT stays empty; the other ratings work either way.)
  - Les gardiens n'ont pas de MMAX ni de POT.
  - Une autre sauvegarde du même monde, avec les mêmes joueurs aux mêmes rangs, passe le contrôle des notes :
    ses notes restent montrées jusqu'au calcul suivant.
@@ -45,8 +50,21 @@ Programmes fournis
 Colonne COND et effectif relu chaque jour (éteints par défaut)
  - COND (condition en %) ne montre que votre effectif. Les notes de l'effectif ne sont relues chaque jour qu'après
    un premier calcul complet (F9 ou automatique) ; les joueurs aux attributs masqués restent sans note.
- - La colonne COND peut se déplacer, mais le jeu reconstruit parfois le tableau : le mod rejoue alors le
-   déplacement ; des écarts brefs sont possibles.
+ - Nos colonnes se déplacent à la souris et leur place est gardée d'un lancement à l'autre (F11 les remet au
+   début). Le jeu reconstruit parfois le tableau : le mod rejoue alors le déplacement ; des écarts brefs sont
+   possibles.
+
+Vacances par touches (éteintes par défaut)
+ - Elles font avancer la partie : faites une copie de votre sauvegarde avant le premier essai.
+ - Essayées sur un seul poste, jeu en français, Windows. Départ « prochain match » et « un mois » vus réussir ;
+   les dates sont lues dans le texte du jeu, une autre langue peut donc refuser « prochain match ».
+ - Deux appuis pour partir. Le jour d'un match, aucun départ.
+ - Les touches ne postulent jamais à un poste. Offres de transfert refusées tant que vous n'avez pas choisi autre
+   chose dans la fenêtre de réglages ; si le jeu ne prend pas ce choix, rien ne part.
+ - La tactique et la sélection d'équipe choisies sont demandées au jeu ; s'il ne les prend pas, le départ a lieu
+   quand même.
+ - Le message à l'écran suit le réglage « Titres des colonnes » (français ou anglais). Relevé :
+   BepInEx\config\VACANCES.txt.
 
 Calendrier et prépa chaînée
  - Le calendrier (onglet Calendrier) impose un programme à une équipe entre deux dates du jeu ; il l'emporte sur

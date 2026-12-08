@@ -39,20 +39,110 @@ internal static class AutoRules
     public static int PlaceFromLayout(string id, IReadOnlyList<string> current, IReadOnlyList<string> layout)
     {
         if (id == null || current == null || layout == null) return -1;
-        int at = -1;
-        for (int i = 0; i < layout.Count; i++) if (layout[i] == id) { at = i; break; }
+        int at = IndexOf(layout, id);
         if (at < 0) return -1;
+        var vue = Reperes(layout);
+        var cur = Reperes(current);
         for (int i = at - 1; i >= 0; i--)
         {
-            int c = IndexOf(current, layout[i]);
+            int c = cur.IndexOf(vue[i]);
             if (c >= 0) return c + 1;
         }
-        for (int i = at + 1; i < layout.Count; i++)
+        for (int i = at + 1; i < vue.Count; i++)
         {
-            int c = IndexOf(current, layout[i]);
+            int c = cur.IndexOf(vue[i]);
             if (c >= 0) return c;
         }
         return -1;
+    }
+
+    // v243 : le tableau du jeu a des colonnes sans nom et plusieurs « Séparateur épais » : chacune est repérée par son
+    // rang parmi celles de même nom, sinon la colonne déplacée près de l'une d'elles retombait près de la première
+    private static List<string> Reperes(IReadOnlyList<string> ids)
+    {
+        var vus = new Dictionary<string, int>(System.StringComparer.Ordinal);
+        var liste = new List<string>(ids.Count);
+        foreach (var id in ids)
+        {
+            var nom = id ?? "";
+            vus.TryGetValue(nom, out var n);
+            vus[nom] = n + 1;
+            liste.Add(nom + "\u0001" + n);
+        }
+        return liste;
+    }
+
+    // La vue après un déplacement. precede : la colonne qui précède la place d'arrivée, comme le jeu la donne
+    // (StreamedTableView.MoveColumn(moveValue, precedingColumn)) ; « » : le jeu ne la nomme pas.
+    // rang : place d'arrivée quand le jeu la donne, sinon -1. Sans nom devant, c'est lui qui décide (sinon : tout à
+    // gauche) ; avec un nom porté par plusieurs colonnes, il les départage.
+    // null : colonne absente, ou « precede » introuvable (la colonne reste alors où elle était : on ne devine pas).
+    public static List<string> Move(IReadOnlyList<string> before, string moved, string precede, int rang = -1)
+    {
+        if (before == null || IndexOf(before, moved) < 0) return null;
+        var liste = before.ToList();
+        liste.Remove(moved);
+        var devant = precede ?? "";
+        if (devant.Length == 0)
+        {
+            liste.Insert(Math.Max(0, Math.Min(rang, liste.Count)), moved);
+            return liste;
+        }
+        var places = new List<int>();
+        for (int i = 0; i < liste.Count; i++) if (liste[i] == devant) places.Add(i + 1);
+        if (places.Count == 0) return null;
+        liste.Insert(rang < 0 ? places[0] : places.OrderBy(p => Math.Abs(p - rang)).First(), moved);
+        return liste;
+    }
+
+    // La place d'arrivée d'après le titre sous la souris au lâcher (titres dans l'ordre du tableau), comme le jeu : la
+    // colonne tirée vers la droite passe après ce titre, vers la gauche devant lui. Vu en jeu : il suffit d'entrer sur le
+    // titre voisin, pas d'en dépasser le milieu. Lâchée sur elle-même : rien ne bouge. Jamais avant la case de sélection.
+    public static (string Devant, int Rang) Drop(IReadOnlyList<(string Id, float X, float Largeur)> entetes, string tiree, float souris)
+    {
+        var liste = entetes.ToList();
+        int depart = liste.FindIndex(e => e.Id == tiree);
+        // Le titre qui contient la souris, sinon le plus proche (avant le premier, après le dernier)
+        int vise = depart;
+        float ecart = float.MaxValue;
+        for (int i = 0; i < liste.Count; i++)
+        {
+            if (!(liste[i].Largeur > 0)) continue;
+            float d = souris < liste[i].X ? liste[i].X - souris : souris >= liste[i].X + liste[i].Largeur ? souris - (liste[i].X + liste[i].Largeur) + 0.01f : 0;
+            if (d < ecart) { ecart = d; vise = i; }
+        }
+        if (depart >= 0) liste.RemoveAt(depart);
+        // Vers la droite, le titre visé a glissé d'un rang après le retrait : insérer à son ancien rang met après lui
+        int rang = Math.Max(0, Math.Min(vise, liste.Count));
+        if (rang == 0 && liste.Count > 0 && liste[0].Id == "default-selection-column") rang = 1;
+        return (rang == 0 ? "" : liste[rang - 1].Id, rang);
+    }
+
+    // Places gardées d'un lancement à l'autre : une ligne par tableau, « nom<TAB>colonne|colonne|… » (des colonnes du jeu
+    // n'ont pas de nom : leur case reste vide). Une ligne illisible est ignorée.
+    public static string LayoutsText(IReadOnlyDictionary<string, List<string>> layouts) =>
+        string.Concat(layouts.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Key + "\t" + string.Join("|", x.Value) + "\n"));
+
+    public static Dictionary<string, List<string>> ReadLayouts(string text)
+    {
+        var places = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (var ligne in (text ?? "").Split('\n'))
+        {
+            var l = ligne.TrimEnd('\r').TrimStart('﻿');
+            int tab = l.IndexOf('\t');
+            if (tab > 0 && tab + 1 < l.Length) places[l.Substring(0, tab)] = l.Substring(tab + 1).Split('|').ToList();
+        }
+        return places;
+    }
+
+    // Le tableau reconstruit est-il celui du déplacement ? Mêmes colonnes du jeu, les nôtres mises à part
+    public static bool SameColumns(IReadOnlyList<string> rebuilt, IReadOnlyList<string> before, IReadOnlyCollection<string> ours)
+    {
+        if (rebuilt == null || before == null) return false;
+        var a = rebuilt.Where(c => !ours.Contains(c)).ToList();
+        var b = before.Where(c => !ours.Contains(c)).ToList();
+        return a.Count >= MinimumColumns && a.Count == b.Count && a.OrderBy(x => x, System.StringComparer.Ordinal)
+            .SequenceEqual(b.OrderBy(x => x, System.StringComparer.Ordinal));
     }
 
     private static int IndexOf(IReadOnlyList<string> list, string id)

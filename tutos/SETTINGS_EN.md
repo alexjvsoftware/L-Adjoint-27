@@ -1,14 +1,14 @@
 # TUTORIAL 2: SETTING UP L'ADJOINT 27
 
-Test version v242 · Football Manager 27 version 27.1.1 · Windows
+Test version v244 · Football Manager 27 version 27.1.1 · Windows
 
 Everything is set in Adjoint 27 - Reglages.exe, in the game folder. Start the game at least once with the mod first.
 
 ## The window
 
-- **On the left**, the list of pages: Training, Calendar, Ratings, Columns and badges, Tactics, Colours, Status and keys, Credits. Each setting sits in a card; "More details" opens the rest of a note.
-- **Search** (top right): type a word, for example "goalkeeper", "calendar" or "f9". Accents and capitals are ignored. Settings found are highlighted, and a counter shows on each page concerned. **Esc** clears the search.
-- **Bottom left**: "Everything is applied" (green) or "N changes to apply" (orange). Nothing is written until you click **Apply**.
+- On the left, the list of pages: Training, Calendar, Ratings, Columns and badges, Tactics, Colours, Status and keys, Credits. Each setting sits in a card; "More details" opens the rest of a note.
+- Search (top right): type a word, for example "goalkeeper", "calendar" or "f9". Accents and capitals are ignored. Settings found are highlighted, and a counter shows on each page concerned. Esc clears the search.
+- Bottom left: "Everything is applied" (green) or "N changes to apply" (orange). Nothing is written until you click Apply.
 - Game folder, theme (Light, Dark, Same as Windows) and language (Français / English).
 - Bottom: "Apply" (saves your choices), "Recommended values", "Open folder", "Close".
 - With the game running, changes are picked up within a few seconds.
@@ -49,10 +49,10 @@ Schedules are in Documents\Sports Interactive\Football Manager 27\schedules.
 
 To make a team follow a given schedule between two in-game dates, whatever style is chosen in "Training".
 
-1. Click the **first day** of the phase in the calendar, then the **last**: the dates fill in (‹ › arrows to change month). The coloured bands show the phases already set, one colour per team.
-2. Choose the **career**, the **team** and the **schedule**. The **style** (Dev Meta or Belle fiche) only applies to "match weeks".
-3. Type the dates as digits only (DD/MM/YYYY, end included), then **Add**.
-4. Click a phase in the list to **replace** or **remove** it. "Clear the chosen career's phases" and "Clear everything" empty the list.
+1. Click the first day of the phase in the calendar, then the last: the dates fill in (‹ › arrows to change month). The coloured bands show the phases already set, one colour per team.
+2. Choose the career, the team and the schedule. The style (Dev Meta or Belle fiche) only applies to "match weeks".
+3. Type the dates as digits only (DD/MM/YYYY, end included), then Add.
+4. Click a phase in the list to replace or remove it. "Clear the chosen career's phases" and "Clear everything" empty the list.
 
 Good to know:
 
@@ -78,7 +78,7 @@ The calculation also starts on the first launch, on another career, or if the ga
 
 💡 Large database or fast simulation? Switch to "every month": one calculation can take 6 to 11 minutes.
 
-**Squad refreshed every day** (off at first): each in-game day, when the game is idle, your first team's ratings are read again and merged into the last full calculation, without recalculating everything. RG ranks are recalculated.
+Squad refreshed every day (off at first): each in-game day, when the game is idle, your first team's ratings are read again and merged into the last full calculation, without recalculating everything. RG ranks are recalculated.
 
 - Refresh my squad's ratings every in-game day
 - League refreshed: every week, every day (slower) or only with the full calculation
@@ -98,7 +98,7 @@ A first full calculation is required beforehand (F9 or automatic). Changing care
 
 An unticked column is removed. Ticked again, it comes back next to the others; if not, press F11.
 
-**COND column**: your squad's condition (%), from 0 to 100. Add it from the game's column menu (category "L'Adjoint 27"), after ticking the condition box on the "Ratings" page. It only shows your squad and moves like the game's columns.
+COND column: your squad's condition (%), from 0 to 100. Add it from the game's column menu (category "L'Adjoint 27"), after ticking the condition box on the "Ratings" page. It only shows your squad and moves like the game's columns.
 
 ## "Tactics" page
 
@@ -122,6 +122,13 @@ If a "Show" box was unticked when the game started, ticking it again only works 
 - You can read the last calculation, the next one, the number of players rated and the schedules prepared for the second team and youth
 - "Refresh" and "Open the game log"
 - "Prepare a diagnostic report…": prepares a zip on your computer, names and paths masked. You see its content before saving it, and nothing is sent: you attach it to your message yourself.
+
+## Holiday keys
+
+- The box that turns them on, then the keys for each length (AltGr = right Alt)
+- Transfer offers: refused at first; or at asking price, or all accepted
+- Listed players only, current tactics, team selection: your choice
+- The keys never apply for a job
 
 ## Small problems
 

@@ -1364,6 +1364,8 @@ internal static class Colonne
                     n++;
                 }
                 if (n == 0) continue;
+                Garder(SafeTableName(t), null);
+                Layouts.Remove(SafeTableName(t));
                 tablesDone++;
                 CellColors.Recolor(t);
                 Plugin.L.LogMessage($"F11 : {n} colonne(s) ajoutée(s) au tableau « {t.name} ».");
@@ -1388,6 +1390,29 @@ internal static class Colonne
     private static readonly Dictionary<string, List<string>> Layouts = new(StringComparer.Ordinal);
     private static System.DateTime _nextLayout;
 
+    // v243g : la place choisie à la main est gardée d'un lancement à l'autre. Écrite seulement après un glisser ;
+    // F11 (qui remet nos colonnes au début) l'oublie
+    private static Dictionary<string, List<string>> _gardees;
+
+    private static Dictionary<string, List<string>> Gardees()
+    {
+        if (_gardees != null) return _gardees;
+        _gardees = ColonnePlaces.Lire();
+        foreach (var kv in _gardees) if (!Layouts.ContainsKey(kv.Key)) Layouts[kv.Key] = kv.Value.ToList();
+        if (_gardees.Count > 0) Plugin.L.LogMessage("COLONNES places reprises du lancement précédent : " + string.Join(", ", _gardees.Keys));
+        return _gardees;
+    }
+
+    // vue = null : oublier la place de ce tableau
+    private static void Garder(string table, List<string> vue)
+    {
+        if (table == "?") return;
+        var places = Gardees();
+        if (vue != null) places[table] = vue.ToList();
+        else if (!places.Remove(table)) return;
+        ColonnePlaces.Ecrire(places);
+    }
+
     // La vue du tableau, gardée si elle montre nos colonnes. why : ce qui l'a déclenchée (journal)
     internal static void SnapshotLayout(StreamedTable t, string why)
     {
@@ -1405,30 +1430,83 @@ internal static class Colonne
         catch { }
     }
 
-    // v241c : déplacement demandé à la main (id déplacé, id visé, vue d'avant) : si le jeu reconstruit le tableau sans nos colonnes
+    // v241c : déplacement demandé à la main (id déplacé, id qui précède l'arrivée, vue d'avant) : si le jeu reconstruit le tableau sans nos colonnes
     // pendant le déplacement, c'est cette demande qu'on rejoue, pas la place par défaut
-    private static (IntPtr Table, string Moved, string Target, List<string> Before, System.DateTime At) _move;
+    private static (IntPtr Table, string Moved, string Target, int Rang, List<string> Before, System.DateTime At) _move;
     private static int _journal;
+    // v243d : à la fin du glisser (OnEndReorder), le tableau tiré et la place d'arrivée, juste avant le déplacement par noms.
+    // Le jeu a plusieurs exemplaires d'un tableau : sans ce repère, le déplacement était lu sur le mauvais
+    private static (StreamedTable Table, int Rang, System.DateTime At) _lacher;
+    // v243e : la place lue à l'écran (titres et souris) ; la place du jeu ne désigne pas l'endroit du lâcher pour nos colonnes
+    private static (string Tiree, string Devant, int Rang, System.DateTime At) _ecran;
+    private static (StreamedTable Table, System.DateTime At) _aVoir;
 
-    internal static void MoveRequested(StreamedTable t, string moved, string target)
+    internal static void DragEnded(StreamedTable t, string tiree, int rang)
+    {
+        _lacher = (t, rang, System.DateTime.UtcNow);
+        _ecran = default;
+        if (_journal++ < 200) Plugin.L.LogMessage($"COLONNES glisser de « {tiree} » terminé dans « {SafeTableName(t)} », place d'arrivée donnée par le jeu {rang}");
+        try
+        {
+            var entetes = EnTetes(t);
+            var souris = UnityEngine.InputSystem.Mouse.current;
+            if (souris == null || t.panel == null || UnityEngine.Screen.width <= 0) return;
+            // Souris en pixels de l'écran, titres en unités de l'interface : seule la largeur compte
+            float x = souris.position.ReadValue().x * t.panel.visualTree.worldBound.width / UnityEngine.Screen.width;
+            var place = AutoRules.Drop(entetes, tiree, x);
+            _ecran = (tiree, place.Devant, place.Rang, System.DateTime.UtcNow);
+            if (_journal++ < 200) Plugin.L.LogMessage($"COLONNES lâchée à x={x:0} : après « {place.Devant} » (place {place.Rang}) ; titres : {Titres(entetes)}");
+        }
+        catch (Exception e) { if (_journal++ < 200) Plugin.L.LogMessage("COLONNES place à l'écran illisible : " + e.GetType().Name + " " + e.Message); }
+    }
+
+    private static List<(string Id, float X, float Largeur)> EnTetes(StreamedTable t)
+    {
+        var liste = new List<(string, float, float)>();
+        var colonnes = t.m_columns;
+        for (int i = 0; colonnes != null && i < colonnes.Count; i++)
+        {
+            var titre = colonnes[i]?.HeaderElement;
+            var r = titre == null ? default : titre.worldBound;
+            liste.Add((colonnes[i]?.ColumnID ?? "", r.x, r.width));
+        }
+        return liste;
+    }
+
+    private static string Titres(List<(string Id, float X, float Largeur)> entetes) =>
+        string.Join(" | ", entetes.Take(30).Select(e => $"{e.Id}@{e.X:0}+{e.Largeur:0}"));
+
+    internal static void MoveRequested(StreamedTable t, string moved, string target, int rang = -1, string comment = "par noms")
     {
         try
         {
             var ids = ColumnIds(t);
-            _move = (t.Pointer, moved, target, ids, System.DateTime.UtcNow);
-            if (_journal++ < 60) Plugin.L.LogMessage($"COLONNES déplacement demandé « {moved} » vers « {target} » dans « {SafeTableName(t)} » (nos colonnes : {(ids ?? new List<string>()).Count(i => Defs.Any(d => d.Id == i))})");
+            // Un même geste peut passer par les deux méthodes du jeu : la place visée connue est gardée
+            if (rang < 0 && _move.Moved == moved && _move.Target == target && (System.DateTime.UtcNow - _move.At).TotalSeconds < 1) rang = _move.Rang;
+            if (rang < 0 && (System.DateTime.UtcNow - _lacher.At).TotalSeconds < 1) rang = _lacher.Rang;
+            if (_ecran.Tiree == moved && Defs.Any(d => d.Id == moved) && (System.DateTime.UtcNow - _ecran.At).TotalSeconds < 1)
+            {
+                target = _ecran.Devant;
+                rang = _ecran.Rang;
+                comment = "lâcher lu à l'écran";
+            }
+            _move = (t.Pointer, moved, target, rang, ids, System.DateTime.UtcNow);
+            if (_journal++ < 200) Plugin.L.LogMessage($"COLONNES vue d'avant ({ids?.Count ?? -1}) : {string.Join(" | ", (ids ?? new List<string>()).Take(10))} … {string.Join(" | ", (ids ?? new List<string>()).Skip(Math.Max(0, (ids?.Count ?? 0) - 4)))}");
+            if (_journal++ < 200) Plugin.L.LogMessage($"COLONNES déplacement demandé « {moved} » après « {target} » dans « {SafeTableName(t)} » ({comment}, place visée {rang}, partie de {ids?.IndexOf(moved) ?? -1} ; nos colonnes : {(ids ?? new List<string>()).Count(i => Defs.Any(d => d.Id == i))})");
         }
         catch { }
     }
 
-    // Déplacement par positions (StreamedTable.MoveColumn(int, int)) : on retrouve les colonnes dans la vue d'avant
-    internal static void MoveRequestedIndex(StreamedTable t, int from, int to)
+    // Déplacement par positions (StreamedTable.MoveColumn(newIndex, oldIndex)) : on retrouve les colonnes dans la vue d'avant
+    internal static void MoveRequestedIndex(StreamedTable t, int newIndex, int oldIndex)
     {
         try
         {
             var ids = ColumnIds(t);
-            if (ids == null || from < 0 || from >= ids.Count || to < 0 || to >= ids.Count) { if (_journal++ < 60) Plugin.L.LogMessage($"COLONNES déplacement par positions {from} -> {to} hors de la vue ({ids?.Count ?? -1} colonnes)"); return; }
-            MoveRequested(t, ids[from], ids[to]);
+            if (ids == null || oldIndex < 0 || oldIndex >= ids.Count || newIndex < 0 || newIndex >= ids.Count) { if (_journal++ < 60) Plugin.L.LogMessage($"COLONNES déplacement par positions {oldIndex} -> {newIndex} hors de la vue ({ids?.Count ?? -1} colonnes)"); return; }
+            var rest = ids.ToList();
+            rest.RemoveAt(oldIndex);
+            MoveRequested(t, ids[oldIndex], newIndex == 0 ? "" : rest[newIndex - 1], newIndex, "par positions");
         }
         catch { }
     }
@@ -1438,11 +1516,11 @@ internal static class Colonne
     {
         try
         {
-            foreach (var t in Tables.ToArray())
-            {
-                var ids = t == null || t.panel == null ? null : ColumnIds(t);
-                if (ids != null && ids.Contains(moved ?? "")) { MoveRequested(t, moved, target); return; }
-            }
+            bool Montre(StreamedTable x) => x != null && x.panel != null && (ColumnIds(x)?.Contains(moved ?? "") ?? false);
+            // Le tableau qu'on vient de tirer ; sinon, un tableau nommé avant un tableau sans nom, le plus large d'abord
+            var tire = (System.DateTime.UtcNow - _lacher.At).TotalSeconds < 1 && Montre(_lacher.Table) ? _lacher.Table
+                : Tables.ToArray().Where(Montre).OrderByDescending(x => SafeTableName(x) != "?").ThenByDescending(x => ColumnIds(x).Count).FirstOrDefault();
+            if (tire != null) { MoveRequested(tire, moved, target); return; }
             if (_journal++ < 60) Plugin.L.LogMessage($"COLONNES déplacement demandé « {moved} » vers « {target} » : aucun tableau connu ne montre cette colonne");
         }
         catch { }
@@ -1465,19 +1543,24 @@ internal static class Colonne
     // Vue voulue après un déplacement demandé il y a moins de 8 s : la vue d'avant, la colonne déplacée remise à la place visée
     private static List<string> MovedLayout(StreamedTable t)
     {
-        if (_move.Table != t.Pointer || _move.Before == null || (System.DateTime.UtcNow - _move.At).TotalSeconds > 8) return null;
-        if (!Defs.Any(d => d.Id == _move.Moved) || !_move.Before.Contains(_move.Moved)) return null;
-        var l = new List<string>(_move.Before);
-        int target = l.IndexOf(_move.Target ?? "");
-        l.Remove(_move.Moved);
-        l.Insert(target < 0 ? l.Count : Math.Min(target, l.Count), _move.Moved);
-        return l;
+        if (_move.Before == null || (System.DateTime.UtcNow - _move.At).TotalSeconds > 8) return null;
+        var ours = Defs.Select(d => d.Id).ToList();
+        if (!ours.Contains(_move.Moved)) return null;
+        // v243 : le jeu signale parfois le déplacement sur un autre exemplaire du tableau que celui qu'il reconstruit
+        if (_move.Table != t.Pointer && !AutoRules.SameColumns(ColumnIds(t), _move.Before, ours)) return null;
+        return AutoRules.Move(_move.Before, _move.Moved, _move.Target, _move.Rang);
     }
 
     // Toutes les 1,5 s : la vue en cours de chaque tableau affiché (la personne a pu déplacer une colonne)
     public static void TickLayout()
     {
         var now = System.DateTime.UtcNow;
+        if (_aVoir.Table != null && now >= _aVoir.At)
+        {
+            var vu = _aVoir.Table;
+            _aVoir = default;
+            try { if (vu.panel != null) Plugin.L.LogMessage("COLONNES à l'écran après déplacement : " + Titres(EnTetes(vu))); } catch { }
+        }
         if (now < _nextLayout || !_active || Defs.Count == 0) return;
         _nextLayout = now.AddMilliseconds(1500);
         foreach (var t in Tables.ToArray()) SnapshotLayout(t, "periodique");
@@ -1548,12 +1631,17 @@ internal static class Colonne
         Additions[t.Pointer] = (System.DateTime.UtcNow, done.Times + 1);
         var others = offered.Where(id => id != ConditionId).ToList();
         var moved = MovedLayout(t);
+        if (moved == null && _move.Before != null && (System.DateTime.UtcNow - _move.At).TotalSeconds <= 8 && ours.Contains(_move.Moved) && _journal++ < 200)
+            Plugin.L.LogMessage($"COLONNES déplacement de « {_move.Moved} » non rejoué dans « {SafeTableName(t)} » (autre tableau ou place introuvable)");
+        var deplacee = moved != null ? _move.Moved : null;
         if (moved != null)
         {
             Layouts[SafeTableName(t)] = moved;
-            Plugin.L.LogMessage($"COLONNES déplacement rejoué après reconstruction : « {_move.Moved} » vers « {_move.Target} »");
+            Plugin.L.LogMessage($"COLONNES déplacement rejoué après reconstruction : « {_move.Moved} » après « {_move.Target} »");
             _move = default;
         }
+        Gardees();
+        Annonce.Repere = t;   // v244 : repli pour afficher un message
         Layouts.TryGetValue(SafeTableName(t), out var layout);
         if (layout != null && offered.Any(layout.Contains))
         {
@@ -1578,6 +1666,13 @@ internal static class Colonne
         }
         }
         var after = ColumnIds(t) ?? new List<string>();
+        if (deplacee != null && after.Contains(deplacee)) Garder(SafeTableName(t), after);
+        if (deplacee != null && _journal++ < 200)
+        {
+            _aVoir = (t, System.DateTime.UtcNow.AddSeconds(1));   // les titres n'ont leur place qu'après la mise en page
+            int ou = after.IndexOf(deplacee);
+            Plugin.L.LogMessage($"COLONNES place obtenue « {deplacee} » : {ou}, après « {(ou > 0 ? after[ou - 1] : "")} », avant « {(ou >= 0 && ou + 1 < after.Count ? after[ou + 1] : "")} »");
+        }
         CellColors.Recolor(t);   // sans cela les cellules restent blanches jusqu'au premier tri
         AutoLog(t, $"{offered.Count} colonne(s) ajoutée(s), {offered.Count(after.Contains)} relue(s) dans le tableau", ids);
         return true;
@@ -1685,7 +1780,7 @@ internal static class ColonnePatches
     // Les deux déplacements du jeu : par positions (StreamedTable, int/int) et par noms (StreamedTableView, string/string)
     [HarmonyPatch(typeof(StreamedTable), nameof(StreamedTable.MoveColumn), new[] { typeof(int), typeof(int) })]
     [HarmonyPrefix]
-    private static void MoveColumnIndexPrefix(StreamedTable __instance, int __0, int __1)
+    private static void MoveColumnIndexPrefix(StreamedTable __instance, int __0, int __1)   // __0 = arrivée, __1 = départ
     {
         using var perf = Perf.Measure();
         try { Colonne.MoveRequestedIndex(__instance, __0, __1); } catch { }
@@ -1696,7 +1791,16 @@ internal static class ColonnePatches
     private static void MoveColumnIndexPostfix(StreamedTable __instance, int __0, int __1)
     {
         using var perf = Perf.Measure();
-        try { Colonne.SnapshotLayout(__instance, "déplacement par positions " + __0 + " -> " + __1); } catch { }
+        try { Colonne.SnapshotLayout(__instance, "déplacement par positions " + __1 + " -> " + __0); } catch { }
+    }
+
+    // v243d : fin du glisser d'une colonne (paramètres : la colonne, objet, et sa place d'arrivée)
+    [HarmonyPatch(typeof(StreamedTable), nameof(StreamedTable.OnEndReorder))]
+    [HarmonyPrefix]
+    private static void EndReorderPrefix(StreamedTable __instance, StreamedTable.Column __0, int __1)
+    {
+        using var perf = Perf.Measure();
+        try { Colonne.DragEnded(__instance, __0?.ColumnID ?? "", __1); } catch { }
     }
 
     [HarmonyPatch(typeof(StreamedTableView), nameof(StreamedTableView.MoveColumn), new[] { typeof(string), typeof(string) })]

@@ -117,6 +117,11 @@ internal static class Phase10Rules
         return mode;
     }
 
+    // v243h : ce qui fait repartir l'envoi quand il change : les deux lignes du conseil et les deux programmes retenus.
+    // "" : conseil trop court pour être lu.
+    internal static string DispatchKey(string[] advice, string file0, string file1) =>
+        advice == null || advice.Length < 3 ? "" : advice[1] + "|" + advice[2] + "|" + file0 + "|" + file1;
+
     // Programme dont le module ne sait rien du contenu : ajouté en v238 et écrit par le joueur, ou fourni par le pack de prépa
     internal static bool Personal(string file)
     {

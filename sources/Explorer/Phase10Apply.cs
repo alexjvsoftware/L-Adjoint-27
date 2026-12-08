@@ -287,19 +287,6 @@ internal static class Phase10Apply
                 return;
             }
             _staleReason = "";
-            // Le conseil peut changer en cours de semaine (matchs ajoutés/reportés, lecteur
-            // périmé corrigé). On compare son CONTENU, pas son horodatage : le conseiller
-            // réécrit le fichier toutes les 60 frames avec la même date.
-            var key = lines.Length > 2 ? lines[1] + "|" + lines[2] : "";
-            if (!string.IsNullOrEmpty(key) && key != _adviceKey)
-            {
-                _adviceKey = key;
-                _frozen = false; _weekIndex = 0;
-                _done = false; _assignDone = false;
-                _lastError = ""; _lastAssignError = "";
-                // Ne PAS remettre _stage/_aStage à zéro ici : un simple changement de jours
-                // de match relançait tout le pipeline et provoquait des ré-imports.
-            }
             Files[0] = Files[1] = ""; Matches[0] = Matches[1] = "";
             for (int w = 0; w < 2; w++)
             {
@@ -320,6 +307,21 @@ internal static class Phase10Apply
             }
             ApplyCalendar();   // v240 : calendrier des programmes (sans phase, rien ne change)
             ApplyPrepa();   // v240 : prépa chaînée de l'équipe 1 (coupée par défaut)
+            // Le conseil peut changer en cours de semaine (matchs ajoutés/reportés, lecteur
+            // périmé corrigé). On compare son CONTENU, pas son horodatage : le conseiller
+            // réécrit le fichier toutes les 60 frames avec la même date.
+            // v243h : les programmes retenus APRÈS calendrier et prépa comptent aussi. Un réglage changé en cours
+            // de partie ne modifie pas le conseil : sans eux, rien n'était renvoyé (SEM 1 jamais posée).
+            var key = Phase10Rules.DispatchKey(lines, Files[0], Files[1]);
+            if (!string.IsNullOrEmpty(key) && key != _adviceKey)
+            {
+                _adviceKey = key;
+                _frozen = false; _weekIndex = 0;
+                _done = false; _assignDone = false;
+                _lastError = ""; _lastAssignError = "";
+                // Ne PAS remettre _stage/_aStage à zéro ici : un simple changement de jours
+                // de match relançait tout le pipeline et provoquait des ré-imports.
+            }
             // VII.50 : si le conseil change avant la fin de la semaine (match reporté),
             // rouvrir l'état terminal une fois et repartir avec le nouveau programme.
             for (int w = 0; w < 2; w++)
