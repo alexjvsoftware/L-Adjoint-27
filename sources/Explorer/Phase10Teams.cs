@@ -62,6 +62,21 @@ internal static class Phase10Teams
         // Preuve et garde anti-remplacement : état TERMINAL persistant dans
         // Phase10WeekRecords. Aucun compteur de ticks dans cette classe.
         internal readonly Dictionary<Bindings.Key, Bindings.ValueChangedCallback> Kept = new();
+        // v245 : racines à refermer (voir Phase10Apply)
+        internal Bindings.Key RootKey, AssignRootKey;
+        internal bool HasRoot, HasAssignRoot;
+    }
+
+    private static void Close(State s, string why)
+    {
+        bool hadAssign = s.HasAssignRoot;
+        int n = Portees.Fermer(s.B, s.Kept, ref s.RootKey, ref s.HasRoot);
+        var noAssign = new Dictionary<Bindings.Key, Bindings.ValueChangedCallback>();
+        int m = Portees.Fermer(s.B, noAssign, ref s.AssignRootKey, ref s.HasAssignRoot);
+        if (n >= 0 || m >= 0) Portees.Noter((hadAssign ? "assignation " : "import ") + (s.Team?.Id ?? "?"), why, Math.Max(n, 0));
+        s.Root = ""; s.AssignRoot = "";
+        s.App = default; s.Method = default; s.Addons = default;
+        s.Category = default; s.Schedules = default; s.Control = default;
     }
 
     private static readonly Dictionary<string, State> States = new();
@@ -215,6 +230,8 @@ internal static class Phase10Teams
     {
         var span = Il2CppSystem.MemoryExtensions.AsSpan(path);
         var key = s.B.Create(ref span, Bindings.NodeFlags.None);
+        if (path == s.Root && !s.HasRoot) { s.RootKey = key; s.HasRoot = true; Portees.Ouverture(); }
+        else if (path == s.AssignRoot && !s.HasAssignRoot) { s.AssignRootKey = key; s.HasAssignRoot = true; Portees.Ouverture(); }
         s.B.Set(ref key, TypedValue.CreateCopyFrom(value), (Bindings.SetFlags)0);
     }
 
@@ -304,6 +321,7 @@ internal static class Phase10Teams
     // Abandonne l'envoi en cours (les signatures déjà envoyées restent)
     private static void Idle(State s)
     {
+        Close(s, "fin ou abandon");
         s.File = ""; s.Matches = ""; s.Stage = 0; s.Stall = 0; s.Urgent = false;
         s.Root = ""; s.AssignRoot = ""; s.B = null; s.AppValue = null;
         s.App = default; s.Method = default; s.Addons = default;
@@ -523,6 +541,7 @@ internal static class Phase10Teams
         {
             BindingSubsystem subsystem = default;
             if (!GameSubsystems.TryGet<BindingSubsystem>(out subsystem) || subsystem == null) return;
+            Close(s, "nouvelle racine");
             s.B = subsystem;
             s.App = Bind(s, "app");
             s.AppValue = s.B.Get(ref s.App);
@@ -551,6 +570,7 @@ internal static class Phase10Teams
         if (Phase10Apply.LibraryHas(s.File, out libReason, out libPending))
         {
             Log(s, "IMPORT_IGNORE_DEJA_PRESENT (" + libReason + ")");
+            Close(s, "programme déjà présent");
             s.LastImport[s.WeekIndex] = sig;
             s.Stage = 3;
             return;
@@ -604,6 +624,7 @@ internal static class Phase10Teams
             Phase10Refusals.Watch.Sent(s.File, Environment.TickCount64);
             Log(s, "IMPORT_ENVOYE");
         }
+        Close(s, "import envoyé");
         s.LastImport[s.WeekIndex] = sig;
         s.Stage = 3;
     }
@@ -645,6 +666,7 @@ internal static class Phase10Teams
             }
             var cal = CalendarFor(s);
             if (cal == null) return;
+            Close(s, "nouvelle racine");
             s.AssignRoot = "ScoutTeamWeek" + Guid.NewGuid().ToString("N");
             Create(s, s.AssignRoot, TypedValue.Create(""));
             Create(s, s.AssignRoot + ".calendar", TypedValue.Create<CalendarReference>(cal));
@@ -681,16 +703,10 @@ internal static class Phase10Teams
                        (list == null ? "null" : list.Count.ToString()) + " : reconstruction calendrier");
                 try
                 {
-                    foreach (var kv in s.Kept)
-                    {
-                        var k = kv.Key;
-                        if (s.B != null) s.B.Unbind(ref k, kv.Value);
-                    }
+                    Close(s, "calendrier reconstruit");
                 }
                 catch { }
-                s.Kept.Clear();
-                s.AssignRoot = ""; s.Stage = 3;
-                s.Category = default; s.Schedules = default; s.Control = default;
+                s.Stage = 3;
             }
             return;
         }

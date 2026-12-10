@@ -339,6 +339,62 @@ internal static class Program
             && VacancesRegles.Booleen("System.Boolean:True") == true && VacancesRegles.Booleen("System.Boolean:False") == false && VacancesRegles.Booleen("null") == null);
     }
 
+    // v245 : dossier que le jeu utilise vraiment (Documents, ou repli si Windows bloque Documents)
+    private static void DossierDuJeu()
+    {
+        var t = Path.Combine(Path.GetTempPath(), "adj27_dossier_" + Guid.NewGuid().ToString("N"));
+        var docs = Path.Combine(t, "Documents"); var profil = Path.Combine(t, "profil");
+        Directory.CreateDirectory(docs);
+        var vraiDocs = DossierJeu.Documents; var vraiProfil = DossierJeu.Profil; var vraiEssai = DossierJeu.Inscriptible;
+        try
+        {
+            DossierJeu.Documents = () => docs; DossierJeu.Profil = () => profil;
+
+            DossierJeu.Inscriptible = _ => true; DossierJeu.Oublier();
+            DossierJeu.Detecter();
+            Check("v245 : Documents accessible -> le jeu et l'Adjoint utilisent Documents",
+                !DossierJeu.EnRepli && DossierJeu.Programmes == Path.Combine(docs, "Sports Interactive", "Football Manager 27", "schedules"));
+
+            DossierJeu.Inscriptible = _ => false; DossierJeu.Oublier();
+            var phrase = DossierJeu.Detecter();
+            Check("v245 : Documents bloqué -> dossier de repli du profil, comme le jeu",
+                DossierJeu.EnRepli && DossierJeu.Programmes == Path.Combine(profil, "Sports Interactive", "Football Manager 27", "schedules")
+                && phrase.Contains("bloque"), DossierJeu.Programmes);
+
+            Check("v245 : essai d'écriture réel dans un dossier ouvert = accessible, sans laisser de fichier",
+                DossierJeu.EssaiEcriture(docs) && Directory.GetFiles(docs).Length == 0);
+
+            var src = Path.Combine(docs, "Sports Interactive", "Football Manager 27", "schedules");
+            var dst = DossierJeu.Programmes;
+            Directory.CreateDirectory(src); Directory.CreateDirectory(dst);
+            File.WriteAllText(Path.Combine(src, "A.fmf"), "doc-A");
+            File.WriteAllText(Path.Combine(src, "B.fmf"), "doc-B");
+            File.WriteAllText(Path.Combine(src, "notes.txt"), "x");
+            File.WriteAllText(Path.Combine(dst, "B.fmf"), "jeu-B");
+            var copies = new List<string>();
+            int n = DossierJeu.CompleterProgrammes(DossierJeu.ProgrammesDocuments, dst, copies);
+            Check("v245 : en repli, les programmes manquants sont recopiés (fmf seulement)",
+                n == 1 && copies.Count == 1 && copies[0] == "A.fmf" && File.ReadAllText(Path.Combine(dst, "A.fmf")) == "doc-A"
+                && !File.Exists(Path.Combine(dst, "notes.txt")), "n=" + n);
+            Check("v245 : un programme déjà dans le dossier du jeu n'est jamais écrasé",
+                File.ReadAllText(Path.Combine(dst, "B.fmf")) == "jeu-B");
+            Check("v245 : deuxième passage = rien à recopier", DossierJeu.CompleterProgrammes(src, dst) == 0);
+            Check("v245 : même dossier source et cible = rien", DossierJeu.CompleterProgrammes(src, src + Path.DirectorySeparatorChar) == 0);
+            Check("v245 : Documents sans dossier de programmes = rien, sans erreur",
+                DossierJeu.CompleterProgrammes(Path.Combine(t, "absent"), dst) == 0);
+
+            File.WriteAllText(Path.Combine(dst, "SeulementRepli.fmf"), "r");
+            Check("v245 : la fenêtre de réglages trouve un programme dans l'un ou l'autre dossier",
+                DossierJeu.ProgrammeQuelquePart("A.fmf") && DossierJeu.ProgrammeQuelquePart("SeulementRepli.fmf")
+                && !DossierJeu.ProgrammeQuelquePart("Inconnu.fmf"));
+        }
+        finally
+        {
+            DossierJeu.Documents = vraiDocs; DossierJeu.Profil = vraiProfil; DossierJeu.Inscriptible = vraiEssai; DossierJeu.Oublier();
+            try { Directory.Delete(t, true); } catch { }
+        }
+    }
+
     private static void Check(string name, bool ok, string detail = "")
     {
         if (ok) _pass++; else _fail++;
@@ -2134,6 +2190,8 @@ internal static class Program
         DeplacementDeColonnes();
         RelectureApresNouvelleCarriere(root);
 
+
+        DossierDuJeu();
         Training();
 
         Console.WriteLine($"SUMMARY pass={_pass} fail={_fail}");

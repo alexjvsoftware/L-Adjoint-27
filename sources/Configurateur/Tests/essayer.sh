@@ -11,5 +11,5 @@ for d in mscorlib System System.Core System.IO.Compression System.Drawing System
     refs="$refs -r:$FW/$d.dll"
 done
 dotnet "$CSC" -nologo -noconfig -nostdlib+ -utf8output -warnaserror+ -target:exe -platform:anycpu -win32manifest:"$ici/../app.manifest" -out:"$sortie/Essais.exe" $refs \
-    "$ici/Essais.cs" "$ici/../Langue.cs" "$ici/../Theme.cs" "$ici/../Shell.cs" "$ici/../Fenetre.cs" "$ici/../Reglages.cs" "$ici/../Rapport.cs" "$ici/../Calendrier.cs" "$ici/../VueCalendrier.cs" "$ici/../ChampDate.cs" "$ici/../../Shared/Rythme.cs" "$ici/../../Shared/Credits.cs" "$ici/../../Shared/CalendrierPhases.cs" "$ici/../../Shared/VacancesTouches.cs"
+    "$ici/Essais.cs" "$ici/../Langue.cs" "$ici/../Theme.cs" "$ici/../Shell.cs" "$ici/../Fenetre.cs" "$ici/../Reglages.cs" "$ici/../Rapport.cs" "$ici/../Calendrier.cs" "$ici/../VueCalendrier.cs" "$ici/../ChampDate.cs" "$ici/../../Shared/Rythme.cs" "$ici/../../Shared/DossierJeu.cs" "$ici/../../Shared/Credits.cs" "$ici/../../Shared/CalendrierPhases.cs" "$ici/../../Shared/VacancesTouches.cs"
 "$sortie/Essais.exe" "$travail/donnees" "$@"

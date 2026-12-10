@@ -53,6 +53,26 @@ internal static class Phase10Apply
     private static Bindings.Key _globalApp, _methodKey, _addonsKey;
     private static TypedValue _appValue;
     private static readonly Dictionary<Bindings.Key, Bindings.ValueChangedCallback> Kept = new();
+    // v245 : jusqu'à la v244, ni la racine d'import ni celle d'assignation n'étaient refermées : chaque semaine
+    // laissait ouverts dans le jeu une liste de fichiers « programmes » (app.AddOnsList), le calendrier et le manager.
+    private static Bindings.Key _rootKey, _aRootKey;
+    private static bool _hasRoot, _hasARoot;
+
+    private static void CloseImport(string why)
+    {
+        int n = Portees.Fermer(_b, Kept, ref _rootKey, ref _hasRoot);
+        if (n >= 0) Portees.Noter("import équipe 1", why, n);
+        _rootName = ""; _stage = 0;
+        _globalApp = default; _methodKey = default; _addonsKey = default;
+    }
+
+    private static void CloseAssign(string why)
+    {
+        int n = Portees.Fermer(_b, KeptA, ref _aRootKey, ref _hasARoot);
+        if (n >= 0) Portees.Noter("assignation équipe 1", why, n);
+        _aRoot = ""; _aStage = 0;
+        _aCategory = default; _aSchedules = default; _aControl = default;
+    }
 
     // Clé d'idempotence : seuls le lundi et le fichier comptent. Les jours de match
     // (M=) servent à CHOISIR le fichier, pas à décider d'un nouvel envoi : sinon chaque
@@ -154,6 +174,7 @@ internal static class Phase10Apply
             // Phase10WeekRecords n'est PAS vidé ici : un vrai changement de carrière
             // marque seulement les anciennes semaines stale (voir ResetTimeline).
             // Anciens bindings/root périmés après changement de partie dans la même session.
+            CloseImport("nouvelle partie"); CloseAssign("nouvelle partie");
             _rootName = ""; _aRoot = ""; _b = null; _appValue = null;
             _globalApp = default; _methodKey = default; _addonsKey = default;
             _aCategory = default; _aSchedules = default; _aControl = default;
@@ -161,7 +182,7 @@ internal static class Phase10Apply
             // Vrai changement de partie : le journal de déduplication doit repartir, sinon
             // les semaines déjà envoyées dans l'ancienne sauvegarde empêchent tout renvoi.
             Phase10Journal.Clear();
-            LibProbes.Clear();
+            CloseLibProbes();
             Phase10Capture.ResetCalendarRefs();
             TeamFixtures.ResetAll();
             Phase10Teams.ResetForNewSession();
@@ -205,6 +226,7 @@ internal static class Phase10Apply
         // Retour en arrière : les enregistrements de preuve deviennent stale, ils ne
         // sont pas effacés — la traçabilité des semaines envoyées est conservée.
         Phase10WeekRecords.MarkAllStale("DATE_REGRESSION");
+        CloseImport("retour en arrière"); CloseAssign("retour en arrière");
         _rootName = ""; _aRoot = ""; _b = null; _appValue = null;
         _globalApp = default; _methodKey = default; _addonsKey = default;
         _aCategory = default; _aSchedules = default; _aControl = default;
@@ -212,7 +234,7 @@ internal static class Phase10Apply
         _staleWeek = "";
         // Retour en arrière de date : même logique que la nouvelle session, sans reset manuel.
         Phase10Journal.Clear();
-        LibProbes.Clear();
+        CloseLibProbes();
         Phase10Capture.ResetCalendarRefs();
         SaveState();
     }
@@ -571,6 +593,7 @@ internal static class Phase10Apply
                     LastImport[wi] = ""; LastAssign[wi] = "";
                     _stage = 0; _aStage = 0; _done = false; _assignDone = false;
                     _frozen = false; _attempts = 0; _lastError = ""; _lastAssignError = "";
+                    CloseImport("watchdog"); CloseAssign("watchdog");
                     _b = null; _rootName = ""; _aRoot = ""; Kept.Clear(); KeptA.Clear();
                     SaveState();
                     try { Journal.AppendAllText(Path.Combine(BepInEx.Paths.ConfigPath, "PHASE10_APPLY_LOG.txt"),
@@ -613,6 +636,7 @@ internal static class Phase10Apply
     {
         var span = Il2CppSystem.MemoryExtensions.AsSpan(path);
         var key = _b.Create(ref span, Bindings.NodeFlags.None);
+        if (path == _rootName && !_hasRoot) { _rootKey = key; _hasRoot = true; Portees.Ouverture(); }
         _b.Set(ref key, TypedValue.CreateCopyFrom(value), (Bindings.SetFlags)0);
     }
 
@@ -645,6 +669,9 @@ internal static class Phase10Apply
         internal int Attempts;
         internal string Root;
         internal Bindings.Key Category, Schedules;
+        internal Bindings.Key RootKey;   // v245 : racine refermée en fin de sonde
+        internal bool HasRoot;
+        internal Bindings B;
         internal readonly List<KeyValuePair<Bindings.Key, Bindings.ValueChangedCallback>> Kept = new();
     }
 
@@ -681,7 +708,9 @@ internal static class Phase10Apply
             if (LibDoubt.Resting(file, Environment.TickCount64)) { pending = true; return false; }
             p = new LibProbe();
             p.Root = "ScoutLibCheck" + Guid.NewGuid().ToString("N");
-            CreateIn(b, p.Root, TypedValue.Create(""));
+            p.RootKey = CreateIn(b, p.Root, TypedValue.Create(""));
+            p.HasRoot = true; p.B = b;
+            Portees.Ouverture();
             CreateIn(b, p.Root + ".calendar", TypedValue.Create<CalendarReference>(cal));
             var d = GameDate.Date.HasValue ? GameDate.Date.Value : DateTime.UtcNow.Date;
             CreateIn(b, p.Root + ".Date", TypedValue.Create<FM.GamePlugin.GameDate>(
@@ -788,6 +817,8 @@ internal static class Phase10Apply
         {
             try { var k = kv.Key; b.Unbind(ref k, kv.Value); } catch { }
         }
+        p.Kept.Clear();
+        if (p.HasRoot) { try { b.Remove(ref p.RootKey); } catch { } p.HasRoot = false; Portees.Fermeture(); }
         if (!present) LogLibMiss(file, reason);
     }
 
@@ -801,11 +832,24 @@ internal static class Phase10Apply
         return key;
     }
 
-    private static void CreateIn(Bindings b, string path, TypedValue value)
+    private static Bindings.Key CreateIn(Bindings b, string path, TypedValue value)
     {
         var span = Il2CppSystem.MemoryExtensions.AsSpan(path);
         var key = b.Create(ref span, Bindings.NodeFlags.None);
         b.Set(ref key, TypedValue.CreateCopyFrom(value), (Bindings.SetFlags)0);
+        return key;
+    }
+
+    // v245 : sondes encore ouvertes (partie rechargée, retour en arrière) : refermées avant d'être oubliées
+    private static void CloseLibProbes()
+    {
+        foreach (var p in LibProbes.Values)
+        {
+            foreach (var kv in p.Kept) { try { var k = kv.Key; p.B?.Unbind(ref k, kv.Value); } catch { } }
+            p.Kept.Clear();
+            if (p.HasRoot) { try { p.B?.Remove(ref p.RootKey); } catch { } p.HasRoot = false; Portees.Fermeture(); }
+        }
+        LibProbes.Clear();
     }
 
     private static void Step()
@@ -815,6 +859,7 @@ internal static class Phase10Apply
             BindingSubsystem subsystem = default;
             if (!GameSubsystems.TryGet<BindingSubsystem>(out subsystem) || subsystem == null)
                 throw new InvalidOperationException("BindingSubsystem indisponible");
+            CloseImport("nouvelle racine");
             _b = subsystem;
             _globalApp = Bind("app");
             _appValue = _b.Get(ref _globalApp);
@@ -850,6 +895,7 @@ internal static class Phase10Apply
             if (already)
             {
                 Log("IMPORT_IGNORE_DEJA_PRESENT (" + libReason + ")");
+                CloseImport("programme déjà présent");
                 _frozen = true;
                 LastImport[_weeks[_weekIndex]] = Signature();
                 SaveState();
@@ -936,6 +982,7 @@ internal static class Phase10Apply
         {
             Write("team=" + id + "\nimport=" + Phase10Capture.Dump(TypedValue.Create<Record>(envelope), 0, 0));
         }
+        CloseImport("import envoyé");
         _done = true;
     }
 
@@ -1051,6 +1098,7 @@ internal static class Phase10Apply
     {
         var span = Il2CppSystem.MemoryExtensions.AsSpan(path);
         var key = _b.Create(ref span, Bindings.NodeFlags.None);
+        if (path == _aRoot && !_hasARoot) { _aRootKey = key; _hasARoot = true; Portees.Ouverture(); }
         _b.Set(ref key, TypedValue.CreateCopyFrom(value), (Bindings.SetFlags)0);
     }
 
@@ -1073,6 +1121,7 @@ internal static class Phase10Apply
             var calendarRef = CalendarRefs.For(mainTeam);
             if (calendarRef == null) return;   // bindings pas encore prêts : on réessaie
             _calendarRef = calendarRef;
+            CloseAssign("nouvelle racine");
             _aRoot = "ScoutAssignProof" + Guid.NewGuid().ToString("N");
             CreateA(_aRoot, TypedValue.Create(""));
             CreateA(_aRoot + ".calendar", TypedValue.Create<CalendarReference>(calendarRef));
@@ -1123,15 +1172,10 @@ internal static class Phase10Apply
                             (list == null ? "null" : list.Count.ToString()) + " : reconstruction calendrier");
                 try
                 {
-                    foreach (var kv in KeptA)
-                    {
-                        var k = kv.Key;
-                        if (_b != null) _b.Unbind(ref k, kv.Value);
-                    }
+                    CloseAssign("calendrier reconstruit");
                 }
                 catch { }
-                KeptA.Clear();
-                _aStage = 0; _aRoot = ""; _calendarRef = null;
+                _calendarRef = null;
             }
             return;
         }
@@ -1161,7 +1205,8 @@ internal static class Phase10Apply
             var refused = _targetFile;
             Phase10Refusals.Refuse(refused);
             Log("PROGRAMME_REFUSE " + refused + " : nom interne différent, plus aucun import");
-            _targetFile = ""; _assignDone = true; _done = true; _frozen = false; _aStage = 0;
+            _targetFile = ""; _assignDone = true; _done = true; _frozen = false;
+            CloseAssign("programme refusé");
             return;
         }
         if (eventData == null)
@@ -1222,6 +1267,7 @@ internal static class Phase10Apply
             // Enregistrement TERMINAL de l'envoi : la preuve est désormais une sonde
             // indépendante (Phase10WeekRecords), pas une étape du pipeline.
             Phase10WeekRecords.MarkSent(TeamId(), _targetMonday, _targetFile, _targetMatches);
+            CloseAssign("assignation envoyée");
             // Semaine suivante : reprendre la chaîne import -> assignation.
             if (_dispatch && _weekIndex + 1 < _weeks.Length)
             {

@@ -34,6 +34,7 @@
     <Compile Include="../Shared/NoteModes.cs" />
     <Compile Include="../Shared/Lecture.cs" />
     <Compile Include="../Shared/Rythme.cs" />
+    <Compile Include="../Shared/DossierJeu.cs" />
     <Compile Include="../Shared/Credits.cs" />
     <Compile Include="../Shared/CalendrierPhases.cs" />
     <Compile Include="../Shared/VacancesTouches.cs" />

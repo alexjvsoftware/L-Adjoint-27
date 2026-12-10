@@ -91,7 +91,8 @@ internal sealed class Fenetre : Form
     // v241e : le dossier des programmes du jeu a-t-il ce fichier ? (remplaçable dans les essais)
     internal Func<string, bool> ProgrammeExiste = nom =>
     {
-        try { return File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Sports Interactive", "Football Manager 27", "schedules", nom)); }
+        // v245 : Documents, ou le dossier de repli du jeu quand Windows bloque Documents
+        try { return DossierJeu.ProgrammeQuelquePart(nom); }
         catch { return false; }
     };
     private readonly TexteTheme _prepaAbsent = new TexteTheme { AutoSize = true, MaximumSize = Echelle.Taille(620, 0), ForeColor = Color.Firebrick, Margin = Echelle.Marge(3, 2, 3, 6), Visible = false };
@@ -845,7 +846,7 @@ internal sealed class Fenetre : Form
     {
         var absents = _prepa.Checked ? CalendarPhases.MissingPrepa(ProgrammeExiste) : new List<string>();
         _prepaAbsent.Text = absents.Count == 0 ? "" :
-            T("Introuvable dans le dossier des programmes du jeu (Documents\\Sports Interactive\\Football Manager 27\\schedules) : ", "Not found in the game's schedules folder (Documents\\Sports Interactive\\Football Manager 27\\schedules): ")
+            T("Introuvable dans le dossier des programmes du jeu (Documents\\Sports Interactive\\Football Manager 27\\schedules, ou le même chemin sous votre dossier utilisateur si Windows bloque Documents) : ", "Not found in the game's schedules folder (Documents\\Sports Interactive\\Football Manager 27\\schedules, or the same path under your user folder if Windows blocks Documents): ")
             + string.Join("  ;  ", absents)
             + T(". Sans ces fichiers la prépa chaînée ne peut pas s'appliquer : copiez ceux du pack, ou créez dans le jeu des programmes de ces noms.", ". Without these files the chained pre-season cannot apply: copy the pack's files, or create schedules with these names in the game.");
         _prepaAbsent.ForeColor = Theme.Erreur;

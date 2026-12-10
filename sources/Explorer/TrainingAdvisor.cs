@@ -19,9 +19,8 @@ namespace FM27Explorer;
 
 internal static class Phase10PackPath
 {
-    internal static string DirectoryPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                     "Sports Interactive", "Football Manager 27", "schedules");
+    // v245 : le dossier que le jeu utilise vraiment (Documents, ou son repli si Windows bloque Documents)
+    internal static string DirectoryPath => DossierJeu.Programmes;
 }
 
 internal static class TrainingAdvisor

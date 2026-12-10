@@ -12,8 +12,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Installer L'Adjoint 27")]
 [assembly: AssemblyProduct("L'Adjoint 27")]
 [assembly: AssemblyDescription("Mod non officiel pour Football Manager 27 / unofficial mod")]
-[assembly: AssemblyVersion("2.44.0.0")]
-[assembly: AssemblyFileVersion("2.44.0.0")]
+[assembly: AssemblyVersion("2.45.0.0")]
+[assembly: AssemblyFileVersion("2.45.0.0")]
 
 namespace Adjoint27Installateur
 {

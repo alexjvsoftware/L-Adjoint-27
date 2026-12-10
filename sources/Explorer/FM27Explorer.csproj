@@ -28,6 +28,7 @@
     <Compile Include="../Shared/NoteModes.cs" Link="Shared/NoteModes.cs" />
     <Compile Include="../Shared/Lecture.cs" Link="Shared/Lecture.cs" />
     <Compile Include="../Shared/Rythme.cs" Link="Shared/Rythme.cs" />
+    <Compile Include="../Shared/DossierJeu.cs" Link="Shared/DossierJeu.cs" />
     <Compile Include="../Shared/Credits.cs" Link="Shared/Credits.cs" />
     <Compile Include="../Shared/CalendrierPhases.cs" Link="Shared/CalendrierPhases.cs" />
     <Compile Include="../Shared/VacancesTouches.cs" Link="Shared/VacancesTouches.cs" />

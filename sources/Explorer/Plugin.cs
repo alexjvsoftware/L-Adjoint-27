@@ -39,6 +39,7 @@ public class Plugin : BasePlugin
     public override void Load()
     {
         L = Log;
+        DossierDuJeu();
         Phase10Rules.PackExists = name => File.Exists(Path.Combine(Phase10PackPath.DirectoryPath, name));   // v239a : programmes de prépa du pack
         NoteAuto.EnsureColumnConfig();   // installation neuve : colonnes réglées dès le premier lancement
         ConsoleWindow.Tick();            // fenêtre de BepInEx non affichée, si demandé (console_arriere=1)
@@ -111,13 +112,26 @@ public class Plugin : BasePlugin
         else L.LogError($"Crochets « {label} » : {ok} installés, {failed.Count} REFUSÉS : {string.Join(" | ", failed)}");
     }
 
+    // v245 : quand Windows bloque Documents, le jeu lit son dossier de repli ; l'installeur, lui, a déposé
+    // les programmes dans Documents. On y recopie ceux qui manquent (sans rien écraser ni supprimer).
+    private static void DossierDuJeu()
+    {
+        try
+        {
+            L.LogMessage(DossierJeu.Detecter());
+            if (!DossierJeu.EnRepli) return;
+            var copies = new List<string>();
+            int n = DossierJeu.CompleterProgrammes(DossierJeu.ProgrammesDocuments, DossierJeu.Programmes, copies);
+            if (n > 0) L.LogMessage(n + " programme(s) recopié(s) de Documents vers le dossier du jeu : " + string.Join(", ", copies));
+        }
+        catch (Exception e) { L.LogWarning("Dossier du jeu : " + e.Message); }
+    }
+
     internal static string ExportDir
     {
         get
         {
-            var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "Sports Interactive", "Football Manager 27", "exports");
+            var dir = Path.Combine(DossierJeu.Racine, "exports");   // v245 : même dossier que le jeu
             Directory.CreateDirectory(dir);
             return dir;
         }

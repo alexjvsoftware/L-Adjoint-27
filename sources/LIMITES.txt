@@ -1,4 +1,4 @@
-L'Adjoint 27 - limites connues (v244, 08/12/2026)
+L'Adjoint 27 - limites connues (v245, 10/12/2026)
 =======================================================
 
 Notes
@@ -68,8 +68,8 @@ Vacances par touches (éteintes par défaut)
 
 Calendrier et prépa chaînée
  - Le calendrier (onglet Calendrier) impose un programme à une équipe entre deux dates du jeu ; il l'emporte sur
-   la prépa chaînée. Les programmes cités doivent exister dans Documents\Sports Interactive\Football Manager 27\schedules :
-   la fenêtre signale ceux qui manquent.
+   la prépa chaînée. Les programmes cités doivent exister dans Documents\Sports Interactive\Football Manager 27\schedules
+   (ou dans le même chemin sous votre dossier utilisateur si Windows bloque Documents) : la fenêtre signale ceux qui manquent.
  - Prépa chaînée : six semaines (SEM 1, SEM 2, puis SEM 3-6 quatre fois), début à régler à la main, pas de détection
    automatique ; si la fatigue est forte, repoussez le début d'une semaine. La « garde » (garder le programme du style
    si un match tombe un jour non prévu par la prépa) est éteinte par défaut.

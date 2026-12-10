@@ -18,7 +18,7 @@ L'installateur et le paquet (zip) se téléchargent dans **Releases**. Le code s
 
 ### Télécharger
 
-Dernière version : [**v244-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v244-essai) (les v242 et v237 sont dépassées). Prenez `Installer_Adjoint_27.exe`, ou `Adjoint_27.zip` si vous préférez les scripts.
+Dernière version : [**v245-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v245-essai) (les v244, v242 et v237 sont dépassées). Prenez `Installer_Adjoint_27.exe`, ou `Adjoint_27.zip` si vous préférez les scripts.
 
 ### Avant d'installer
 
@@ -52,7 +52,7 @@ The installer and the package (zip) are downloaded from **Releases**. The source
 
 ### Download
 
-Latest version: [**v244-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v244-essai) (v242 and v237 are outdated). Take `Installer_Adjoint_27.exe`, or `Adjoint_27.zip` if you prefer scripts.
+Latest version: [**v245-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v245-essai) (v244, v242 and v237 are outdated). Take `Installer_Adjoint_27.exe`, or `Adjoint_27.zip` if you prefer scripts.
 
 ### Before you install
 
