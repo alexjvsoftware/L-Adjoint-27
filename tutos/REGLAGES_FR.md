@@ -1,6 +1,6 @@
 # Tuto 2 : régler L'Adjoint 27
 
-Version d'essai v244 · Football Manager 27 version 27.1.1 · Windows
+Version d'essai v248 · Football Manager 27 versions 27.1.1 et 27.2.0 · Windows
 
 Tout se règle dans `Adjoint 27 - Reglages.exe`, dans le dossier du jeu. Lancez d'abord le jeu au moins une fois avec le mod.
 
@@ -72,7 +72,9 @@ Bon à savoir :
 - **Rythme** : chaque semaine, toutes les 2 semaines, chaque mois, tous les 3 mois, tous les 6 mois ou chaque année (temps du jeu)
 - **Jour** : le jour du jeu où le calcul revient
 - **Attendre avant de lancer** : de 5 à 60 secondes
-- **Calcul discret** : ralentit pendant que vous utilisez la souris ou le clavier
+- **Calcul discret** : ralentit pendant que vous utilisez la souris ou le clavier ; décoché, il est vraiment coupé (pleine vitesse)
+
+Pendant un calcul, cette page montre une barre d'avancement, l'étape, le temps restant et l'heure de fin (aussi dans le titre de la fenêtre, visible de partout).
 
 Le calcul part aussi au premier lancement, sur une autre carrière ou si la date du jeu recule.
 
@@ -81,12 +83,14 @@ Le calcul part aussi au premier lancement, sur une autre carrière ou si la date
 **Effectif relu chaque jour** (éteint au départ) : chaque jour de jeu, quand le jeu est au repos, les notes de votre équipe 1 sont relues et fusionnées dans le dernier calcul complet, sans tout recalculer. Les rangs RG sont recalculés.
 
 - **Relire les notes de mon effectif chaque jour de jeu**
-- **Championnat relu** : chaque semaine, chaque jour (plus long) ou seulement avec le calcul complet
+- **Championnat relu** : chaque semaine, chaque jour (plus long), seulement avec le calcul complet, ou manuellement (Maj+F9 dans le jeu)
 - **Calcul complet imposé après** : 2 à 12 semaines
 - **Relire aussi les autres équipes du club** (réserve, jeunes)
 - **Colonne de condition (%)** de mon effectif
 
 Un premier calcul complet est nécessaire d'abord (F9 ou automatique). Changer de carrière ou de réglages du calcul en demande un nouveau.
+
+Dans le jeu : **Maj+F9** relit le championnat tout de suite, quel que soit le choix ci-dessus ; **Ctrl+F9** relit la condition tout de suite, même pendant un calcul complet.
 
 ## Page « Colonnes et pastilles »
 
@@ -118,19 +122,20 @@ Une case « Afficher » décochée au lancement du jeu ne reprend effet qu'au la
 
 ## Page « État et touches »
 
-- **F9** : lancer ou arrêter le calcul des notes
+- **F9** : lancer ou arrêter le calcul des notes (Maj+F9 : championnat ; Ctrl+F9 : condition)
 - **F11** : ajouter nos colonnes au tableau affiché
 - **Ne pas afficher la fenêtre BepInEx** : la fenêtre noire ne s'ouvre plus (le journal reste écrit)
 - Vous y lisez le dernier calcul, le prochain, le nombre de joueurs notés et les programmes préparés pour l'équipe B et les jeunes
 - **Actualiser** et **Ouvrir le journal du jeu**
 - **Préparer un rapport de diagnostic…** : prépare un zip sur votre ordinateur, noms et chemins masqués. Vous voyez son contenu avant de l'enregistrer, et rien n'est envoyé : c'est vous qui le joignez à votre message.
 
-## Vacances par touches
+## Vacances par touches (page « État et touches »)
 
 - La case pour les activer, puis les touches de chaque durée (AltGr = Alt de droite)
 - **Offres de transfert** : refusées au départ ; ou au prix demandé, ou toutes acceptées
 - Joueurs listés seulement, tactique actuelle, sélection d'équipe : au choix
 - Les touches ne postulent jamais à un poste
+- Deux appuis : le premier affiche la date de retour, le second fait partir ; rien ne part le jour d'un match
 
 ## Petits soucis
 
@@ -138,4 +143,6 @@ Une case « Afficher » décochée au lancement du jeu ne reprend effet qu'au la
 - **Pas de notes** : ouvrez une liste de joueurs, appuyez sur F9, patientez, puis regardez la page « État et touches ».
 - **Aucun programme posé** : case d'entraînement cochée ? « Appliquer » cliqué ? Équipe pas sur « Désactivé » ?
 - **Calendrier sans effet** : l'entraînement automatique est-il coché ? Les dates sont-elles celles du jeu ? Le programme existe-t-il dans le dossier des programmes ?
+- **Programmes absents, « Aucune sauv. créée » pour une tactique** : Windows bloque peut-être Documents ; le jeu et l'Adjoint utilisent alors `C:\Users\<vous>\Sports Interactive\Football Manager 27` (vos tactiques doivent y être).
+- **Un jeune dépasse son POT** : normal pour environ 1 joueur sur 10.
 - **Tout remettre** : bouton « Valeurs recommandées » (il ne change ni l'entraînement ni les couleurs), puis « Appliquer ».

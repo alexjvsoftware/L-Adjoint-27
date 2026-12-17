@@ -1,6 +1,6 @@
 # TUTORIAL 2: SETTING UP L'ADJOINT 27
 
-Test version v244 · Football Manager 27 version 27.1.1 · Windows
+Test version v248 · Football Manager 27 versions 27.1.1 and 27.2.0 · Windows
 
 Everything is set in Adjoint 27 - Reglages.exe, in the game folder. Start the game at least once with the mod first.
 
@@ -72,7 +72,9 @@ Good to know:
 - Frequency: every week, every 2 weeks, every month, every 3 months, every 6 months or every year (game time)
 - Day (in-game date): the day the calculation comes back
 - Wait before starting: 5 to 60 seconds
-- Quiet calculation: slows down while you use the mouse or keyboard
+- Quiet calculation: slows down while you use the mouse or keyboard; unticked, it is really off (full speed)
+
+During a calculation, this page shows a progress bar, the step, the time left and the end time (also in the window title, visible from anywhere).
 
 The calculation also starts on the first launch, on another career, or if the game date goes back.
 
@@ -81,12 +83,14 @@ The calculation also starts on the first launch, on another career, or if the ga
 Squad refreshed every day (off at first): each in-game day, when the game is idle, your first team's ratings are read again and merged into the last full calculation, without recalculating everything. RG ranks are recalculated.
 
 - Refresh my squad's ratings every in-game day
-- League refreshed: every week, every day (slower) or only with the full calculation
+- League refreshed: every week, every day (slower), only with the full calculation, or manually (Shift+F9 in the game)
 - Full calculation forced after: 2 to 12 weeks
 - Also refresh the club's other teams (reserve, youth)
 - Squad condition (%) column
 
 A first full calculation is required beforehand (F9 or automatic). Changing career or calculation settings needs a new one.
+
+In the game: Shift+F9 refreshes the league at once, whatever the choice above; Ctrl+F9 refreshes condition at once, even during a full calculation.
 
 ## "Columns and badges" page
 
@@ -116,19 +120,20 @@ If a "Show" box was unticked when the game started, ticking it again only works 
 
 ## "Status and keys" page
 
-- F9: start or stop the rating calculation
+- F9: start or stop the rating calculation (Shift+F9: league; Ctrl+F9: condition)
 - F11: add our columns to the table on screen
 - "Do not show the BepInEx window": the black window no longer opens (the log is still written)
 - You can read the last calculation, the next one, the number of players rated and the schedules prepared for the second team and youth
 - "Refresh" and "Open the game log"
 - "Prepare a diagnostic report…": prepares a zip on your computer, names and paths masked. You see its content before saving it, and nothing is sent: you attach it to your message yourself.
 
-## Holiday keys
+## Holiday keys ("Status and keys" page)
 
 - The box that turns them on, then the keys for each length (AltGr = right Alt)
 - Transfer offers: refused at first; or at asking price, or all accepted
 - Listed players only, current tactics, team selection: your choice
 - The keys never apply for a job
+- Two presses: the first shows the return date, the second leaves; nothing leaves on a match day
 
 ## Small problems
 
@@ -136,4 +141,6 @@ If a "Show" box was unticked when the game started, ticking it again only works 
 - No ratings: open a list of players, press F9, wait, then look at "Status and keys".
 - No schedule set: training ticked? "Apply" clicked? Team not set to "Off"?
 - Calendar has no effect: is automatic training ticked? Are the dates the game's? Does the schedule exist in the schedules folder?
+- Schedules missing, "no saves created" for a tactic: Windows may be blocking Documents; the game and L'Adjoint then use C:\Users\<you>\Sports Interactive\Football Manager 27 (your tactics must be there).
+- A youngster passes their POT: normal for about 1 player in 10.
 - Reset: "Recommended values" (it does not change training or colours), then "Apply".
