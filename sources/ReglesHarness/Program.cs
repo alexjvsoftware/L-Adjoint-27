@@ -315,6 +315,13 @@ internal static class Program
             && !VacancesRegles.ReglagesSurs(1, true, "SI.Core.DynamicNumber:0", oui, non)
             && !VacancesRegles.ReglagesSurs(2, false, "SI.Core.DynamicNumber:2", non, oui)
             && !VacancesRegles.ReglagesSurs(2, false, null, null, null));
+        Check("v245d : vacances : liaisons gardées pendant une demande, un départ ou l'attente du second appui",
+            !VacancesRegles.Refermer(1, false, -1, 0) && !VacancesRegles.Refermer(2, false, -1, 0) && !VacancesRegles.Refermer(3, false, -1, 0)
+            && !VacancesRegles.Refermer(0, true, -1, 0)
+            && !VacancesRegles.Refermer(0, false, 2, 0) && !VacancesRegles.Refermer(0, false, 2, VacancesRegles.ConfirmationMs));
+        Check("v245d : vacances : liaisons refermées dès que plus rien n'est en cours",
+            VacancesRegles.Refermer(0, false, -1, 0) && VacancesRegles.Refermer(0, false, -1, 99999)
+            && VacancesRegles.Refermer(0, false, 2, VacancesRegles.ConfirmationMs + 1) && VacancesRegles.Refermer(0, false, 0, -5));
         Check("v244b : vacances : offres refusées par défaut, résumé affiché selon les choix",
             VacancesTouches.Offres(null) == 2 && VacancesTouches.Offres("") == 2 && VacancesTouches.Offres("5") == 2
             && VacancesTouches.Offres(" 0 ") == 0 && VacancesTouches.Offres("1") == 1
@@ -720,6 +727,11 @@ internal static class Program
         Check("taille des lots : plafonnée seulement pendant l'utilisation, jamais agrandie",
             AutoRules.BatchChannels(12000, true) == 2000 && AutoRules.BatchChannels(12000, false) == 12000 && AutoRules.BatchChannels(1000, true) == 1000);
 
+        // v247 : lots accrochés au tableau affiché : bien plus petits pendant l'utilisation
+        Check("v247 : tableau affiché + utilisation : 500 au plus ; nœud permanent : 2000 ; sans geste : pleine taille",
+            AutoRules.BatchChannels(12000, true, onUi: true) == 500 && AutoRules.BatchChannels(12000, true, onUi: false) == 2000
+            && AutoRules.BatchChannels(12000, false, onUi: true) == 12000 && AutoRules.BatchChannels(300, true, onUi: true) == 300);
+
         double idle = UserActivity.SecondsSinceInput();
         Check("instant du dernier geste lu dans Windows", idle >= 0 && idle < 30 * 86400, idle.ToString("0.0") + " s");
 
@@ -732,7 +744,56 @@ internal static class Program
         Check("boucle : noms déclarés, puis colonnes remises, puis ajout automatique", declare > 0 && put > declare && add > put);
         var read = Source("Extract.cs");
         Check("lecture : pause et petits lots seulement pendant l'utilisation",
-            read.Contains("if (_gentle && now < _resumeAt) return;") && read.Contains("AutoRules.BatchChannels(_channels, _gentle) / perItem"));
+            read.Contains("if (_gentle && now < _resumeAt) return;") && read.Contains("AutoRules.BatchChannels(_channels, _gentle, Anchor.OnUi(parentKey)) / perItem"));
+        var squadSrc = Source("ExtractEffectif.cs");
+        var mtSrc = Source("ExtractMt.cs");
+        var autoSrc = Source("Auto.cs");
+        Check("v247 : lectures de joueurs accrochées au nœud permanent d'abord (aucune au tableau affiché par défaut)",
+            !read.Contains("Parent = () => Anchor.PersonParent,") && !mtSrc.Contains("Parent = () => Anchor.PersonParent,")
+            && !squadSrc.Contains("Parent = () => Anchor.PersonParent,")
+            && autoSrc.Contains("public static ulong ReadParent => Permanent != 0 ? Permanent : PersonParent;"));
+        Check("v247 : nœud permanent essayé au départ du calcul complet", mtSrc.Contains("if (Anchor.CanTest) Anchor.TryNextCandidate();"));
+        Check("v247 : condition relue entre deux lots, phase mise de côté puis reprise",
+            read.Contains("if (TryDetour()) return;") && read.Contains("if (_detour != null) EndDetour();")
+            && read.Contains("if (_detour != null) AbandonDetour(reason);") && squadSrc.Contains("RestoreDetour(d);"));
+        Check("v247 : une seule publication à la fois, relecture jamais publiée après de nouvelles notes",
+            squadSrc.Contains("lock (PublishLock) PublishSquadLocked(job);") && mtSrc.Contains("lock (PublishLock)")
+            && squadSrc.Contains("les notes ont été remplacées pendant la relecture"));
+        // v248 : calcul discret coupé = aucun ralentissement ; championnat manuel (Maj+F9) ; avancement pour la fenêtre
+        Check("v248 : discret coupé : une image longue ne réduit plus les lots et le repos n'empêche plus de les doubler",
+            AutoRules.NextChannels(8000, 1000, 12000, true, 1, true, false, quiet: false) == 12000
+            && AutoRules.NextChannels(8000, 1000, 12000, true, 1, false, true, quiet: false) == 12000
+            && AutoRules.NextChannels(8000, 1000, 12000, true, 1, true, false) == AutoRules.GentleChannels
+            && AutoRules.NextChannels(8000, 1000, 12000, true, 1, false, true) == 8000
+            && AutoRules.NextChannels(8000, 1000, 12000, false, 1, false, false, quiet: false) == 4000
+            && read.Contains("_longFrame, DateTime.Now < _calmUntil, Quiet);"));
+        Check("v248 : message de départ selon le réglage discret, avec la durée estimée et le conseil",
+            mtSrc.Contains("(Quiet ? \"Calcul discret : plus lent") && mtSrc.Contains("Calcul discret coupé : vitesse pleine")
+            && mtSrc.Contains("il est conseillé de ne pas jouer"));
+        var d248 = new DateTime(2027, 3, 3);
+        Check("v248 : championnat « manuel » : jamais relu tout seul",
+            SquadRules.DivisionMode("Manuel") == "manuel" && !SquadRules.DivisionDue("manuel", null, d248) && !SquadRules.DivisionDue("manuel", d248.AddDays(-30), d248));
+        Check("v248 : Maj+F9 relit le championnat à la demande, F9 seul inchangé",
+            Source("Plugin.cs").Contains("Keys.Held(KeyCode.LeftShift, KeyCode.RightShift, k => k.shiftKey)) Effectif.RequestDivision();")
+            && squadSrc.Contains("bool division = notes && (_forceDivision || SquadRules.DivisionDue(")
+            && squadSrc.Contains("if (!force && !SquadRules.SquadDue("));
+        var prog = Source("ExtractProgress.cs");
+        Check("v248 : avancement écrit pour la fenêtre (début, chaque étape, fin) sans gêner la relecture glissée",
+            mtSrc.Contains("ProgressBegin(\"complet\");") && squadSrc.Contains("if (job.Division) ProgressBegin(\"championnat\");")
+            && read.Contains("ProgressTick();") && read.Contains("ProgressStepEnded(_phase, t);") && read.Contains("ProgressEnd(reason);")
+            && prog.Contains("if (_progressKind == null || _detour != null) return;") && prog.Contains("File.Move(tmp, StatePath2, true);"));
+        // v248b : Ctrl+F9 relit la condition à la demande ; pastilles d'aperçu seulement dans un popup nommé
+        Check("v248b : Ctrl+F9 = condition (avant Maj+F9 et F9 seul), hors calcul comme pendant F9",
+            Source("Plugin.cs").Contains("k => k.ctrlKey)) Effectif.RequestCondition();\n                else if (Keys.Held(KeyCode.LeftShift")
+            && squadSrc.Contains("bool force = _forceDivision || _forceCond;") && squadSrc.Contains("bool division = notes && (_forceDivision || SquadRules.DivisionDue(")
+            && squadSrc.Contains("if (!force && !SquadRules.SquadDue(SquadState.ParseDate(state.LastSquadDate), date)) { _detourDecided = key; return null; }")
+            && squadSrc.Contains("_detourDecided = \"\";") && squadSrc.Contains("Ctrl+F9 : condition PAS relue"));
+        var hover = File.ReadAllText(Path.Combine(root, "Mission1", "HoverBadges.cs"));
+        Check("v248b : écran d'offre ou de contrat (objectID sans popup) : aucune petite pastille",
+            hover.Contains("if (popup == null) { TraceRoot(e); return; }") && !hover.Contains("bestWidth")
+            && FMAlexjvScoutMetaFM27.PreviewSettle.IsPopupName("PlayerReportHeaderTooltip") && FMAlexjvScoutMetaFM27.PreviewSettle.IsPopupName("PreviewPopup")
+            && !FMAlexjvScoutMetaFM27.PreviewSettle.IsPopupName("GridLayoutElementContent") && !FMAlexjvScoutMetaFM27.PreviewSettle.IsPopupName("Frame")
+            && !FMAlexjvScoutMetaFM27.PreviewSettle.IsPopupName("") && !FMAlexjvScoutMetaFM27.PreviewSettle.IsPopupName(null));
     }
 
     // v222 : colonnes dans le tableau de la vue tactique, et sonde du terrain
@@ -1594,6 +1655,13 @@ internal static class Program
               Phase10Sessions.Verdict(jeunes, new Dictionary<string, int> { ["PHYS"] = 18 }, 18, Enumerable.Repeat("300", 18).ToList()) == mauvais
               && Phase10Sessions.Verdict("19 - Sam - Sam.fmf", comptes, codesLus.Count, codesLus) == mauvais
               && Phase10Sessions.Verdict("FULL REST.fmf", comptes, codesLus.Count, codesLus) == bon);
+        // v248d : PHYSICAL YOUTH (équipe B en mode physique) relu 19-20 séances physiques sur 20
+        Check("v248d programme physique : semaine toute physique conforme (avec ou sans déplacement)",
+              Phase10Sessions.Verdict(Phase10Rules.PhysicalYouth, new Dictionary<string, int> { ["PHYS"] = 20 }, 20) == bon
+              && Phase10Sessions.Verdict(Phase10Rules.PhysicalYouth, new Dictionary<string, int> { ["PHYS"] = 17, ["EXTRA"] = 2 }, 19) == bon);
+        Check("v248d programme physique : semaine avec tactique ou développement refusée",
+              Phase10Sessions.Verdict(Phase10Rules.PhysicalYouth, new Dictionary<string, int> { ["TU"] = 6, ["DEV"] = 2, ["PHYS"] = 13 }, 21) == mauvais
+              && Phase10Sessions.Verdict(Phase10Rules.PhysicalYouth, new Dictionary<string, int> { ["DEV"] = 4, ["PHYS"] = 13 }, 17) == mauvais);
         var inconnue = Lire(jeunes, new[] { "Éviter le pressing", "30 derniers mètres" });
         Check("séance non relevée : ni comptée ni jugée", inconnue == ("-", "INDETERMINE", 0), inconnue.ToString());
         Check("semaine de préparation seule : c'est un entraînement",

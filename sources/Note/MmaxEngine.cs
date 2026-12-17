@@ -200,11 +200,61 @@ internal sealed class MmaxEngine
         _ => throw new ArgumentException("code inconnu : " + code),
     };
 
-    // MMAX entier, comme le modèle d'origine : part de la note entière
-    public int Compute(MmaxPlayer p, int mt) => (int)Math.Round(Best(p, mt, rounded: true));
+    // MMAX entier : modèle d'origine calé par la table de progression (voir Calibrate)
+    public int Compute(MmaxPlayer p, int mt) => (int)Math.Round(Calibrate(p, mt, Best(p, mt, rounded: true)));
 
-    // Même modèle sans arrondir la note : part du niveau actuel non arrondi, jamais sous lui (POT affiché)
-    public double ComputeFine(MmaxPlayer p, double level) => Best(p, level, rounded: false);
+    // Modèle d'origine seul, sans calage : réservé au banc de comparaison avec Python
+    public int ComputeModel(MmaxPlayer p, int mt) => (int)Math.Round(Best(p, mt, rounded: true));
+
+    // Même calcul sans arrondir la note : part du niveau actuel non arrondi, jamais sous lui (POT affiché)
+    public double ComputeFine(MmaxPlayer p, double level) => Calibrate(p, level, Best(p, level, rounded: false));
+
+    // Calage « 9 sur 10 » (v248d, 17/12/2026). Progression de la note (points sur 20) que 90 % des joueurs de champ
+    // n'ont pas dépassée, selon l'âge et le potentiel restant PA - CA. Mesurée sur deux carrières : OM 2026-07 -> 2028-07
+    // (27.2.0, 2 ans) et Chelsea 2026-08 -> 2029-09 (27.1.1, 3 ans), 46 000 joueurs ; croissante avec PA - CA,
+    // décroissante avec l'âge. Contrôle croisé (table calée sur une carrière, essayée sur l'autre) : 9 % et 4 % des
+    // joueurs dépassent le POT, contre 16 % et 14 % avant.
+    // Moins de 24 ans : le plus haut du modèle (trajectoire vers le PA, qui repère les joueurs qui vont exploser) et de
+    // la table. À partir de 24 ans : la table seule (le modèle promettait encore +0,4 à +0,9 à des joueurs de 27 ans et
+    // plus qui ne progressent plus).
+    // v248e (17/12/2026) : le POT est le plafond au sommet de carrière, pas à 2 ans. Sur 2 ans la table v248d était
+    // dépassée par 31 % des 15-17 ans et 24 % des 18-19 ans au sommet (5 à 10 ans plus tard). Jusqu'à 22 ans, chaque case
+    // prend le plus haut de la table v248d et de la progression jusqu'au sommet que 90 % des joueurs n'ont pas dépassée :
+    // monde public « Unemployed » (27.0.0) relu hors jeu en 2026, 2031 et 2036, 28 000 joueurs de champ, sommet sur 10 ans
+    // pour les moins de 22 ans. Contrôle croisé (moitié des joueurs contre l'autre) : 10 % des 15-19 ans dépassent le POT,
+    // contre 31 % et 24 % avant. À partir de 23 ans, cases inchangées : les carrières OM et Chelsea y progressent plus
+    // que ce monde géré par l'ordinateur.
+    private static readonly int[] AgeTop = { 16, 17, 18, 19, 20, 21, 22, 23, 25, 27, 29, 31, int.MaxValue };
+    private static readonly int[] GapTop = { 5, 11, 20, 35, 60, int.MaxValue };
+    private static readonly double[,] Growth90 =
+    {
+        { 1.3, 1.6, 2.4, 2.4, 2.9, 3.6 },   // 16 ans et moins
+        { 1.3, 1.6, 1.6, 1.9, 2.7, 3.6 },   // 17
+        { 1.3, 1.3, 1.3, 1.7, 2.2, 2.2 },   // 18
+        { 0.8, 1.0, 1.1, 1.6, 2.1, 2.1 },   // 19
+        { 0.6, 1.0, 1.0, 1.2, 1.9, 1.9 },   // 20
+        { 0.6, 1.0, 1.0, 1.1, 1.3, 1.3 },   // 21
+        { 0.3, 0.6, 0.7, 0.8, 1.1, 1.1 },   // 22
+        { 0.3, 0.5, 0.5, 0.6, 0.8, 0.8 },   // 23
+        { 0.2, 0.3, 0.4, 0.5, 0.6, 0.6 },   // 24-25
+        { 0.2, 0.2, 0.2, 0.3, 0.3, 0.4 },   // 26-27
+        { 0.1, 0.1, 0.1, 0.2, 0.2, 0.2 },   // 28-29
+        { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 },   // 30-31
+        { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 },   // 32 et plus
+    };   // colonnes : PA - CA 0-5, 6-11, 12-20, 21-35, 36-60, 61 et plus
+    public const int ModelAgeLimit = 24;
+
+    public static double Growth(int age, int gap)
+    {
+        int i = Array.FindIndex(AgeTop, top => age <= top), j = Array.FindIndex(GapTop, top => Math.Max(0, gap) <= top);
+        return Growth90[i, j];
+    }
+
+    private static double Calibrate(MmaxPlayer p, double level, double model)
+    {
+        double table = Math.Min(100.0, level + Growth(p.Age, p.Pa - p.Ca) * 5.0);
+        return Math.Max(level, p.Age < ModelAgeLimit ? Math.Max(model, table) : table);
+    }
 
     private double Best(MmaxPlayer p, double mt, bool rounded)
     {

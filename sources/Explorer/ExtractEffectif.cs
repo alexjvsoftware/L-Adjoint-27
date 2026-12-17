@@ -106,6 +106,7 @@ internal static partial class Extract
         _squadMode = true;
         _squad = job;
         Active = true;
+        if (job.Division) ProgressBegin("championnat");   // v248 : avancement montré dans la fenêtre
         Plugin.L.LogMessage($"Effectif : relecture de {job.Subset.Count} joueurs ({(job.Division ? "effectif et championnat" : "effectif")}" +
                             $"{(job.UpdateNotes ? "" : ", condition seule")}), moteur {(_mtUltime ? "ultime" : "v1")}.");
         return true;
@@ -121,7 +122,7 @@ internal static partial class Extract
             Props = props,
             Items = job.Subset.ToList(),
             MakeRef = idx => Probe.MakePersonReference(Probe.PersonDrefBase + idx),
-            Parent = () => Anchor.PersonParent,
+            Parent = () => Anchor.ReadParent,
             OnRow = (idx, row) =>
             {
                 Func<string, string> cell = p => row[column[p]];
@@ -180,9 +181,24 @@ internal static partial class Extract
     // Hors du fil du jeu : aucun accès à des objets du jeu ici
     private static void PublishSquad(SquadJob job)
     {
+        lock (PublishLock) PublishSquadLocked(job);
+    }
+
+    // v247 : une seule publication à la fois (relecture et fin d'un calcul complet)
+    private static readonly object PublishLock = new();
+
+    private static void PublishSquadLocked(SquadJob job)
+    {
         try
         {
             var config = BepInEx.Paths.ConfigPath;
+            // v247 : notes remplacées entre-temps (fin d'un calcul complet) : la table de la relecture n'est plus la bonne
+            var now = NotesPublish.ReadMeta(config)?.TsvSha256 ?? "";
+            if (!string.Equals(now, job.State.PublishedSha, StringComparison.OrdinalIgnoreCase))
+            {
+                Plugin.L.LogMessage("Effectif : les notes ont été remplacées pendant la relecture (calcul complet terminé) : rien n'est publié.");
+                return;
+            }
             var start = DateTime.Now;
             var result = SquadMerge.Apply(job.Table, job.UpdateNotes ? job.Updates : new List<SquadUpdate>(), job.UpdateNotes, job.UpdatePot,
                                           job.Condition ? job.Conditions : null, RgEngine.ReadThresholds(ThresholdsPath));
@@ -205,9 +221,96 @@ internal static partial class Extract
                                 (job.Condition ? $", {job.Conditions.Count} conditions" : "") +
                                 $", RG recalculé pour {result.Ranks.Length} joueurs, fusion en {(DateTime.Now - start).TotalSeconds:F1}s.");
             job.Succeeded = true;
+            if (job.Condition) try { CondWatch.OnSquadRead(job.Date, job.Conditions); } catch { }
         }
         catch (Exception e) { Plugin.L.LogError("Effectif : fusion ou publication : " + e); }
         finally { job.Ended = true; }
+    }
+
+    // ── v247 : condition de l'effectif relue PENDANT un calcul complet ──────────────────────────────────────
+    // Le calcul complet dure plusieurs minutes (13 min avec une grosse base) ; la relecture quotidienne attendait
+    // sa fin et la condition restait figée pendant que le joueur avançait de plusieurs jours. Désormais, entre deux
+    // lots, à chaque nouveau jour de jeu : la phase en cours est mise de côté, la condition des joueurs de l'effectif
+    // est relue (une propriété par joueur, quelques secondes), publiée, puis le calcul reprend exactement où il était.
+    private sealed class Detour
+    {
+        public Phase Phase;
+        public int EmptyRun, BatchNo, Tries, Stubborn, GentleBatches, LongFrames, Channels;
+        public DateTime PhaseStart, CalmUntil;
+        public SquadJob Job;
+    }
+
+    private static Detour _detour;
+    private static readonly string[] DetourProps = { "UniqueId", "Condition" };
+
+    // v248b : relecture glissée en cours (Ctrl+F9 attend sa fin)
+    internal static bool DetourBusy => _detour != null;
+
+    private static bool TryDetour()
+    {
+        if (_detour != null || !_mtOnly || _squadMode || _squad != null || _phase == null || _nameToId == null) return false;
+        if (!DetourProps.All(_nameToId.ContainsKey)) return false;
+        var job = Effectif.DetourJob();
+        if (job == null) return false;
+        _detour = new Detour
+        {
+            Phase = _phase, EmptyRun = _emptyRun, BatchNo = _batchNo, Tries = _tries, Stubborn = _stubborn,
+            GentleBatches = _gentleBatches, LongFrames = _longFrames, Channels = _channels, PhaseStart = _phaseStart,
+            CalmUntil = _calmUntil, Job = job,
+        };
+        job.Ultime = _mtUltime; job.MatchLab = _mtMatchLab; job.UpdatePot = false; job.Engine = null;
+        job.Started = DateTime.Now;
+        _squad = job;
+        var phase = MakeSquadPhase(job, DetourProps);
+        phase.Label = $"condition de {job.Subset.Count} joueurs (pendant le calcul)";
+        phase.PropIds = phase.Props.Select(p => _nameToId[p]).ToArray();
+        phase.Pos = 0;
+        _phase = phase;
+        _emptyRun = _batchNo = _tries = _stubborn = _gentleBatches = _longFrames = 0;
+        _channels = Math.Max(MinChannels, 3_000);
+        _phaseStart = DateTime.Now;
+        Plugin.L.LogMessage($"Effectif : nouveau jour de jeu ({SquadState.DateText(job.Date)}) pendant le calcul complet : " +
+                            $"condition de {job.Subset.Count} joueurs relue entre deux lots.");
+        return true;
+    }
+
+    // Reprise du calcul complet (sur le fil du jeu, appelé par EndPhase)
+    private static void RestoreDetour(Detour d)
+    {
+        _phase = d.Phase;
+        _emptyRun = d.EmptyRun; _batchNo = d.BatchNo; _tries = d.Tries; _stubborn = d.Stubborn;
+        _gentleBatches = d.GentleBatches; _longFrames = d.LongFrames; _channels = d.Channels;
+        _phaseStart = d.PhaseStart; _calmUntil = d.CalmUntil;
+    }
+
+    private static void EndDetour()
+    {
+        var d = _detour;
+        _detour = null;
+        RestoreDetour(d);
+        var job = d.Job;
+        int got = job.Conditions.Count;
+        job.Summary = $"{got} conditions sur {job.Subset.Count} en {(DateTime.Now - job.Started).TotalSeconds:F1}s" +
+                      (job.Skipped.Count > 0 ? " ; écartés : " + Reasons(job.Skipped) : "");
+        if (got < job.Subset.Count * 0.9)
+        {
+            Plugin.L.LogWarning("Effectif : condition relue pendant le calcul : trop de lectures manquées (" + job.Summary + "). Rien n'est publié ; reprise du calcul.");
+            _squad = null;
+            Effectif.Done(job, false);
+            return;
+        }
+        Plugin.L.LogMessage("Effectif : condition relue pendant le calcul (" + job.Summary + "). Publication, et reprise du calcul complet.");
+        Task.Run(() => PublishSquad(job));
+    }
+
+    // Calcul complet arrêté pendant la relecture glissée : rien n'est publié
+    private static void AbandonDetour(string reason)
+    {
+        var d = _detour;
+        _detour = null;
+        if (d == null) return;
+        Plugin.L.LogMessage("Effectif : condition relue pendant le calcul : interrompue (" + reason + "), rien n'est publié.");
+        if (_squad == d.Job) { _squad = null; Effectif.Done(d.Job, false); }
     }
 
     // Sur le fil du jeu : fin de la publication d'une relecture (appelé avec EndMt)
@@ -276,7 +379,48 @@ internal static class Effectif
     }
 
     // Les calculs complets et le changement de partie remettent tout à zéro
-    internal static void Forget() { _state = null; _stateRead = 0; _decided = ""; _load = null; Said.Clear(); }
+    // v248 : Maj+F9 : relire le championnat maintenant, quel que soit le réglage (mode manuel compris)
+    private static bool _forceDivision;
+    private static DateTime _forceUntil, _forceNext;
+
+    internal static void RequestDivision()
+    {
+        if (Extract.Active || Extract.MtBusy || Extract.SquadBusy) { Plugin.L.LogMessage("Maj+F9 : un calcul est déjà en cours : réessaie quand il sera fini."); return; }
+        if (!NotesWanted) { Plugin.L.LogMessage("Maj+F9 : la relecture quotidienne des notes de l'effectif est coupée dans les réglages : le championnat ne peut pas être relu."); return; }
+        _forceDivision = true;
+        _forceUntil = DateTime.Now.AddSeconds(30);
+        _forceNext = DateTime.MinValue;
+        _decided = "";
+        Plugin.L.LogMessage("Maj+F9 : relecture du championnat demandée…");
+    }
+
+    // v248b : Ctrl+F9 : relire la condition de l'effectif maintenant. Hors calcul : relecture habituelle de l'effectif
+    // (condition + notes de l'effectif si elles sont relues chaque jour). Pendant F9 : condition seule, entre deux lots.
+    private static bool _forceCond;
+    private static DateTime _condUntil;
+
+    internal static void RequestCondition()
+    {
+        if (!ConditionWanted) { Plugin.L.LogMessage("Ctrl+F9 : la colonne de condition (COND) est coupée dans les réglages : rien à relire."); return; }
+        if (SquadBusy()) { Plugin.L.LogMessage("Ctrl+F9 : une relecture de l'effectif est déjà en cours : la condition sera à jour à sa fin."); return; }
+        _forceCond = true;
+        _condUntil = DateTime.Now.AddSeconds(Extract.Active ? 900 : 30);   // pendant le balayage du début de F9 : attend la phase MT
+        _forceNext = DateTime.MinValue;
+        _decided = "";
+        _detourDecided = "";
+        Plugin.L.LogMessage("Ctrl+F9 : relecture de la condition demandée" + (Extract.Active ? " (entre deux lots du calcul complet ; pendant le balayage du début, à la phase suivante)…" : "…"));
+    }
+
+    private static bool SquadBusy() => Extract.SquadBusy || Extract.DetourBusy;
+
+    private static void CondTimeout()
+    {
+        if (!_forceCond || DateTime.Now <= _condUntil) return;
+        _forceCond = false;
+        Plugin.L.LogMessage("Ctrl+F9 : condition PAS relue : voir le message « Effectif » ci-dessus (calcul complet F9 nécessaire, ou aucun écran avec des joueurs).");
+    }
+
+    internal static void Forget() { _state = null; _stateRead = 0; _decided = ""; _load = null; _detourDecided = ""; _detourLoad = null; Said.Clear(); }
 
     // Fin d'une relecture (sur le fil du jeu)
     internal static void Done(object job, bool ok)
@@ -292,13 +436,57 @@ internal static class Effectif
         return Anchor.GenericParent != 0;
     }
 
+    // v247 : condition à relire pendant un calcul complet (appelé entre deux lots, sur le fil du jeu). Null : rien à
+    // relire maintenant. Notes, RG et championnat attendent la fin du calcul ; seule la condition est relue.
+    private static string _detourDecided = "";
+    private static Task<GameTable> _detourLoad;
+
+    internal static Extract.SquadJob DetourJob()
+    {
+        CondTimeout();
+        if (!ConditionWanted || GameDate.Date is not DateTime date) return null;
+        bool force = _forceCond;
+        if (!force && (DateTime.Now - GameDate.LastChange).TotalSeconds < NoteAuto.WaitSeconds) return null;   // le jeu avance encore
+        var career = NoteAuto.StartCareer();
+        if (career.Length == 0) return null;
+        var key = SquadState.DateText(date) + "|" + career;
+        if (_detourDecided == key) return null;
+        var state = State();
+        if (state == null || AutoRules.CareerChanged(state.Career, career)) { _detourDecided = key; return null; }
+        if (!force && !SquadRules.SquadDue(SquadState.ParseDate(state.LastSquadDate), date)) { _detourDecided = key; return null; }
+        var meta = FM27Note.NotesPublish.ReadMeta(BepInEx.Paths.ConfigPath);
+        if (meta == null || !string.Equals(meta.TsvSha256, state.PublishedSha, StringComparison.OrdinalIgnoreCase)) { _detourDecided = key; return null; }
+        var drefs = state.TeamDrefs.Where((d, i) => i < state.TeamTypes.Length && state.TeamTypes[i] == "0").ToArray();
+        if (drefs.Length == 0) { _detourDecided = key; return null; }
+
+        if (_detourLoad == null) { _detourLoad = Task.Run(() => GameTable.Load(Path.Combine(BepInEx.Paths.ConfigPath, "fm27_mt_jeu.tsv"))); return null; }
+        if (!_detourLoad.IsCompleted) return null;
+        var table = _detourLoad.Result;
+        _detourLoad = null;
+        _detourDecided = key;
+        if (table == null) return null;
+        var squad = SquadMerge.Subset(table, new HashSet<string>(drefs, StringComparer.Ordinal), false);
+        if (squad.Count == 0) return null;
+        if (force) { _forceCond = false; Plugin.L.LogMessage($"Ctrl+F9 : condition relue à la demande ({squad.Count} joueurs, entre deux lots)."); }
+        return Extract.NewSquadJob(table, state, squad, date, notes: false, condition: true, division: false, oracle: null,
+                                   state.TeamDrefs, state.TeamTypes);
+    }
+
     // auto : le calcul automatique est activé (un calcul complet peut être lancé tout seul)
     internal static void Tick(DateTime date, string career, bool auto)
     {
+        if (_forceDivision && DateTime.Now > _forceUntil)
+        {
+            _forceDivision = false;
+            Plugin.L.LogMessage("Maj+F9 : relecture du championnat PAS lancée : voir le message « Effectif » ci-dessus (calcul complet F9 nécessaire, ou aucun écran avec des joueurs).");
+        }
+        CondTimeout();
+        bool force = _forceDivision || _forceCond;
         if (!Wanted || career.Length == 0) return;
         if (Extract.Active || Extract.MtBusy || Extract.SquadBusy) return;
         var key = SquadState.DateText(date) + "|" + career;
-        if (_decided == key) return;
+        if (_decided == key && !force) return;
+        if (force) { if (DateTime.Now < _forceNext) return; _forceNext = DateTime.Now.AddSeconds(1); }
         var state = State();
         if (state == null)
         {
@@ -333,7 +521,7 @@ internal static class Effectif
             }
             Once("vieux", $"le dernier calcul complet date de plus de {weeks} semaines de jeu : relancez F9 pour rafraîchir les seuils des couleurs.");
         }
-        if (!SquadRules.SquadDue(SquadState.ParseDate(state.LastSquadDate), date)) { _decided = key; return; }
+        if (!force && !SquadRules.SquadDue(SquadState.ParseDate(state.LastSquadDate), date)) { _decided = key; return; }
 
         // Équipes du club : lues par le module d'entraînement, avec leur référence
         var teams = TeamFixtures.Teams
@@ -352,8 +540,8 @@ internal static class Effectif
         if (!ScreenReady()) return;
 
         bool notes = NotesWanted;
-        bool division = notes && SquadRules.DivisionDue(SquadRules.DivisionMode(ColonneSettings.Value("division_frequence", "")),
-                                                        SquadState.ParseDate(state.LastDivisionDate), date);
+        bool division = notes && (_forceDivision || SquadRules.DivisionDue(SquadRules.DivisionMode(ColonneSettings.Value("division_frequence", "")),
+                                                        SquadState.ParseDate(state.LastDivisionDate), date));
         var subset = SquadMerge.Subset(table, new HashSet<string>(drefs, StringComparer.Ordinal), division);
         var squadOnly = SquadMerge.Subset(table, new HashSet<string>(drefs, StringComparer.Ordinal), false);
         if (squadOnly.Count == 0)
@@ -367,6 +555,13 @@ internal static class Effectif
         var job = Extract.NewSquadJob(table, state, subset, date, notes, ConditionWanted, division, engine,
                                       teams.Select(t => t.Dref.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
                                       teams.Select(t => t.Type.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray());
-        if (Extract.StartSquad(job)) _decided = key;
+        if (Extract.StartSquad(job))
+        {
+            _decided = key;
+            if (_forceDivision) Plugin.L.LogMessage($"Maj+F9 : championnat relu à la demande ({subset.Count} joueurs).");
+            else if (_forceCond) Plugin.L.LogMessage($"Ctrl+F9 : condition relue à la demande ({squadOnly.Count} joueurs).");
+            _forceDivision = false;
+            _forceCond = false;
+        }
     }
 }

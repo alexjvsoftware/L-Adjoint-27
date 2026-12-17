@@ -203,11 +203,11 @@ internal static class SquadRules
 {
     internal const int DefaultAgeWeeks = 4;
 
-    // « hebdo » (défaut), « quotidien » ou « complet » (seulement avec le calcul complet)
+    // « hebdo » (défaut), « quotidien », « complet » (seulement avec le calcul complet) ou « manuel » (v248 : Maj+F9)
     internal static string DivisionMode(string value)
     {
         var v = (value ?? "").Trim().ToLowerInvariant();
-        return v == "quotidien" || v == "complet" ? v : "hebdo";
+        return v == "quotidien" || v == "complet" || v == "manuel" ? v : "hebdo";
     }
 
     internal static int AgeWeeks(string value) =>
@@ -220,7 +220,7 @@ internal static class SquadRules
     // Le championnat doit être relu aujourd'hui
     internal static bool DivisionDue(string mode, DateTime? lastDivision, DateTime today)
     {
-        if (mode == "complet") return false;
+        if (mode == "complet" || mode == "manuel") return false;
         if (lastDivision is not DateTime last || today < last) return true;
         return mode == "quotidien" ? today.Date > last.Date : (today - last).TotalDays >= 7;
     }

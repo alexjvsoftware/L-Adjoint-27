@@ -132,10 +132,15 @@ internal static partial class Extract
         _squadMode = false;
         Effectif.Forget();
         Active = true;
+        // v247 : essai du nœud permanent dès le départ ; accepté, les lots suivants s'y accrochent, hors du tableau affiché
+        if (Anchor.CanTest) Anchor.TryNextCandidate();
+        ProgressBegin("complet");
         Plugin.L.LogMessage($"F9 : calcul NA, POT et RG DÉMARRÉ{(auto ? " (automatique)" : "")}, moteur {(_mtUltime ? "ultime" : "v1")}" +
                             $", gardiens {(_mtMatchLab ? "FM Match Lab" : "profil historique")}" +
                             $"{(_mtShow ? ", mise à jour des colonnes" : ", vérification seule")}. " +
-                            "Garde un écran avec des joueurs. Plus lent tant que la souris ou le clavier servent. F9 pour arrêter.");
+                            "Garde un écran avec des joueurs. " +
+                            (Quiet ? "Calcul discret : plus lent tant que la souris ou le clavier servent. " : "Calcul discret coupé : vitesse pleine, même pendant que tu joues. ") +
+                            $"Environ {EstimatedMinutes()} min : il est conseillé de ne pas jouer (ni avancer les jours) pendant le calcul. F9 pour arrêter.");
         return true;
     }
 
@@ -160,7 +165,7 @@ internal static partial class Extract
             Props = props,
             Items = MtPlayers.ToList(),
             MakeRef = idx => Probe.MakePersonReference(Probe.PersonDrefBase + idx),
-            Parent = () => Anchor.PersonParent,
+            Parent = () => Anchor.ReadParent,
             OnRow = (idx, row) =>
             {
                 Func<string, string> cell = p => row[column[p]];
@@ -334,8 +339,11 @@ internal static partial class Extract
             File.Move(tmp, path, true);
             Plugin.L.LogMessage($"F9 : calcul MT, MMAX et RG TERMINÉ : {rows.Count} MT, {computed} MMAX, {ranks.Length} RG en {(DateTime.Now - start).TotalSeconds:F0}s " +
                                 $"-> {path}{(show == null ? " (fm27_notes.tsv et colonnes inchangés)" : "")}");
-            run.Succeeded = show == null || Show(show, lines, rows.Count(x => !x.Mt.Goalkeeper), computed, ultime);
-            if (show != null && run.Succeeded) SaveSquadState(run, ca, run.Signature);
+            lock (PublishLock)   // v247 : jamais en même temps qu'une condition relue pendant ce calcul
+            {
+                run.Succeeded = show == null || Show(show, lines, rows.Count(x => !x.Mt.Goalkeeper), computed, ultime);
+                if (show != null && run.Succeeded) SaveSquadState(run, ca, run.Signature);
+            }
         }
         catch (Exception e)
         {

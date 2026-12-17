@@ -230,7 +230,7 @@ internal static partial class Extract
         Props = ScanProps,
         Items = Enumerable.Range(0, MaxIndex).ToList(),
         MakeRef = idx => Probe.MakePersonReference(Probe.PersonDrefBase + idx),
-        Parent = () => Anchor.PersonParent,
+        Parent = () => Anchor.ReadParent,
         Scan = true,
         OnRow = (idx, row) =>
         {
@@ -256,7 +256,7 @@ internal static partial class Extract
             Props = PlayerProps,
             Items = Targets.ToList(),
             MakeRef = idx => Probe.MakePersonReference(Probe.PersonDrefBase + idx),
-            Parent = () => Anchor.PersonParent,
+            Parent = () => Anchor.ReadParent,
             OnRow = (idx, row) =>
             {
                 _playersOut.WriteLine(idx + "\t" + string.Join("\t", row.Select(c => c ?? "")));
@@ -303,7 +303,7 @@ internal static partial class Extract
             Props = StaffProps,
             Items = StaffTargets.ToList(),
             MakeRef = idx => Probe.MakePersonReference(Probe.PersonDrefBase + idx),
-            Parent = () => Anchor.PersonParent,
+            Parent = () => Anchor.ReadParent,
             OnRow = (idx, row) =>
             {
                 if (!coaching.Any(i => !string.IsNullOrEmpty(row[i]))) { _staffEmpty++; return; }
@@ -337,6 +337,7 @@ internal static partial class Extract
         try
         {
             if (_phase == null && !NextPhase()) return;
+            ProgressTick();   // v248 : avancement pour la fenêtre de réglages
             var now = DateTime.Now;
             long tick = System.Diagnostics.Stopwatch.GetTimestamp();
             if (_inFlight && (tick - _lastTick) / (double)System.Diagnostics.Stopwatch.Frequency > AutoRules.LongFrameSeconds) _longFrame = true;
@@ -346,6 +347,7 @@ internal static partial class Extract
                 _gentle = AutoRules.Gentle(ColonneSettings.Value("calcul_discret", "1").Trim() != "0", UserActivity.SecondsSinceInput(),
                                            (now - GameDate.LastChange).TotalSeconds, now < _calmUntil);
                 if (_gentle && now < _resumeAt) return;
+                if (TryDetour()) return;   // v247 : nouveau jour : condition de l'effectif relue entre deux lots
                 OpenBatch();
                 return;
             }
@@ -398,7 +400,7 @@ internal static partial class Extract
         if (done) { EndPhase(); return; }
 
         int perItem = _phase.Props.Length;
-        int count = Math.Max(1, AutoRules.BatchChannels(_channels, _gentle) / perItem);
+        int count = Math.Max(1, AutoRules.BatchChannels(_channels, _gentle, Anchor.OnUi(parentKey)) / perItem);
         if (_gentle) _gentleBatches++;
         _from = _phase.Pos;
         _to = Math.Min(_from + count, _phase.Items.Count);
@@ -472,7 +474,7 @@ internal static partial class Extract
         _phase.Pos = _to;
         _inFlight = false;
         _resumeAt = DateTime.Now.AddSeconds(AutoRules.GentlePause);
-        _channels = AutoRules.NextChannels(_channels, MinChannels, MaxChannels, complete, seconds, _longFrame, DateTime.Now < _calmUntil);
+        _channels = AutoRules.NextChannels(_channels, MinChannels, MaxChannels, complete, seconds, _longFrame, DateTime.Now < _calmUntil, Quiet);
     }
 
     private static void EndPhase()
@@ -483,8 +485,10 @@ internal static partial class Extract
             : _phase.Summary?.Invoke() ?? "";
         Plugin.L.LogMessage($"F9 : phase « {_phase.Label} » finie en {t:F0}s ({_batchNo} lots, dont {_gentleBatches} petits quand le jeu était occupé" +
                             $", {_longFrames} avec une image longue).{extra}");
+        ProgressStepEnded(_phase, t);
         _phase.OnEnd?.Invoke();
         _phase = null;
+        if (_detour != null) EndDetour();   // v247 : fin de la relecture glissée : le calcul complet reprend
     }
 
     private static void Finish(string reason)
@@ -493,6 +497,8 @@ internal static partial class Extract
         {
             try { CloseBatch(_answered >= _opened, (DateTime.Now - _batchStart).TotalSeconds, canRetry: false); } catch { }
         }
+        if (_detour != null) AbandonDetour(reason);
+        ProgressEnd(reason);
         Active = false;
         _phase = null;
         Pending.Clear();

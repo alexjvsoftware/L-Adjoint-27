@@ -33,6 +33,17 @@ internal struct PreviewSettle
         return false;
     }
 
+    // v248b : écrans d'offre de transfert et de négociation de contrat (15/12) : objectID y existe aussi, sans popup ;
+    // le repli « plus large parent » y posait les pastilles au milieu de l'écran. Seul un parent nommé comme un popup
+    // (relevé : PlayerReportHeaderTooltip, le seul hôte jamais retenu dans les journaux) reçoit les pastilles.
+    internal static bool IsPopupName(string name)
+    {
+        var n = name ?? "";
+        return n.IndexOf("tooltip", StringComparison.OrdinalIgnoreCase) >= 0
+            || n.IndexOf("preview", StringComparison.OrdinalIgnoreCase) >= 0
+            || n.IndexOf("popup", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
     private double _since;
     private int _frames;
 

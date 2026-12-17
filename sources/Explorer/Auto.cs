@@ -197,6 +197,17 @@ internal static class Anchor
 
     public static bool IsAlive(ulong key) => key != 0 && Alive.Contains(key);
 
+    // v247 : parent des lectures de joueurs. Le nœud permanent validé d'abord : nos milliers de lectures ne sont plus
+    // accrochées à une ligne du tableau affiché (le grand calcul y brouillait l'affichage, 14/12) ; sinon comme avant.
+    public static ulong ReadParent => Permanent != 0 ? Permanent : PersonParent;
+
+    // Lot accroché à un nœud du tableau affiché (pas au nœud permanent)
+    public static bool OnUi(ulong key) => key != 0 && key != Permanent;
+
+    // Un nœud permanent reste à essayer
+    public static bool CanTest => !Testing && Permanent == 0 && Rejected.Count < MaxTests
+                                  && Candidates.Any(k => Alive.Contains(k) && !Rejected.Contains(k));
+
     // Parent pour lire des joueurs : un nœud « Person » de l'interface, sinon le nœud permanent validé
     public static ulong PersonParent
     {
@@ -333,6 +344,7 @@ internal static partial class NoteAuto
     private static DayOfWeek _day = DayOfWeek.Monday;
     private static string _period = Rythme.Hebdomadaire;
     private static double _waitSeconds = 15;
+    internal static double WaitSeconds => _waitSeconds;   // v247 : aussi pour la condition relue pendant un calcul complet
     private static int _keep = 12;
     private static long _settingsStamp, _settingsNext;
     // Ancienne extraction seulement (calcul_jeu=0 ou 1) : le calcul en jeu ne lit jamais les préparateurs

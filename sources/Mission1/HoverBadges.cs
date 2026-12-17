@@ -195,27 +195,20 @@ internal static class HoverBadges
     }
 
     // Remonte jusqu'au conteneur du popup (UXML "Tooltip/Preview/Popup"), sans atteindre
-    // la racine de l'ecran. Repli : le parent immediat si aucun nom exploitable.
+    // la racine de l'ecran. v248b : aucun repli : sans popup nommé, ce n'est pas un aperçu (écran d'offre, de contrat…)
     private static VisualElement FindPopupRoot(VisualElement e)
     {
         var p = e?.parent;
-        VisualElement best = null;
-        float bestWidth = 0f;
         for (int i = 0; i < 32 && p != null; i++, p = p.parent)
         {
             try
             {
-                var low = (p.name ?? "").ToLowerInvariant();
                 // Les noms UXML des popups joueur contiennent PreviewTooltip / Popup.
-                if (low.Contains("tooltip") || low.Contains("preview") || low.Contains("popup"))
-                    return p;
-                // Sinon : plus large ancetre qui n'est pas la racine de l'ecran.
-                var w = p.worldBound.width;
-                if (w > bestWidth && w <= 1400f) { bestWidth = w; best = p; }
+                if (PreviewSettle.IsPopupName(p.name)) return p;
             }
             catch { }
         }
-        return best;
+        return null;
     }
 
     private static int _rootTrace;
@@ -223,7 +216,7 @@ internal static class HoverBadges
     private static void TraceRoot(VisualElement e)
     {
         if (System.Threading.Interlocked.Increment(ref _rootTrace) > 3) return;
-        var sb = new System.Text.StringBuilder("MT apercu ancres: ");
+        var sb = new System.Text.StringBuilder("MT apercu sans popup, pas de petites pastilles : ");
         var p = e?.parent;
         for (int i = 0; i < 12 && p != null; i++, p = p.parent)
         { sb.Append('[').Append(p.name ?? "?").Append(']'); }
@@ -237,8 +230,8 @@ internal static class HoverBadges
         if (Trackers.ContainsKey(ptr)) return;
         // Ancrage au POPUP (pas au parent variable de objectID, pas a la racine de l'ecran).
         var popup = FindPopupRoot(e);
-        if (popup == null) TraceRoot(e);
-        var t = new Tracker { Source = e, Anchor = popup ?? e.parent ?? e };
+        if (popup == null) { TraceRoot(e); return; }   // v248b : pas un popup d'aperçu : aucune pastille
+        var t = new Tracker { Source = e, Anchor = popup };
         try
         {
             var path = new BindingPath(HeaderPath);

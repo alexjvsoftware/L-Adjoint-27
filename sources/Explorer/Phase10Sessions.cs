@@ -86,6 +86,11 @@ internal static class Phase10Sessions
         bool ok;
         if (title.StartsWith("FULL REST", StringComparison.OrdinalIgnoreCase))
             ok = Count("PHYS") >= 1 && Count("TU") == 0 && Count("DEV") == 0;
+        else if (title.StartsWith("PHYSICAL", StringComparison.OrdinalIgnoreCase))
+            // PHYSICAL YOUTH (mode « physique », équipe 2 ou jeunes) ne contient que du physique : relevé le 17/12 sur
+            // l'équipe B, 19 ou 20 séances physiques sur 20 chaque semaine. La règle « YOUTH » ci-dessous attendait du
+            // développement et déclarait ces semaines non conformes à tort (214 alertes depuis juillet 2026)
+            ok = Count("PHYS") >= 1 && Count("TU") == 0 && Count("DEV") + Count("PREP") == 0;
         else if (title.IndexOf("YOUTH", StringComparison.OrdinalIgnoreCase) >= 0)
         {
             // V1 YOUTH n'a aucune séance de développement individuel : préparation ou développement suffit

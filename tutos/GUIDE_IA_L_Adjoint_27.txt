@@ -1,5 +1,5 @@
 GUIDE COMPLET DE « L'ADJOINT 27 » POUR UNE INTELLIGENCE ARTIFICIELLE
-Version d'essai v244 - Football Manager 27 version 27.1.1 - Windows
+Version d'essai v248 - Football Manager 27 versions 27.1.1 et 27.2.0 - Windows
 ====================================================================
 
 COMMENT S'EN SERVIR (utilisateur)
@@ -51,7 +51,7 @@ Il apporte :
  b) leur affichage : colonnes dans les tableaux, aperçu au survol, pastilles sur la fiche, vue tactique ;
  c) un entraînement automatique facultatif (désactivé à l'installation) ;
  d) une fenêtre de réglages séparée.
-Essayé seulement sur Football Manager 27 version 27.1.1, sous Windows. La version d'essai n'a pas encore été
+Essayé seulement sur Football Manager 27 versions 27.1.1 et 27.2.0, sous Windows, jeu en français. La version d'essai n'a pas encore été
 essayée sur une installation Steam ou Epic neuve. Le contrat de licence du jeu limite la modification : un mod
 s'installe aux risques de l'utilisateur.
 
@@ -72,6 +72,10 @@ Dossier de l'utilisateur :
   Documents\Sports Interactive\Football Manager 27\schedules   programmes d'entraînement (.fmf)
   Documents\Sports Interactive\Football Manager 27\games       sauvegardes du jeu (ne pas toucher)
   Documents\Sports Interactive\Football Manager 27\exports     extractions du calcul des notes
+Si Windows bloque Documents pour le jeu (« Accès contrôlé aux dossiers »), FM utilise à la place
+C:\Users\<utilisateur>\Sports Interactive\Football Manager 27 (mêmes sous-dossiers). Depuis la v245, le mod suit le
+même dossier que le jeu et y recopie les programmes manquants sans rien écraser. Les tactiques et sauvegardes de
+l'utilisateur doivent alors aussi y être (sinon le jeu affiche « Aucune sauv. créée » au chargement d'une tactique).
 
 Principaux fichiers dans <JEU>\BepInEx\config :
   fm27explorer_colonne.txt     affichage, vues, entraînement (section 8)
@@ -86,17 +90,20 @@ Certains fichiers n'apparaissent qu'après un premier lancement, un premier calc
 ====================================================================
 4. INSTALLER, METTRE À JOUR, RETIRER
 ====================================================================
-Installer : jeu fermé, lancer Installer_Adjoint_27.exe (ou décompresser Adjoint_27.zip et lancer Installer.cmd),
-confirmer le dossier du jeu. L'installation écrit dans le dossier du jeu et copie les programmes dans « schedules » (un programme du
-même nom déjà présent et différent est gardé). Un BepInEx 6 IL2CPP déjà là est gardé (non essayé avec d'autres
-mods) ; un chargeur d'un autre type : rien n'est installé.
+Installer : jeu fermé, lancer Installer_Adjoint_27.exe (un seul fichier, français ou anglais, non signé : Windows
+peut avertir « éditeur inconnu »), ou décompresser toute l'archive Adjoint_27.zip et double-cliquer sur
+Installer.cmd, puis confirmer le dossier du jeu. L'installation écrit dans le dossier du jeu et copie les programmes dans « schedules » (un programme du
+même nom déjà présent et différent est gardé). Si BepInEx 6 (IL2CPP) est déjà installé, il est gardé tel quel et seul l'Adjoint est ajouté (Retirer.cmd
+n'enlève alors que l'Adjoint) ; si un chargeur d'un autre type est là, rien n'est installé.
 Premier lancement : Internet requis (le chargeur télécharge des bibliothèques Unity et prépare ses fichiers).
-Une fenêtre noire s'ouvre : ne pas la fermer. Elle se masque quand le mod est chargé.
+Une fenêtre noire s'ouvre : ne pas la fermer. Le jeu peut rester figé plusieurs minutes (environ 3 sur un
+portable), une seule fois. La fenêtre se masque quand le mod est chargé.
 Un antivirus peut signaler winhttp.dll : l'utilisateur ne doit ajouter une exception qu'après vérification.
 Retirer : jeu fermé, Retirer.cmd (les sauvegardes ne sont pas touchées ; réglages et notes gardés ; les
 programmes ajoutés sont retirés sauf ceux modifiés). « Retirer.cmd -Tout » (depuis une invite de commandes
 ouverte dans le dossier du paquet) enlève aussi réglages et notes.
-Mettre à jour le mod : jeu fermé, relancer l'installateur de la nouvelle version (réglages et notes gardés).
+Mettre à jour le mod : jeu fermé, lancer le nouvel installateur (ou relancer Installer.cmd de la nouvelle
+archive). Réglages et notes sont gardés.
 Après une mise à jour du jeu : le chargeur refait sa préparation (lancement long, sans rien à l'écran si la
 fenêtre noire est masquée) ; le mod peut ne plus fonctionner sur la nouvelle version du jeu.
 
@@ -107,6 +114,11 @@ NA   niveau actuel, sur 20, avec une décimale.
 GEN  le même niveau sur une échelle de 1 à 99 (conversion de la section 10).
 POT  potentiel, sur la même échelle que la vue choisie. Les gardiens n'en ont pas. Dans les réglages et les
      fichiers, il s'appelle aussi MMAX (champ « mmax_p90 »).
+     Sens (v248) : le niveau que le joueur ne dépassera pas, 9 fois sur 10, au sommet de sa carrière, selon son
+     âge et son potentiel restant (potentiel enregistré par le jeu moins capacité actuelle). Jamais sous le NA.
+     Environ 1 joueur sur 10 le dépasse quand même (temps de jeu, blessures, hasard du jeu) : c'est voulu, ce
+     n'est pas un défaut. Pour les moins de 23 ans, il vise le sommet (5 à 10 ans plus tard) : sur 2 ou 3
+     saisons il paraît généreux. Au-delà de 30 ans, POT = NA le plus souvent.
 RG   rang de S à E : niveau du joueur comparé à ceux de son championnat.
      - Comparaison aux joueurs du même poste naturel s'ils sont au moins 30, sinon à tout le championnat.
        Un joueur à plusieurs postes naturels est classé dans un groupe « autres ».
@@ -114,13 +126,18 @@ RG   rang de S à E : niveau du joueur comparé à ceux de son championnat.
      - Seuils d'origine, en centiles : S 95 et plus, A 85, B 60, C 35, D 15, E en dessous.
 
 Quand le calcul se fait :
- - touche F9 (lance ou arrête) ;
+ - touche F9 (lance ou arrête) ; Maj+F9 relit tout de suite le championnat (relecture de l'effectif activée) ;
+   Ctrl+F9 relit tout de suite la condition (colonne COND), même pendant un calcul complet ;
  - si le calcul automatique est activé : au premier lancement, puis au rythme choisi (jour de la semaine, date du
    jeu), quand on charge une autre carrière ou une date plus ancienne.
 Il attend que la date du jeu soit stable pendant quelques secondes. Il dure plusieurs minutes (environ 6 à 11
 sur une grande base) et davantage avec le « calcul discret », qui réduit ses lots quand le jeu est occupé ou
 quand on utilise la souris ou le clavier. Après un changement de moteur, de profil des gardiens ou de seuils RG,
 relancer le calcul (F9) pour en voir l'effet.
+Pendant un calcul complet ou une relecture du championnat, la fenêtre de réglages (page Notes et titre de la
+fenêtre) montre le %, l'étape, le temps écoulé, le temps restant et l'heure de fin. Mieux vaut ne pas jouer
+pendant un calcul complet. Depuis la v248, les joueurs sont lus en dehors des tableaux affichés.
+« Calcul discret » décoché : il est vraiment coupé (pleine vitesse, même pendant que l'on joue).
 Les notes de 12 parties au plus sont gardées et remises au retour sur une partie, sans nouveau calcul si la date
 n'a ni reculé ni passé l'échéance et si les réglages du calcul sont les mêmes.
 
@@ -145,7 +162,9 @@ Limites à connaître :
    ne pas compter dessus.
  - Cellules colorées.
  - Aperçu rapide au survol d'un joueur (note, potentiel, rang).
- - Pastilles sur la fiche du joueur (note, potentiel, rang).
+ - Pastilles sur la fiche du joueur (note, potentiel, rang). Elles ne s'affichent pas sur les écrans d'offre de
+   transfert et de négociation de contrat (v248).
+ - Les colonnes se déplacent comme celles du jeu ; leur place est gardée d'un lancement à l'autre (v244).
  - Vue tactique : note et rang sur les joueurs du terrain et dans l'encadré « Remplaçants ». Une ligne dont le
    joueur n'est pas désigné par le jeu reste sans note ; un nom long peut être coupé.
  - Les infobulles et les journaux sont en français. L'anglais ne concerne que la fenêtre de réglages.
@@ -185,6 +204,7 @@ Page Notes
   « Effectif relu chaque jour » : « Relire les notes de mon effectif chaque jour de jeu », « Championnat relu »
   (chaque semaine, chaque jour, seulement avec le calcul complet), « Calcul complet imposé après » (2 à 12
   semaines), « Relire aussi les autres équipes du club », « Colonne de condition (%) de mon effectif ».
+  « Championnat relu » propose aussi « Manuellement (Maj+F9 dans le jeu) » (v248).
 Page Colonnes et pastilles
   Colonnes Note, Potentiel, Rang ; « Titres des colonnes » (Français : NA, GEN, RG / Anglais : CUR, OVR, RNK) ;
   « Ajouter les colonnes d'elles-mêmes aux tableaux de joueurs » ; « Colorer les cellules de ces colonnes » ;
@@ -196,11 +216,15 @@ Page Vue tactique
 Page Couleurs
   Sous-onglets NA, GEN, RG, Conversion NA vers GEN ; « Remettre les couleurs d'origine » puis « Appliquer ».
 Page État et touches
-  « F9 : lancer ou arrêter le calcul des notes » ; « F11 : ajouter nos colonnes au tableau affiché » ;
+  « F9 : lancer ou arrêter le calcul des notes (Maj+F9 : championnat ; Ctrl+F9 : condition) » ; « F11 : ajouter nos colonnes au tableau affiché » ;
   « Ne pas afficher la fenêtre BepInEx » (le journal reste écrit ; si BepInEx échoue à charger, il rouvre la
   console) ; état du dernier et du prochain calcul, joueurs notés, programmes préparés pour l'équipe 2 et les
   jeunes ; « Actualiser » ; « Ouvrir le journal du jeu » ; « Préparer un rapport de diagnostic… » (zip local, noms
   et chemins masqués, contenu montré avant l'enregistrement, rien n'est envoyé : l'utilisateur le joint lui-même).
+  « Vacances par touches » (voir la section 11 ter) : « Partir en vacances avec des touches », touches de
+  « Jusqu'au prochain match », « Un mois », « Une semaine », « Offres de transfert », « Vendre uniquement les
+  joueurs sur la liste des transferts », « Utiliser la tactique de match actuelle », « Utiliser la sélection
+  d'équipe si possible ».
 Page Crédits
 
 ====================================================================
@@ -261,10 +285,24 @@ Entraînement (passer de préférence par la fenêtre, qui écrit ces lignes ens
   effectif_quotidien=1|0        effectif relu chaque jour de jeu. Absent : 0.
   condition_pct=1|0             colonne COND (condition en %). Absent : 0.
   effectif_toutes_equipes=1|0   relire aussi la réserve et les jeunes. Absent : 0.
-  division_frequence=hebdo|quotidien|complet            relecture du championnat. Absent : hebdo.
+  division_frequence=hebdo|quotidien|complet|manuel     relecture du championnat (manuel : seulement Maj+F9).
+                                                        Absent : hebdo.
   couleurs_age_semaines=2|3|4|6|8|12                    calcul complet imposé après ce nombre de semaines. Absent : 4.
   libelles=fr|en                titres des colonnes : NA, GEN, RG ou CUR, OVR, RNK (POT inchangé), au lancement
                                 suivant. Absent : fr.
+
+Vacances par touches (passer de préférence par la fenêtre, page État et touches)
+  vacances_touches=1|0          vacances par touches. Absent : 0 (l'ancienne clé vacances_essai est encore lue).
+  vacances_touche_match=Ctrl+F12, vacances_touche_mois=Ctrl+Maj+F12, vacances_touche_semaine=Ctrl+Alt+F12
+                                valeurs par défaut (ligne absente ou vide) ; « aucune » = pas de touche.
+                                Forme : modificateur+touche. Modificateurs : Ctrl, Ctrl+Maj, Ctrl+Alt, AltGr,
+                                AltGr+Maj, Alt, Alt+Maj. Touches : F12, F1, F2, F3, F5, F6, F7, F8, B, C, D, E,
+                                F, G, H, I, J, K, L, N, O, P, R, S, T, U, V, X. Jamais une touche seule. Une
+                                valeur illisible ou interdite vaut « aucune ».
+  vacances_offres=2|1|0         2 refuser toutes les offres, 1 accepter au prix demandé, 0 accepter toute offre.
+                                Absent ou illisible : 2.
+  vacances_liste, vacances_tactique, vacances_selection = 1|0     vendre seulement les joueurs listés, tactique
+                                de match actuelle, sélection d'équipe si possible. Absents : 0.
 
 Revenir au fichier d'origine : jeu fermé, renommer le fichier (par exemple en .ancien) ; il est recréé avec les
 valeurs d'une installation neuve au lancement suivant (l'entraînement redevient désactivé).
@@ -419,29 +457,28 @@ Rapport de diagnostic (page État et touches)
   Zip local, noms et chemins masqués, contenu montré avant l'enregistrement, rien n'est envoyé.
 
 ====================================================================
-11 ter. NOUVEAUTÉS v244 : VACANCES PAR TOUCHES, COLONNES, POT
+11 ter. NOUVEAUTÉS v244 À v248
 ====================================================================
-Vacances par touches (page État et touches ; éteintes par défaut)
-  vacances_touches=1|0                     Absent : 0.
-  vacances_touche_match=Ctrl+F12           prochain match ; « aucune » : pas de touche
-  vacances_touche_mois=Ctrl+Maj+F12        un mois
-  vacances_touche_semaine=Ctrl+Alt+F12     une semaine
-  vacances_offres=0|1|2                    0 toutes acceptées, 1 au prix demandé, 2 toutes refusées. Absent : 2.
-  vacances_liste=1|0  vacances_tactique=1|0  vacances_selection=1|0     Absent : 0.
-  Deux appuis pour partir, message à l'écran à chaque réponse. Aucun départ le jour d'un match. Jamais de
-  candidature à un poste. Si le jeu ne prend pas la durée ou les offres voulues, rien ne part. Relevé :
-  BepInEx\config\VACANCES.txt. La partie avance : conseiller une copie de sauvegarde. Essayé sur un seul poste,
-  jeu en français.
-Colonnes : déplaçables à la souris, place gardée entre lancements (BepInEx\config\fm27_colonnes_places.txt) ;
-  F11 les remet au début et oublie la place.
-POT et MMAX : visibles seulement dans une carrière créée avec le petit éditeur intégré activé (gratuit).
-Entraînement : un réglage de prépa ou de calendrier changé en cours de partie est envoyé sans attendre.
+v244 : installateur en un fichier (français ou anglais), BepInEx 6 déjà présent gardé ; colonnes déplaçables,
+  place gardée ; COND remplie après un changement de carrière ; prépa chaînée et calendrier réglés en cours de
+  partie envoyés aussitôt ; vacances par touches (idée : RocknRolla), éteintes par défaut.
+  Vacances : deux appuis (le premier affiche la date de retour, le second fait partir) ; les touches partent avec
+  les choix de la fenêtre, sans candidature à un poste ; le jour d'un match, rien ne part. Essayées sur un seul
+  poste : conseiller une copie de la sauvegarde avant le premier essai.
+v245 : le mod suit le dossier du jeu quand Windows bloque Documents (section 3) ; l'entraînement automatique
+  referme ses liaisons avec le jeu après chaque programme posé.
+v246 : nouvelle prépa d'AlexJeuVideal, « PREP - Dim - SEM 1 - AJV » mis à jour (SEM 2 et SEM 3-6 inchangés).
+v248 : calcul complet (F9) qui lit les joueurs hors des tableaux affichés et relit la condition chaque jour ;
+  avancement dans la fenêtre ; calcul discret décoché = coupé ; Maj+F9 (championnat) et choix « Manuellement » ;
+  Ctrl+F9 (condition) ; pastilles absentes des écrans d'offre et de contrat ; POT recalé (section 5) ; équipe 2
+  sur le programme physique plus signalée « non conforme » à tort.
+  Connu, pas encore corrigé : pendant un calcul complet, le panneau des messages du jeu peut rester vide.
 
 ====================================================================
 12. DÉPANNAGE
 ====================================================================
 Le mod ne se charge pas
-  - Le jeu est-il en 27.1.1 ? Installer.cmd a-t-il fini sans erreur ?
+  - Le jeu est-il en 27.1.1 ou 27.2.0 ? L'installateur a-t-il fini sans erreur ?
   - <JEU>\BepInEx\LogOutput.log existe-t-il et mentionne-t-il « L'Adjoint 27 » ? Que dit ErrorLog.log ?
   - Un antivirus a-t-il mis winhttp.dll en quarantaine ?
   - Premier lancement : Internet disponible ?
@@ -457,7 +494,11 @@ Aucun programme posé
     et PHASE10_TEAMS_STATUS.txt ; « CLE_ABSENTE » signale un cas de matchs sans programme.
   - La partie a-t-elle été sauvegardée après la pose ?
 Jeu ralenti pendant la simulation
-  - frequence=1m (ou plus long), calcul_discret=1.
+  - frequence=1m (ou plus long), calcul_discret=1 ; éviter de jouer pendant un calcul complet.
+Programmes absents alors qu'ils sont installés, « Aucune sauv. créée » pour une tactique
+  - Windows bloque peut-être Documents : voir le dossier de remplacement à la section 3.
+Un jeune dépasse son POT
+  - Normal pour environ 1 joueur sur 10 (section 5).
 Tout désinstaller pour comparer : Retirer.cmd, puis vérifier que le problème persiste sans le mod.
 Quelques avertissements dans LogOutput.log sont normaux ; ErrorLog.log vide est bon signe.
 
@@ -475,6 +516,9 @@ avant envoi).
 « Ne gère pas mon équipe B »         phase10_team_b_mode=off
 « Mon propre programme semi-pro »    l'enregistrer sous le nom exact SEMI PRO, mode semipro
 « Rangs S plus rares »               rg.thresholds.S plus haut (ex. 98), puis F9
+« Relire le championnat maintenant » Maj+F9 dans le jeu (relecture de l'effectif activée)
+« Championnat seulement à la main »  Notes > Championnat relu > Manuellement. Fichier : division_frequence=manuel
+« Partir en vacances avec une touche » État et touches > Vacances par touches (copie de la sauvegarde avant)
 « Revoir la fenêtre noire »          décocher « Ne pas afficher la fenêtre BepInEx »
 « Couleurs d'origine »               Couleurs > « Remettre les couleurs d'origine » > Appliquer
 
@@ -483,5 +527,5 @@ avant envoi).
 ====================================================================
 FMDataDisplay de fredGob (point de départ du module principal) ; Save My Time de LaurMods (mécanisme dont
 s'inspire l'entraînement) ; HarvestGreen22, Purity, CAIOGRACO (données et courbes des notes) ; fm27-trainer de
-Sem Hiel (codes des séances) ; AlexJeuVideal (programmes d'entraînement) ; RocknRolla (idées) ; BepInEx et ses bibliothèques.
+Sem Hiel (codes des séances) ; AlexJeuVideal (programmes d'entraînement) ; BepInEx et ses bibliothèques.
 Le détail et les licences sont dans NOTICE.txt et le dossier « licences » du paquet.

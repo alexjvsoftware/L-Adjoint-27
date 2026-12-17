@@ -233,7 +233,7 @@ internal sealed class Reglages
             EffectifQuotidien = C("effectif_quotidien", "0") == "1",
             ConditionPct = C("condition_pct", "0") == "1",
             EffectifToutes = C("effectif_toutes_equipes", "0") == "1",
-            DivisionFrequence = Choix(C("division_frequence", ""), "hebdo", "hebdo", "quotidien", "complet"),
+            DivisionFrequence = Choix(C("division_frequence", ""), "hebdo", "hebdo", "quotidien", "complet", "manuel"),
             AgeSemaines = Choix(C("couleurs_age_semaines", ""), "4", "2", "3", "4", "6", "8", "12"),
             Style = Choix(C("phase10_style", ""), "efficacite", "efficacite", "fulldev"),
             StyleB = Choix(C("phase10_style_b", ""), "efficacite", "efficacite", "fulldev"),

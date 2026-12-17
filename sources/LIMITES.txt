@@ -1,4 +1,4 @@
-L'Adjoint 27 - limites connues (v245, 10/12/2026)
+L'Adjoint 27 - limites connues (v248, 17/12/2026)
 =======================================================
 
 Notes
@@ -13,6 +13,10 @@ Notes
    (POT and MMAX only show in a career created with the game's built-in editor option enabled. It is free, not
    the paid add-on. Without it POT stays empty; the other ratings work either way.)
  - Les gardiens n'ont pas de MMAX ni de POT.
+ - Le POT annonce le niveau que le joueur ne dépassera pas, 9 fois sur 10, au sommet de sa carrière. Environ
+   1 joueur sur 10 le dépasse quand même (temps de jeu, blessures, part de hasard du jeu). Pour les moins de
+   23 ans, il est calé sur un monde où l'ordinateur gère tous les clubs, suivi sur 10 ans : sur 2-3 saisons, il
+   paraît donc généreux. (POT is the peak a player will not pass 9 times out of 10; about 1 in 10 still does.)
  - Une autre sauvegarde du même monde, avec les mêmes joueurs aux mêmes rangs, passe le contrôle des notes :
    ses notes restent montrées jusqu'au calcul suivant.
  - Les notes de douze parties au plus sont gardées (BepInEx/config/fm27_notes_parties). Au retour sur une partie,
@@ -50,6 +54,10 @@ Programmes fournis
 Colonne COND et effectif relu chaque jour (éteints par défaut)
  - COND (condition en %) ne montre que votre effectif. Les notes de l'effectif ne sont relues chaque jour qu'après
    un premier calcul complet (F9 ou automatique) ; les joueurs aux attributs masqués restent sans note.
+ - La condition est relue une fois par jour de jeu, quand le jeu est au repos : un jour passé sans pause n'est pas
+   relu, et le jeu peut encore rendre la valeur de la veille. Ctrl+F9 relit la condition tout de suite (même
+   pendant un calcul complet).
+ - « Championnat relu : Manuellement » : le championnat n'est relu qu'avec Maj+F9 (Maj+F9 marche avec tous les choix).
  - Nos colonnes se déplacent à la souris et leur place est gardée d'un lancement à l'autre (F11 les remet au
    début). Le jeu reconstruit parfois le tableau : le mod rejoue alors le déplacement ; des écarts brefs sont
    possibles.
@@ -85,6 +93,10 @@ Vitesse
    image. Au lancement et au changement de partie, des images de 1 à 2 s restent, dues surtout au jeu.
  - Avec une grande base et un calcul fréquent, une simulation rapide peut enchaîner deux calculs (environ 6 à
    11 minutes chacun) ; un rythme au mois l'évite le plus souvent.
- - Le calcul discret réduit ses lots quand le jeu est occupé : le calcul dure alors plus longtemps.
+ - Le calcul discret réduit ses lots quand le jeu est occupé : le calcul dure alors plus longtemps. Décoché, le
+   calcul va à pleine vitesse, même pendant que vous jouez : l'affichage du jeu peut alors ramer.
+ - Il est conseillé de ne pas jouer (ni avancer les jours) pendant un calcul complet.
+ - Avancement du calcul (%, temps restant, heure de fin) : dans la fenêtre de réglages (onglet Notes et titre de la
+   fenêtre). La toute première estimation est approximative ; elle se règle sur la durée du dernier calcul complet.
  - Les fichiers d'état de l'entraînement (envois faits, semaines posées) restent écrits sur le fil du jeu,
    volontairement : leur perte ferait renvoyer un programme.

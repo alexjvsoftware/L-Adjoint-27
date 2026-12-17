@@ -68,6 +68,16 @@ internal static class VacancesRegles
     internal static bool Confirme(int option, int attendue, long depuisMs) =>
         option == attendue && depuisMs >= 0 && depuisMs <= ConfirmationMs;
 
+    // v245d : l'écran des vacances du jeu n'est lié que pendant un appui. Le 11/12, avec ses liaisons gardées
+    // ouvertes toute la partie, le jeu n'a plus chargé aucun écran après un retour de vacances le jour d'un match ;
+    // le même retour par l'écran du jeu, sans ces liaisons, n'a rien bloqué.
+    // Attente des valeurs après la liaison, au plus :
+    internal const long AttenteLiaisonMs = 3000;
+
+    // Vrai : plus rien n'est en cours (ni demande, ni départ, ni second appui attendu) : refermer les liaisons
+    internal static bool Refermer(int etape, bool demandeEnCours, int attendue, long depuisAttenteMs) =>
+        etape == 0 && !demandeEnCours && (attendue < 0 || depuisAttenteMs < 0 || depuisAttenteMs > ConfirmationMs);
+
     // Les choix voulus, tels que le jeu les relit. Les touches ne postulent jamais à un poste.
     internal static string Nombre(int n) => "SI.Core.DynamicNumber:" + n;
 

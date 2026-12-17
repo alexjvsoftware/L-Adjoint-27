@@ -19,6 +19,27 @@ internal static class Essais
 {
     private static int _ok, _ko;
 
+    // v248 : avancement du calcul lu dans fm27_calcul_etat.txt
+    private static void Calcul()
+    {
+        Langue.Choisir("fr");
+        var maintenant = new DateTime(2026, 12, 15, 12, 30, 0);
+        string Fichier(string etat, string maj) => "etat=" + etat + "\ntype=complet\netape=calcul MT de 75340 joueurs\nrang=2/3\npourcent=42\necoule_s=150\nrestant_s=207\nfin=2026-12-15T12:33:27\npause=0\ndiscret=0\nmaj=" + maj + "\n";
+        var e = SuiviCalcul.Lire(Fichier("en_cours", "2026-12-15T12:29:58"), maintenant);
+        Verifier("calcul : en cours, barre à 42 %, étape, temps restant et heure de fin", e.EnCours && e.Pourcent == 42 && e.Ligne.Contains("42 %") && e.Ligne.Contains("étape 2/3")
+                 && e.Detail.Contains("reste environ 3 min") && e.Detail.Contains("fin vers 12:33") && e.Detail.Contains("ne jouez pas") && e.Titre.Contains("42 %"), e.Ligne + " | " + e.Detail + " | " + e.Titre);
+        e = SuiviCalcul.Lire(Fichier("en_cours", "2026-12-15T12:28:00"), maintenant);
+        Verifier("calcul : plus de mise à jour depuis 2 min = interrompu, pas de barre", !e.EnCours && e.Ligne.Contains("interrompu") && e.Titre == "", e.Ligne);
+        e = SuiviCalcul.Lire(Fichier("termine", "2026-12-15T12:29:58").Replace("ecoule_s=150", "ecoule_s=390"), maintenant);
+        Verifier("calcul : terminé, heure et durée", !e.EnCours && e.Ligne.Contains("terminé à 12:33") && e.Ligne.Contains("7 min"), e.Ligne);
+        e = SuiviCalcul.Lire("", maintenant);
+        Verifier("calcul : sans fichier, aucun calcul", !e.EnCours && e.Ligne == "Aucun calcul en cours.", e.Ligne);
+        e = SuiviCalcul.Lire(Fichier("en_cours", "2026-12-15T12:29:58").Replace("pause=0", "pause=1"), maintenant);
+        Verifier("calcul : en pause, la consigne est dite", e.Detail.Contains("En pause"), e.Detail);
+        Verifier("calcul : durées lisibles", SuiviCalcul.Duree(45) == "45 s" && SuiviCalcul.Duree(720) == "12 min" && SuiviCalcul.Duree(3900) == "1 h 05",
+                 SuiviCalcul.Duree(45) + " " + SuiviCalcul.Duree(720) + " " + SuiviCalcul.Duree(3900));
+    }
+
     private static void Verifier(string nom, bool ok, string detail = "")
     {
         Console.WriteLine((ok ? "OK    " : "ÉCHEC ") + nom + (ok || detail.Length == 0 ? "" : " : " + detail));
@@ -56,6 +77,7 @@ internal static class Essais
         Couleurs(Neuf(travail, "couleurs"));
         Dossiers(Neuf(travail, "dossiers"));
         Langues(Neuf(travail, "langues"));
+        Calcul();
         if (jeu != null) Reel(Copie(travail, jeu));
         Console.WriteLine("SUMMARY pass=" + _ok + " fail=" + _ko);
         return _ko == 0 ? 0 : 1;
@@ -67,7 +89,7 @@ internal static class Essais
     private static string Copie(string travail, string jeu)
     {
         var config = Directory.CreateDirectory(Path.Combine(travail, "jeu", "BepInEx", "config")).FullName;
-        foreach (var nom in new[] { Dossier.Colonnes, Dossier.Notes, Dossier.Couleurs, "fm27_notes_etat.txt", "fm27_notes.meta.json", "PHASE10_TEAMS_STATUS.txt", CalendarPhases.FileName })
+        foreach (var nom in new[] { Dossier.Colonnes, Dossier.Notes, Dossier.Couleurs, "fm27_notes_etat.txt", "fm27_notes.meta.json", "PHASE10_TEAMS_STATUS.txt", CalendarPhases.FileName, SuiviCalcul.Fichier })
             if (File.Exists(Path.Combine(jeu, nom))) File.Copy(Path.Combine(jeu, nom), Path.Combine(config, nom));
         var plugins = Directory.CreateDirectory(Path.Combine(travail, "jeu", "BepInEx", "plugins")).FullName;
         File.WriteAllText(Path.Combine(plugins, "FM27Explorer.dll"), "");

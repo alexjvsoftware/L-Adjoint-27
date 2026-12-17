@@ -1,5 +1,5 @@
 COMPLETE GUIDE TO "L'ADJOINT 27" FOR AN AI ASSISTANT
-Test version v244 - Football Manager 27 version 27.1.1 - Windows
+Test version v248 - Football Manager 27 versions 27.1.1 and 27.2.0 - Windows
 ====================================================================
 
 HOW TO USE IT (user)
@@ -49,7 +49,7 @@ It provides:
  b) their display: table columns, hover preview, badges on the player profile, tactics view;
  c) optional automatic training (off after installation);
  d) a separate settings window.
-Only tried on Football Manager 27 version 27.1.1, on Windows, with the game set to French. Other game languages
+Only tried on Football Manager 27 versions 27.1.1 and 27.2.0, on Windows, with the game set to French. Other game languages
 are untested, especially the check of training weeks. The test version has not been tried on a fresh Steam or
 Epic installation. The game's licence agreement restricts modification: a mod is installed at the user's risk.
 
@@ -73,6 +73,10 @@ User folder:
   Documents\Sports Interactive\Football Manager 27\schedules   training schedules (.fmf)
   Documents\Sports Interactive\Football Manager 27\games       game saves (do not touch)
   Documents\Sports Interactive\Football Manager 27\exports     extractions of the rating calculation
+If Windows blocks Documents for the game ("Controlled folder access"), FM uses
+C:\Users\<user>\Sports Interactive\Football Manager 27 instead (same subfolders). Since v245 the mod follows the
+same folder as the game and copies missing schedules there without overwriting anything. The user's tactics and
+saves must then be there too (otherwise loading a tactic shows "no saves created").
 
 Main files in <GAME>\BepInEx\config:
   fm27explorer_colonne.txt     display, views, training (section 8)
@@ -87,21 +91,24 @@ Some files only appear after a first launch, a first calculation or a first chan
 ====================================================================
 4. INSTALL, UPDATE, REMOVE
 ====================================================================
-Install: with the game closed, run Installer_Adjoint_27.exe (it follows the Windows language), or extract
-Adjoint_27.zip, double-click Installer.cmd and confirm the game folder.
-Installer.cmd speaks French:
+Install: with the game closed, run Installer_Adjoint_27.exe (one file, French or English, unsigned: Windows may
+warn "unknown publisher"). Or extract the whole Adjoint_27.zip archive, double-click Installer.cmd and confirm
+the game folder. Installer.cmd speaks French:
   "Chemin du dossier du jeu (celui qui contient fm.exe)"  = type the path of the game folder (if asked)
   "Installer dans « ... » ? (o/n)"                        = type o for yes, then Enter
 It writes into the game folder and copies the schedules into "schedules" (a schedule of the same name that is
-already there and different is kept). An existing BepInEx 6 IL2CPP is kept (not tried with other mods); any other kind of loader: nothing is
+already there and different is kept). If BepInEx 6 (IL2CPP) is already installed, it is kept as is and only
+L'Adjoint is added (Retirer.cmd then removes only L'Adjoint); if a loader of another kind is there, nothing is
 installed.
 First launch: Internet required (the loader downloads Unity libraries and prepares its files). A black window
-opens: do not close it. It hides once the mod is loaded.
+opens: do not close it. The game may stay frozen for several minutes (about 3 on a laptop), only once. The window
+hides once the mod is loaded.
 An antivirus may flag winhttp.dll: the user should only add an exception after checking.
 Remove: with the game closed, Retirer.cmd (saves are not touched; settings and ratings are kept; added
 schedules are removed except modified ones). "Retirer.cmd -Tout" (from a command prompt opened in the package
 folder) also removes settings and ratings.
-Update the mod: game closed, run the new installer (settings and ratings are kept).
+Update the mod: game closed, run the new installer (or Installer.cmd from the new archive). Settings and ratings
+are kept.
 After a game update: the loader prepares again (long launch, with nothing on screen if the black window is
 hidden); the mod may stop working on the new game version.
 
@@ -112,6 +119,11 @@ NA   current level, out of 20, with one decimal.
 GEN  the same level on a 1 to 99 scale (conversion in section 10).
 POT  potential, on the same scale as the chosen view. Goalkeepers have none. In settings and files it is also
      called MMAX (field "mmax_p90").
+     Meaning (v248): the level the player will not pass, 9 times out of 10, at their career peak, from their age
+     and remaining potential (potential stored by the game minus current ability). Never below NA. About 1
+     player in 10 still passes it (playing time, injuries, the game's randomness): that is intended, not a bug.
+     For under-23s it aims at the peak (5 to 10 years later), so over 2 or 3 seasons it looks generous. Past
+     30, POT = NA most of the time.
 RG   rank from S to E: the player's level compared with the players of their league.
      - Compared with players of the same natural position if there are at least 30 of them, otherwise with the
        whole league. A player with several natural positions is ranked in an "other" group.
@@ -119,13 +131,17 @@ RG   rank from S to E: the player's level compared with the players of their lea
      - Default thresholds, in percentiles: S 95 and above, A 85, B 60, C 35, D 15, E below.
 
 When the calculation runs:
- - F9 key (start or stop);
+ - F9 key (start or stop); Shift+F9 refreshes the league at once (squad refresh on); Ctrl+F9 refreshes condition
+   (COND column) at once, even during a full calculation;
  - if automatic calculation is on: on the first launch, then at the chosen frequency (day of the week, in-game
    date), and when another career or an earlier date is loaded.
 It waits until the game date has been stable for a few seconds. It lasts several minutes (about 6 to 11 on a
 large database) and longer with "quiet calculation", which reduces its batches when the game is busy or when the
 mouse or keyboard is used. After changing the engine, the goalkeeper profile or the RG thresholds, run the
 calculation again (F9) to see the effect.
+During a full calculation or a league refresh, the settings window (Ratings page and window title) shows %, step,
+elapsed time, time left and end time. Better not to play during a full calculation. Since v248, players are
+read outside the tables on screen. "Quiet calculation" unticked: it is really off (full speed, even while playing).
 Ratings of up to 12 saves are kept and put back when returning to a save, without a new calculation if its date
 has neither gone back nor passed the due date and if the calculation settings are the same.
 
@@ -149,7 +165,9 @@ Known limits:
    Whether a "L'Adjoint 27" category appears in the game's column picker is not confirmed: do not rely on it.
  - Coloured cells.
  - Quick preview when hovering a player (rating, potential, rank).
- - Badges on the player profile (rating, potential, rank).
+ - Badges on the player profile (rating, potential, rank). They do not show on the transfer offer and contract
+   negotiation screens (v248).
+ - Our columns move like the game's; their place is kept from one start to the next (v244).
  - Tactics view: rating and rank on the players on the pitch and in the substitutes box. A row whose player is
    not designated by the game stays without a rating; a long name may be cut.
 
@@ -185,7 +203,8 @@ game picks changes up within a few seconds. The window keeps a .bak copy of the 
   "Wait before starting" (5, 10, 15, 30, 60 s), "Quiet calculation".
   "Squad refreshed every day": "Refresh my squad's ratings every in-game day", "League refreshed" (every week,
   every day, only with the full calculation), "Full calculation forced after" (2 to 12 weeks), "Also refresh the
-  club's other teams", "Squad condition (%) column".
+  club's other teams", "Squad condition (%) column". "League refreshed" also offers "Manually (Shift+F9 in the
+  game)" (v248).
 "Columns and badges" page
   Rating, Potential, Rank columns; "Column titles" (French: NA, GEN, RG / English: CUR, OVR, RNK); "Add the
   columns to player tables automatically"; "Colour the cells of these columns"; "Quick preview when hovering a
@@ -197,11 +216,14 @@ game picks changes up within a few seconds. The window keeps a .bak copy of the 
 "Colours" page
   Sub-tabs NA, GEN, RG, NA → GEN conversion; "Restore default colours" then "Apply".
 "Status and keys" page
-  "F9: start or stop the rating calculation"; "F11: add our columns to the table on screen";
+  "F9: start or stop the rating calculation (Shift+F9: league; Ctrl+F9: condition)"; "F11: add our columns to the table on screen";
   "Do not show the BepInEx window" (the log is still written; if BepInEx fails to load, it reopens the
   console); state of the last and next calculation, players rated, schedules prepared for the second team and
   youth; "Refresh"; "Open the game log"; "Prepare a diagnostic report…" (local zip, names and paths masked,
   content shown before saving, nothing is sent: the user attaches it themself).
+  "Holiday keys" (see section 11 ter): "Go on holiday with keyboard keys", keys for "Until the next match",
+  "One month", "One week", "Transfer offers", "Only sell transfer-listed players", "Use the current match
+  tactics", "Use the team selection if possible".
 "Credits" page
 
 ====================================================================
@@ -261,10 +283,24 @@ Training (preferably use the window, which writes these lines together)
   effectif_quotidien=1|0        squad refreshed every in-game day. Absent: 0.
   condition_pct=1|0             COND column (condition in %). Absent: 0.
   effectif_toutes_equipes=1|0   also refresh the reserve and youth teams. Absent: 0.
-  division_frequence=hebdo|quotidien|complet            league refresh (weekly, daily, only with the full calculation). Absent: hebdo.
+  division_frequence=hebdo|quotidien|complet|manuel     league refresh (weekly, daily, only with the full
+                                                        calculation, manuel = only Shift+F9). Absent: hebdo.
   couleurs_age_semaines=2|3|4|6|8|12                    full calculation forced after this many weeks. Absent: 4.
   libelles=fr|en                column titles: NA, GEN, RG or CUR, OVR, RNK (POT unchanged), at the next start.
                                 Absent: fr.
+
+Holiday keys (preferably through the window, "Status and keys" page)
+  vacances_touches=1|0          holiday keys. Absent: 0 (the old key vacances_essai is still read).
+  vacances_touche_match=Ctrl+F12, vacances_touche_mois=Ctrl+Maj+F12, vacances_touche_semaine=Ctrl+Alt+F12
+                                defaults (line absent or empty); "aucune" = no key. Written with French names:
+                                modifier+key. Modifiers: Ctrl, Ctrl+Maj (Maj = Shift), Ctrl+Alt, AltGr,
+                                AltGr+Maj, Alt, Alt+Maj. Keys: F12, F1, F2, F3, F5, F6, F7, F8, B, C, D, E, F, G,
+                                H, I, J, K, L, N, O, P, R, S, T, U, V, X. Never a key alone. An unreadable or
+                                forbidden value counts as "aucune".
+  vacances_offres=2|1|0         2 reject all offers, 1 accept offers at the asking price, 0 accept every offer.
+                                Absent or unreadable: 2.
+  vacances_liste, vacances_tactique, vacances_selection = 1|0     only sell listed players, current match
+                                tactics, team selection if possible. Absent: 0.
 
 Back to the original file: with the game closed, rename the file (for example to .old); it is recreated with the
 values of a new installation at the next launch (training is off again).
@@ -421,29 +457,28 @@ Diagnostic report ("Status and keys" page)
   Local zip, names and paths masked, content shown before saving, nothing is sent.
 
 ====================================================================
-11 ter. NEW IN v244: HOLIDAY KEYS, COLUMNS, POT
+11 ter. WHAT'S NEW IN v244 TO v248
 ====================================================================
-Holiday keys (Status and keys page; off by default)
-  vacances_touches=1|0                     Absent: 0.
-  vacances_touche_match=Ctrl+F12           next match; "aucune": no key
-  vacances_touche_mois=Ctrl+Maj+F12        one month (Maj = Shift)
-  vacances_touche_semaine=Ctrl+Alt+F12     one week
-  vacances_offres=0|1|2                    0 all accepted, 1 at asking price, 2 all refused. Absent: 2.
-  vacances_liste=1|0  vacances_tactique=1|0  vacances_selection=1|0     Absent: 0.
-  Press twice to leave; a message appears on screen each time. Nothing leaves on a match day. Never applies for a
-  job. If the game does not take the length or the offers asked for, nothing is sent. Log:
-  BepInEx\config\VACANCES.txt. The game moves on: advise a copy of the save. Tried on one computer only, game
-  set to French; another game language may refuse "next match" because the date is read from the game's text.
-Columns: can be dragged, their place is kept between launches (BepInEx\config\fm27_colonnes_places.txt); F11 puts
-  them back at the start and forgets the place.
-POT and MMAX: only shown in a career created with the game's built-in editor option on (free).
-Training: a pre-season or calendar setting changed during a save is sent without waiting.
+v244: one-file installer (French or English), an existing BepInEx 6 kept; movable columns, place kept; COND
+  filled after a career change; chained pre-season and calendar set mid-game sent at once; holiday keys (idea:
+  RocknRolla), off by default.
+  Holidays: two presses (the first shows the return date, the second leaves); the keys leave with the window's
+  choices, without applying for a job; on a match day nothing leaves. Tried on one PC only: advise copying the
+  save before the first try.
+v245: the mod follows the game folder when Windows blocks Documents (section 3); automatic training closes its
+  links to the game after each schedule.
+v246: new AlexJeuVideal pre-season, "PREP - Dim - SEM 1 - AJV" updated (SEM 2 and SEM 3-6 unchanged).
+v248: full calculation (F9) reads players outside the tables on screen and refreshes condition every day;
+  progress in the window; quiet calculation unticked = off; Shift+F9 (league) and the "Manually" choice; Ctrl+F9
+  (condition); badges no longer on offer and contract screens; POT recalibrated (section 5); second team on the
+  physical schedule no longer wrongly logged as "not matching".
+  Known, not fixed yet: during a full calculation, the game's message panel may stay empty.
 
 ====================================================================
 12. TROUBLESHOOTING
 ====================================================================
 The mod does not load
-  - Is the game on 27.1.1? Did Installer.cmd finish without error?
+  - Is the game on 27.1.1 or 27.2.0? Did the installer finish without error?
   - Does <GAME>\BepInEx\LogOutput.log exist and mention "L'Adjoint 27"? What does ErrorLog.log say?
   - Did an antivirus quarantine winhttp.dll?
   - First launch: is Internet available?
@@ -459,7 +494,11 @@ No schedule set
     and PHASE10_TEAMS_STATUS.txt; "CLE_ABSENTE" means a match pattern with no schedule.
   - Was the game saved after the schedule was set?
 Game slowed down during simulation
-  - frequence=1m (or longer), calcul_discret=1.
+  - frequence=1m (or longer), calcul_discret=1; avoid playing during a full calculation.
+Schedules missing although installed, "no saves created" for a tactic
+  - Windows may be blocking Documents: see the replacement folder in section 3.
+A youngster passes their POT
+  - Normal for about 1 player in 10 (section 5).
 To compare without the mod: Retirer.cmd, then check whether the problem remains.
 A few warnings in LogOutput.log are normal; an empty ErrorLog.log is a good sign.
 
@@ -477,6 +516,9 @@ before sending).
 "Do not manage my second team"       phase10_team_b_mode=off
 "My own semi-pro schedule"           save it under the exact name SEMI PRO, mode semipro
 "Rarer S ranks"                      higher rg.thresholds.S (for example 98), then F9
+"Refresh the league now"             Shift+F9 in the game (squad refresh on)
+"League only by hand"                Ratings > League refreshed > Manually. File: division_frequence=manuel
+"Go on holiday with a key"           Status and keys > Holiday keys (copy the save first)
 "Show the black window again"        untick "Do not show the BepInEx window"
 "Default colours"                    Colours > "Restore default colours" > Apply
 
@@ -485,5 +527,5 @@ before sending).
 ====================================================================
 FMDataDisplay by fredGob (starting point of the main module); Save My Time by LaurMods (mechanism that inspired
 the training feature); HarvestGreen22, Purity, CAIOGRACO (data and curves of the ratings); fm27-trainer by
-Sem Hiel (session codes); AlexJeuVideal (training schedules); RocknRolla (ideas); BepInEx and its libraries.
+Sem Hiel (session codes); AlexJeuVideal (training schedules); BepInEx and its libraries.
 Details and licences are in NOTICE.txt and the "licences" folder of the package.

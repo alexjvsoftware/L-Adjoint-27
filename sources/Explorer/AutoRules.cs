@@ -281,14 +281,18 @@ internal static class AutoRules
 
     // Taille des lots après celui-ci : divisée si une image longue ou un lot incomplet, doublée si le lot est
     // revenu vite et que rien n'a figé récemment
-    public static int NextChannels(int channels, int min, int max, bool complete, double seconds, bool longFrame, bool calm)
+    // v248 : quiet = calcul discret ; coupé, une image longue ne réduit plus les lots et n'empêche plus de les doubler
+    public static int NextChannels(int channels, int min, int max, bool complete, double seconds, bool longFrame, bool calm, bool quiet = true)
     {
-        if (longFrame) return Math.Max(min, Math.Min(channels, GentleChannels));
+        if (longFrame && quiet) return Math.Max(min, Math.Min(channels, GentleChannels));
         if (!complete) return Math.Max(min, channels / 2);
-        return !calm && seconds < 2 ? Math.Min(max, channels * 2) : channels;
+        return !(calm && quiet) && seconds < 2 ? Math.Min(max, channels * 2) : channels;
     }
 
-    public static int BatchChannels(int full, bool gentle) => gentle ? Math.Min(full, GentleChannels) : full;
+    // v247 : lot accroché au tableau affiché pendant l'utilisation : bien plus petit (l'affichage se brouillait)
+    public const int UiGentleChannels = 500;
+    public static int BatchChannels(int full, bool gentle, bool onUi = false) =>
+        gentle ? Math.Min(full, onUi ? UiGentleChannels : GentleChannels) : full;
 
     public const int BatchRetries = 2;
 

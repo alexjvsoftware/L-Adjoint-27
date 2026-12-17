@@ -77,6 +77,12 @@ internal sealed class Fenetre : Form
     private readonly Puce _changements = new Puce { Anchor = AnchorStyles.Left };
     private readonly List<Control> _trouves = new List<Control>();
     private readonly Timer _horloge = new Timer { Interval = 500 };
+    // v248 : avancement du calcul en cours (fichier réécrit par le module toutes les 2 s)
+    private readonly TexteTheme _calculLigne = new TexteTheme { Text = "", Tag = "texte", AutoSize = true, Margin = Echelle.Marge(0, 2, 0, 2) };
+    private readonly BarreCalcul _calculBarre = new BarreCalcul { Visible = false, Width = Echelle.E(520) };
+    private readonly TexteTheme _calculDetail = new TexteTheme { Text = "", Tag = "note", AutoSize = true, Visible = false, Margin = Echelle.Marge(0, 2, 0, 2), Font = Theme.Police(9f) };
+    private string _titre = "";
+    private int _tics;
     private readonly Button _appliquer = new BoutonTheme { Text = T("Appliquer", "Apply"), AutoSize = true, Principal = true };
     private readonly Button _origine = new BoutonTheme { Text = T("Valeurs recommandées", "Recommended values"), AutoSize = true };
     private readonly Label _message = new TexteTheme { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, Margin = Echelle.Marge(12, 0, 12, 0) };
@@ -111,7 +117,7 @@ internal sealed class Fenetre : Form
     private readonly CheckBox _effectif = Case(T("Relire les notes de mon effectif chaque jour de jeu", "Refresh my squad's ratings every in-game day"));
     private readonly CheckBox _condition = Case(T("Colonne de condition (%) de mon effectif", "Squad condition (%) column"));
     private readonly CheckBox _effectifToutes = Case(T("Relire aussi les autres équipes du club (réserve, jeunes)", "Also refresh the club's other teams (reserve, youth)"));
-    private readonly ComboBox _divisionFrequence = Liste(new[] { new[] { "hebdo", T("Chaque semaine", "Every week") }, new[] { "quotidien", T("Chaque jour (plus long)", "Every day (slower)") }, new[] { "complet", T("Seulement avec le calcul complet", "Only with the full calculation") } });
+    private readonly ComboBox _divisionFrequence = Liste(new[] { new[] { "hebdo", T("Chaque semaine", "Every week") }, new[] { "quotidien", T("Chaque jour (plus long)", "Every day (slower)") }, new[] { "complet", T("Seulement avec le calcul complet", "Only with the full calculation") }, new[] { "manuel", T("Manuellement (Maj+F9 dans le jeu)", "Manually (Shift+F9 in the game)") } });
     private readonly ComboBox _ageSemaines = Liste(new[] { "2", "3", "4", "6", "8", "12" }.Select(n => new[] { n, n + T(" semaines", " weeks") }).ToArray());
 
     // Colonnes et pastilles
@@ -139,7 +145,7 @@ internal sealed class Fenetre : Form
     private readonly Panel _apercuGen = new Apercu(), _apercuNa = new Apercu(), _apercuRg = new Apercu();
 
     // État et touches
-    private readonly CheckBox _f9 = Case(T("F9 : lancer ou arrêter le calcul des notes", "F9: start or stop the rating calculation"));
+    private readonly CheckBox _f9 = Case(T("F9 : lancer ou arrêter le calcul des notes (Maj+F9 : championnat ; Ctrl+F9 : condition)", "F9: start or stop the rating calculation (Shift+F9: league; Ctrl+F9: condition)"));
     private readonly CheckBox _f11 = Case(T("F11 : ajouter nos colonnes au tableau affiché", "F11: add our columns to the table on screen"));
     private readonly CheckBox _console = Case(T("Ne pas afficher la fenêtre BepInEx", "Do not show the BepInEx window"));
     private readonly TextBox _etat = Texte(110), _equipes = Texte(150);
@@ -167,7 +173,7 @@ internal sealed class Fenetre : Form
         Choisir(_theme, Theme.Normaliser(theme));
         Theme.Choisir(Code(_theme));
         SuspendLayout();
-        Text = T("L'Adjoint 27 — Réglages", "L'Adjoint 27 — Settings");
+        Text = _titre = T("L'Adjoint 27 — Réglages", "L'Adjoint 27 — Settings");
         Font = SystemFonts.MessageBoxFont;
         AutoScaleMode = AutoScaleMode.None;   // la mise à l'échelle automatique doublait certains éléments : voir Echelle
         ClientSize = Echelle.Taille(980, 700);
@@ -267,7 +273,7 @@ internal sealed class Fenetre : Form
         SuivreDefilement(this);
         Theme.Habiller(this);
         _theme.SelectedIndexChanged += (s, e) => { Habiller(); retenirTheme?.Invoke(Code(_theme)); };
-        _horloge.Tick += (s, e) => { if (Visible) MajChangements(); };
+        _horloge.Tick += (s, e) => { if (Visible) MajChangements(); if (_tics++ % 4 == 0) MajCalcul(); };
         _horloge.Start();
         // La liste doit avoir fini de répondre avant que sa fenêtre soit remplacée
         _langue.SelectedIndexChanged += (s, e) => { if (IsHandleCreated) BeginInvoke(new Action(ChangerLangue)); else ChangerLangue(); };
@@ -381,9 +387,26 @@ internal sealed class Fenetre : Form
         return p.Page(T("Entraînement", "Training"));
     }
 
+    // v248 : barre d'avancement, temps restant et heure de fin ; aussi dans le titre de la fenêtre (vu de partout)
+    internal void MajCalcul()
+    {
+        var e = SuiviCalcul.Lire(SuiviCalcul.LireFichier(_config), DateTime.Now);
+        if (_calculLigne.Text != e.Ligne) _calculLigne.Text = e.Ligne;
+        _calculBarre.Visible = e.EnCours;
+        if (_calculBarre.Valeur != e.Pourcent) _calculBarre.Valeur = e.Pourcent;
+        _calculDetail.Visible = e.EnCours;
+        if (_calculDetail.Text != e.Detail) _calculDetail.Text = e.Detail;
+        var titre = _titre + e.Titre;
+        if (Text != titre) Text = titre;
+    }
+
     private TabPage PageNotes()
     {
         var p = new Grille();
+        p.Titre(T("Calcul en cours", "Running calculation"));
+        p.Large(_calculLigne);
+        p.Large(_calculBarre);
+        p.Large(_calculDetail);
         p.Titre(T("Notes affichées", "Ratings shown"));
         p.Champ(T("Vue", "View"), _vue);
         p.Champ(T("Moteur de calcul", "Rating engine"), _moteur);
@@ -395,12 +418,15 @@ internal sealed class Fenetre : Form
         p.Champ(T("Attendre avant de lancer", "Wait before starting"), _attente);
         p.Note(T("Le calcul part aussi au premier lancement et quand vous chargez une autre carrière ou une date plus ancienne.\r\nAu mois ou à l'année : le jour choisi le plus proche de la date anniversaire.\r\nDécoché : le calcul ne part qu'avec F9.", "The calculation also starts on the first launch and when you load another career or an earlier date.\r\nMonthly or yearly: the chosen day closest to the anniversary date.\r\nUnticked: the calculation only starts with F9."));
         p.Large(_discret);
+        p.Note(T("Décoché : le calcul va à pleine vitesse même pendant que vous jouez (l'affichage du jeu peut alors ramer).", "Unticked: the calculation runs at full speed even while you play (the game's display may then lag)."));
         p.Titre(T("Effectif relu chaque jour", "Squad refreshed every day"));
         p.Large(_effectif);
         p.Champ(T("Championnat relu", "League refreshed"), _divisionFrequence);
+        p.Note(T("Maj+F9 dans le jeu relit le championnat tout de suite, quel que soit ce choix ; « Manuellement » : seulement avec Maj+F9.", "Shift+F9 in the game refreshes the league at once, whatever this choice; \"Manually\": only with Shift+F9."));
         p.Champ(T("Calcul complet imposé après", "Full calculation forced after"), _ageSemaines);
         p.Large(_effectifToutes);
         p.Large(_condition);
+        p.Note(T("Ctrl+F9 dans le jeu relit la condition tout de suite (même pendant le calcul complet), sans relancer F9.", "Ctrl+F9 in the game refreshes condition at once (even during the full calculation), without running F9 again."));
         p.Note(T("Chaque jour de jeu, quand le jeu est au repos, seules les notes de votre équipe 1 sont relues (et, une fois par semaine, celles de son championnat), puis fusionnées dans le dernier calcul complet ; les rangs RG sont recalculés. Les seuils des couleurs S/A/B/C/D (onglet Couleurs) restent ceux du dernier calcul complet : au-delà de la limite choisie, un calcul complet est relancé.\r\n" +
                  "Première fois : un calcul complet est nécessaire d'abord (F9 ou automatique). Changer de carrière ou de réglages du calcul en demande un nouveau.\r\n" +
                  "Condition : ajoutez la colonne COND (catégorie L'Adjoint 27) depuis le menu des colonnes du jeu ; elle ne montre que votre effectif, 0 à 100 %. Idée : RocknRolla.",

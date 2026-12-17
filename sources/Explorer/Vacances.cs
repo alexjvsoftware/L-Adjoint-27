@@ -4,6 +4,8 @@
 // l'événement de départ (22). Texte différent : rien n'est envoyé. Deux appuis pour partir, un message à l'écran à
 // chaque réponse. Départ avec les choix de la fenêtre de réglages (offres refusées par défaut), jamais de
 // candidature à un poste. Aucun crochet.
+// v245d : l'écran des vacances du jeu n'est lié qu'à l'appui d'un raccourci, et délié dès que plus rien n'est en
+// cours (refus, départ constaté, abandon, second appui non venu). Jusqu'à la v245c il restait lié toute la partie.
 // Ne jamais crocheter OpenChannel, UpdateChannelData, SetData ni CloseChannel : plantage au lancement (v239g).
 using System;
 using System.Collections.Generic;
@@ -28,13 +30,13 @@ internal static class Vacances
     private static Bindings _b;
     private static Bindings.Key _ecran, _type, _choix, _liste, _retour, _offres, _candidatures, _enVacances, _peut,
                                 _listeSeule, _tactique, _selection;
-    private static readonly List<Bindings.ValueChangedCallback> Rappels = new();
+    private static readonly List<(Bindings.Key Cle, Bindings.ValueChangedCallback Rappel)> Lies = new();
     private static readonly List<string> Releve = new();
 
-    private static bool _pret, _panne;
-    private static long _pretA, _dernierMs = -1_000_000, _echeance, _attendueA;
+    private static bool _pret, _panne, _ouvert;
+    private static long _pretA, _dernierMs = -1_000_000, _echeance, _attendueA, _demandeA;
     private static int _etape;                 // 0 libre, 1 écrit (prévenir), 2 écrit (forcer), 3 départ envoyé
-    private static int _option, _attendue = -1;
+    private static int _option, _attendue = -1, _demande = -1;   // _demande : raccourci tapé, en attente des valeurs
     private static string _element;
     private static int _offresVoulues = 2;                        // lus dans les réglages au moment du départ
     private static bool _listeVoulue, _tactiqueVoulue, _selectionVoulue;
@@ -53,15 +55,33 @@ internal static class Vacances
             if (_etape != 0 && now >= _echeance) Avancer(now);
             LireRaccourcis();
             int option = RaccourciTape();
-            if (option >= 0) Demander(now, option);
+            if (option >= 0 && _demande < 0)
+            {
+                if (!_ouvert) Ouvrir();
+                _demande = option;
+                _demandeA = now;
+            }
+            if (_demande >= 0 && (Pretes() || now - _demandeA >= VacancesRegles.AttenteLiaisonMs))
+            {
+                option = _demande;
+                _demande = -1;
+                Demander(now, option);
+            }
+            if (_ouvert && VacancesRegles.Refermer(_etape, _demande >= 0, _attendue, now - _attendueA))
+            {
+                if (_attendue >= 0) { _attendue = -1; Noter("second appui non venu."); }
+                Fermer();
+            }
         }
         catch (Exception e)
         {
-            if (!_pret) _panne = true;   // liaisons impossibles : inutile de recommencer à chaque image
+            if (!_pret) _panne = true;   // sous-système introuvable : inutile de recommencer à chaque image
             _etape = 0;
             _attendue = -1;
+            _demande = -1;
             Noter("erreur : " + e.GetType().Name + " " + e.Message);
             if (_pret) Dire("Vacances : erreur, rien n'a été envoyé.", "Holidays: error, nothing was sent.");
+            if (_ouvert) Fermer();
             Ecrire();
         }
     }
@@ -158,6 +178,15 @@ internal static class Vacances
         if (now < _pretA) return;
         if (!GameSubsystems.TryGet<BindingSubsystem>(out var subsystem) || subsystem == null) return;
         _b = subsystem;
+        _pret = true;
+        Noter("prêt (écran des vacances lié seulement à l'appui d'un raccourci).");
+        Ecrire();
+    }
+
+    // Lie ce que l'écran des vacances du jeu expose ; délié par Fermer
+    private static void Ouvrir()
+    {
+        _ouvert = true;
         _ecran = Lier(Ecran);
         _type = Lier(Ecran + ".ReturnDateType");
         _choix = Lier(Ecran + ".ReturnDateDropdownSelectedOption");
@@ -170,18 +199,38 @@ internal static class Vacances
         _selection = Lier(Ecran + ".UseTeamSelection");
         _enVacances = Lier(Racine + "IsOnHoliday");
         _peut = Lier(Racine + "CanGoOnHoliday");
-        _pret = true;
-        Noter("prêt.");
-        Ecrire();
+        Noter("écran des vacances lié (" + Lies.Count + " liaisons).");
     }
 
     private static Bindings.Key Lier(string chemin)
     {
         var span = Il2CppSystem.MemoryExtensions.AsSpan(chemin);
         Bindings.ValueChangedCallback rien = (Action<Bindings.Key, TypedValue>)((k, v) => { });
-        Rappels.Add(rien);
-        return _b.Bind(ref span, (Il2CppSystem.Object)(object)_b, rien);
+        var cle = _b.Bind(ref span, (Il2CppSystem.Object)(object)_b, rien);
+        Lies.Add((cle, rien));
+        return cle;
     }
+
+    // Délie tout ce qu'Ouvrir a lié (comme Portees pour les programmes d'entraînement)
+    private static void Fermer()
+    {
+        int n = Lies.Count, ratees = 0;
+        foreach (var (cle, rappel) in Lies)
+        {
+            try { var k = cle; _b.Unbind(ref k, rappel); }
+            catch { ratees++; }
+        }
+        Lies.Clear();
+        _ouvert = false;
+        _ecran = _type = _choix = _liste = _retour = _offres = _candidatures = _enVacances = _peut =
+            _listeSeule = _tactique = _selection = default;
+        Noter("écran des vacances délié (" + n + " liaisons" + (ratees > 0 ? ", " + ratees + " en échec" : "") + ").");
+        Ecrire();
+    }
+
+    // Les valeurs de l'écran sont arrivées : le jeu dit si le manager est en vacances et donne un texte de retour
+    private static bool Pretes() =>
+        VacancesRegles.Booleen(Lire(_enVacances)) != null && VacancesRegles.TexteRetour(Lire(_retour)) != null;
 
     private static string Lire(Bindings.Key cle)
     {

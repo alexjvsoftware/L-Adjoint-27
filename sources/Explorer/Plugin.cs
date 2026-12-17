@@ -32,7 +32,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "fr.visiondujeu.fm27explorer";
     public const string Name = "L'Adjoint 27";
-    public const string Version = "0.12.1";
+    public const string Version = "0.13.4";
 
     internal static ManualLogSource L;
 
@@ -280,7 +280,14 @@ public class ExplorerBehaviour : MonoBehaviour
             Probe.Tick();
             Sweep.Tick();
             RefProbe.Tick();
-            if (NoteAuto.F9Enabled && Keys.Pressed(KeyCode.F9, k => k.f9Key)) Extract.Toggle();
+            if (NoteAuto.F9Enabled && Keys.Pressed(KeyCode.F9, k => k.f9Key))
+            {
+                // v248 : Maj+F9 = relire le championnat maintenant ; v248b : Ctrl+F9 = relire la condition maintenant ;
+                // F9 seul = calcul complet (inchangé)
+                if (Keys.Held(KeyCode.LeftControl, KeyCode.RightControl, k => k.ctrlKey)) Effectif.RequestCondition();
+                else if (Keys.Held(KeyCode.LeftShift, KeyCode.RightShift, k => k.shiftKey)) Effectif.RequestDivision();
+                else Extract.Toggle();
+            }
             using (Sections.Measure("lecture F9")) Extract.Tick();
             Vacances.Tick();         // v244 : vacances par touches (éteintes par défaut)
             using (Sections.Measure("suivi des notes")) NoteAuto.Tick();
@@ -794,6 +801,7 @@ internal static class Patches
         }
         catch { }
         try { GameDate.OnUiOpenChannel(reference, identifier.id, key.m_key); } catch { }
+        try { CondWatch.OnUiOpenChannel(reference, identifier.id, key.m_key); } catch (Exception e) { Counters.Note("CondWatch.OnUiOpenChannel", e); }
         Phase10Capture.Learn(reference);   // apprentissage lecture seule de la référence calendrier
         Capture.Record("Subsystem.OpenChannel", reference, identifier.id, key.m_key);
     }
@@ -808,7 +816,7 @@ internal static class Patches
         using var perf = Perf.Measure();
         Counters.Handler++;
         if ((!Probe.Active && !Sweep.Active && !RefProbe.Active && !Extract.Active && !Colonne.Displaying
-             && !GameDate.Watching && !Anchor.Testing && !NotesCheck.Reading) || keys is null || values is null) return true;
+             && !GameDate.Watching && !Anchor.Testing && !NotesCheck.Reading && !CondWatch.Watching) || keys is null || values is null) return true;
         try
         {
             TrainingProbe.ObserveValues(keys, values);   // lecture seule, désactivée par défaut
@@ -821,6 +829,9 @@ internal static class Patches
             if (GameDate.Watching)
                 for (int i = 0; i < n; i++)
                     GameDate.OnValue(raw[i], values[i]);
+            if (CondWatch.Watching)
+                for (int i = 0; i < n; i++)
+                    if (!Probe.IsOurs(raw[i])) CondWatch.OnValue(raw[i], values[i]);
 
             if (!Probe.Active && !Sweep.Active && !RefProbe.Active && !Extract.Active && !Anchor.Testing && !NotesCheck.Reading) return true;
             Probe.HandlerCalls++;
