@@ -1,7 +1,10 @@
-L'Adjoint 27 - limites connues (v248, 17/12/2026)
+L'Adjoint 27 - limites connues (v249, 19/12/2026)
 =======================================================
 
 Notes
+ - Moteur des notes : « HG22 (test du 05/12) + Purity » par défaut depuis la v249. À la mise à jour, un réglage
+   resté sur l'ancien défaut « ultime » passe une fois sur ce moteur ; l'ancien reste au choix dans la fenêtre de
+   réglages. Les notes de champ changent un peu (8 sur 10 de 0,3 au plus, 1,2 au plus) ; les gardiens ne changent pas.
  - Masquage des attributs activé : un joueur mal connu est noté au milieu des fourchettes montrées par le jeu.
    La note est donc approximative, et rien ne la distingue à l'écran. Un joueur dont un attribut est inconnu
    n'a pas de note. Sous 1 000 joueurs notés, aucune nouvelle note n'est publiée.

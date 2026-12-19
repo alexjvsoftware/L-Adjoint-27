@@ -107,7 +107,7 @@ internal static class NotesPublish
             P99 = p[0], P95 = p[1], P80 = p[2], P50 = p[3], P20 = p[4],
             TiePolicy = MtMetadata.CurrentTiePolicy,
             GeneratedAtUtc = utc.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture),
-            ModelVersion = ultime ? "MT_ULTIME_HG22_PURITY_CAIOGRACO" : "MT_V1_HG22_PURITY",
+            ModelVersion = ultime ? "MT_ULTIME_HG22_PURITY_CAIOGRACO" : "MT_V1_HG22V12_PURITY",
         });
     }
 

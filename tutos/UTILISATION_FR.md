@@ -1,6 +1,6 @@
 # Tuto 1 : utiliser L'Adjoint 27
 
-Version d'essai (v248) · Football Manager 27 versions 27.1.1 et 27.2.0 · Windows
+Version d'essai (v249) · Football Manager 27 versions 27.1.1 et 27.2.0 · Windows
 
 L'Adjoint 27 ajoute des notes de joueurs dans le jeu et peut poser les programmes d'entraînement à votre place. Mod **non officiel**, sans lien avec Sports Interactive ni SEGA.
 

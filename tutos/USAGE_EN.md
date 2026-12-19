@@ -1,6 +1,6 @@
 # TUTORIAL 1: USING L'ADJOINT 27
 
-Test version (v248) · Football Manager 27 versions 27.1.1 and 27.2.0 · Windows
+Test version (v249) · Football Manager 27 versions 27.1.1 and 27.2.0 · Windows
 
 L'Adjoint 27 adds player ratings inside the game and can set training schedules for you. Unofficial mod, not affiliated with Sports Interactive or SEGA.
 

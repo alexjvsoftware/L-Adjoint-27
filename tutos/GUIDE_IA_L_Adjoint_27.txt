@@ -1,5 +1,5 @@
 GUIDE COMPLET DE « L'ADJOINT 27 » POUR UNE INTELLIGENCE ARTIFICIELLE
-Version d'essai v248 - Football Manager 27 versions 27.1.1 et 27.2.0 - Windows
+Version d'essai v249 - Football Manager 27 versions 27.1.1 et 27.2.0 - Windows
 ====================================================================
 
 COMMENT S'EN SERVIR (utilisateur)
@@ -141,7 +141,8 @@ pendant un calcul complet. Depuis la v248, les joueurs sont lus en dehors des ta
 Les notes de 12 parties au plus sont gardées et remises au retour sur une partie, sans nouveau calcul si la date
 n'a ni reculé ni passé l'échéance et si les réglages du calcul sont les mêmes.
 
-Moteurs (clé mt_engine) : ultime = « HG22 + Purity + CAIOGRACO » (recommandé) ; v1 = « HG22 + Purity ».
+Moteurs (clé mt_engine) : v1 = « HG22 (test du 05/12) + Purity » (recommandé, par défaut depuis la v249) ;
+ultime = « HG22 (ancien test) + Purity + CAIOGRACO ».
 Gardiens (clé gk_profile) : matchlab = « FM Match Lab » (recommandé) ; historique.
 
 Limites à connaître :
@@ -252,7 +253,7 @@ Affichage
                                 (Passer de préférence par la fenêtre de réglages.)
 
 Calcul
-  mt_engine=ultime|v1           Neuf et absent : ultime.
+  mt_engine=v1|ultime           Neuf et absent : v1.
   gk_profile=matchlab|historique        Neuf et absent : matchlab.
   calcul_discret=1|0            Absent : 1.
 
@@ -457,7 +458,7 @@ Rapport de diagnostic (page État et touches)
   Zip local, noms et chemins masqués, contenu montré avant l'enregistrement, rien n'est envoyé.
 
 ====================================================================
-11 ter. NOUVEAUTÉS v244 À v248
+11 ter. NOUVEAUTÉS v244 À v249
 ====================================================================
 v244 : installateur en un fichier (français ou anglais), BepInEx 6 déjà présent gardé ; colonnes déplaçables,
   place gardée ; COND remplie après un changement de carrière ; prépa chaînée et calendrier réglés en cours de
@@ -473,6 +474,11 @@ v248 : calcul complet (F9) qui lit les joueurs hors des tableaux affichés et re
   Ctrl+F9 (condition) ; pastilles absentes des écrans d'offre et de contrat ; POT recalé (section 5) ; équipe 2
   sur le programme physique plus signalée « non conforme » à tort.
   Connu, pas encore corrigé : pendant un calcul complet, le panneau des messages du jeu peut rester vide.
+v249 : nouveau moteur des notes par défaut, « HG22 (test du 05/12) + Purity » : courbes de l'essai de HarvestGreen22
+  du 05/12/2026 (six tactiques). L'installateur passe une seule fois un réglage resté sur « ultime » vers ce moteur ;
+  l'ancien reste au choix dans la fenêtre. Notes de champ un peu changées (8 sur 10 de 0,3 au plus), gardiens
+  inchangés ; le premier lancement refait un calcul complet. Tactiques de nouveau chargeables après le
+  rechargement d'une partie (« ce fichier ne peut pas être chargé »).
 
 ====================================================================
 12. DÉPANNAGE

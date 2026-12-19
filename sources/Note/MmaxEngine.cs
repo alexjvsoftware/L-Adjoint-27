@@ -151,7 +151,7 @@ internal sealed class MmaxEngine
         _ca = ca;
         _corrected = corrected;
         _curves = MtTables.Codes
-            .Select((c, i) => ultime && MtTables.Ultime.TryGetValue(c, out var t) ? t : MtTables.V1[i]).ToArray();
+            .Select((c, i) => !ultime ? MtTables.V1[i] : MtTables.Ultime.TryGetValue(c, out var t) ? t : MtTables.V1Ancien[i]).ToArray();
         _importantSlot = Slot("ImportantMatches");
 
         _levelSlot = MtTables.Codes.Select(c => Slot(Property(c))).ToArray();

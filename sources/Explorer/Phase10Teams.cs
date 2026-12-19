@@ -298,7 +298,15 @@ internal static class Phase10Teams
     internal static void ResetForNewSession()
     {
         // La preuve vit dans Phase10WeekRecords : on ne désarme jamais un SENT ici.
-        foreach (var s in States.Values) DisposeReader(s);
+        // v248f : racines d'import / d'assignation refermées AVANT d'oublier les équipes. Avant, une partie rechargée
+        // (retour en arrière de date) laissait dans le jeu les racines « ScoutTeamApply » / « ScoutTeamWeek » avec
+        // app.AddOnType = SCHEDULE_TYPE_HANDLER et la liste des programmes liée : le chargement d'une tactique
+        // échouait ensuite (« ce fichier ne peut pas être chargé ») ; journal : « encore ouvertes » montait à 10.
+        foreach (var s in States.Values)
+        {
+            try { Close(s, "nouvelle session"); } catch { }
+            DisposeReader(s);
+        }
         States.Clear();
         _seenDate = default;
         LogMessage("NOUVELLE_SESSION - réapplications lancées");

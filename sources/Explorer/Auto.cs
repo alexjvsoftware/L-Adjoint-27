@@ -449,7 +449,8 @@ remplacants_rang=1
 console_arriere=1
 # vue : na (niveau actuel sur 20), gen (sur 99) ou off
 note_mode=na
-mt_engine=ultime
+# moteur : v1 (HG22 test du 05/12 + Purity, recommandé) ou ultime (ancien test HG22 + Purity + CAIOGRACO)
+mt_engine=v1
 # gardiens : matchlab (poids FM Match Lab) ou historique
 gk_profile=matchlab
 ";

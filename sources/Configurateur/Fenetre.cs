@@ -43,8 +43,8 @@ internal sealed class Fenetre : Form
     };
     private static string[][] Moteurs => new[]
     {
-        new[] { "ultime", T("HG22 + Purity + CAIOGRACO (recommandé)", "HG22 + Purity + CAIOGRACO (recommended)") },
-        new[] { "v1", T("HG22 + Purity (référence v1)", "HG22 + Purity (v1 reference)") },
+        new[] { "v1", T("HG22 (test du 05/12) + Purity (recommandé)", "HG22 (5 Dec test) + Purity (recommended)") },
+        new[] { "ultime", T("HG22 (ancien test) + Purity + CAIOGRACO", "HG22 (old test) + Purity + CAIOGRACO") },
     };
     private static string[][] ProfilsGardien => new[]
     {

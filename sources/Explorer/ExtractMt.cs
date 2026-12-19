@@ -26,8 +26,9 @@ internal static partial class Extract
     // Réglages avec lesquels la lecture en cours a démarré (retenus avec la date : un changement relance le calcul)
     public static string StartSignature { get; private set; } = "";
     // « 2 » : calcul avec NA et POT non arrondis
-    public static string Signature() => $"2;{EngineSetting()};{(MatchLabSetting() ? "matchlab" : "historique")}";
-    private static string EngineSetting() => ColonneSettings.Value("mt_engine", "ultime").Trim().ToLowerInvariant();
+    // 3 : courbes v1 changées le 19/12/2026 (notes v1 gardées d'avant à recalculer)
+    public static string Signature() => $"3;{EngineSetting()};{(MatchLabSetting() ? "matchlab" : "historique")}";
+    private static string EngineSetting() => ColonneSettings.Value("mt_engine", "v1").Trim().ToLowerInvariant();
     private static bool MatchLabSetting() => ColonneSettings.Value("gk_profile", "matchlab").Trim().ToLowerInvariant() != "historique";
     // Calcul en cours hors du fil du jeu. Sa date n'est retenue qu'une fois le résultat connu, sur le fil du jeu.
     private sealed class MtRun
@@ -149,9 +150,9 @@ internal static partial class Extract
     {
         var engine = EngineSetting();
         _mtOtherEngine = engine != "v1" && engine != "ultime";
-        if (engine == "v1") return false;
-        if (_mtOtherEngine) Plugin.L.LogWarning($"F9 : moteur « {engine} » non disponible dans le calcul en jeu, moteur ultime utilisé.");
-        return true;
+        if (engine == "ultime") return true;
+        if (_mtOtherEngine) Plugin.L.LogWarning($"F9 : moteur « {engine} » non disponible dans le calcul en jeu, moteur v1 utilisé.");
+        return false;
     }
 
     private static Phase MakeMtPhase()

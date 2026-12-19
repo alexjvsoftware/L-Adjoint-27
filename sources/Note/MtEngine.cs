@@ -1,6 +1,7 @@
 // MT calculé à partir des valeurs lues dans le jeu, sans dump mémoire ni script externe.
-// Joueurs de champ : moteur d'origine MtV1Engine (FM ALEXJV Scout) : mêmes courbes, mêmes poids, centres (Crossing)
-// et pression (Pressure), et pour un poste gauche/droite le meilleur des deux niveaux de maîtrise.
+// Joueurs de champ : formule d'origine MtV1Engine (FM ALEXJV Scout) : mêmes poids, centres (Crossing)
+// et pression (Pressure), et pour un poste gauche/droite le meilleur des deux niveaux de maîtrise. Courbes du moteur v1
+// depuis le 19/12/2026 : test HG22 du 05/12 (6 tactiques) ; la combinaison ultime garde l'ancien test (V1Ancien).
 // Aucune dépendance au jeu : partagé avec le banc de vérification.
 
 using System;
@@ -210,7 +211,7 @@ internal static class MtEngine
     private static double[][] Curves(bool ultime) => ultime ? UltimeCurves : MtTables.V1;
 
     private static readonly double[][] UltimeCurves =
-        MtTables.Codes.Select((c, i) => MtTables.Ultime.TryGetValue(c, out var t) ? t : MtTables.V1[i]).ToArray();
+        MtTables.Codes.Select((c, i) => MtTables.Ultime.TryGetValue(c, out var t) ? t : MtTables.V1Ancien[i]).ToArray();
 
     // Niveau uniforme (1 à 20) qui donnerait le même total au poste
     private static double SolveNeutral(double[] weights, double[][] curves, int[] levels)

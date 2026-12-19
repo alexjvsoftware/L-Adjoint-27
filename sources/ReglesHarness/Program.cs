@@ -2150,8 +2150,8 @@ internal static class Program
         var columns = Constant(source, "DefaultColumns");
         var c = Settings(columns);
         Check("trois colonnes MT, MMAX, RG", c["colonne"].Count == 3 && c["colonne"].Select(v => v.Split('|')[0]).SequenceEqual(Ours));
-        Check("colonnes actives, ajout automatique, vue NA, moteur ultime, gardiens FM Match Lab",
-            c["actif"][0] == "1" && c["ajout_auto"][0] == "1" && c["note_mode"][0] == "na" && c["mt_engine"][0] == "ultime"
+        Check("colonnes actives, ajout automatique, vue NA, moteur v1 (HG22 du 05/12), gardiens FM Match Lab",
+            c["actif"][0] == "1" && c["ajout_auto"][0] == "1" && c["note_mode"][0] == "na" && c["mt_engine"][0] == "v1"
             && c["gk_profile"][0] == "matchlab");
         Check("aucune fonction d'entraînement activée", !c.Keys.Any(k => k.StartsWith("phase10")));
 

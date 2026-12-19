@@ -18,7 +18,8 @@ Ce fichier dit ce qui est repris et de qui. Il ne vaut pas autorisation.
 
 3. HarvestGreen22
    Essais d'attributs et essais d'entraînement : courbes du niveau actuel et trajectoires du
-   plafond, intégrées au calcul des notes.
+   plafond, intégrées au calcul des notes. Depuis la v249, le moteur v1 suit son essai du
+   05/12/2026 (six tactiques) ; le moteur « ultime » garde son essai précédent.
 
 4. Purity
    Poids des attributs par poste (« Purity v3 »).

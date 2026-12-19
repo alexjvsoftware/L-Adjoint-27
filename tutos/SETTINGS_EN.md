@@ -1,6 +1,6 @@
 # TUTORIAL 2: SETTING UP L'ADJOINT 27
 
-Test version v248 · Football Manager 27 versions 27.1.1 and 27.2.0 · Windows
+Test version v249 · Football Manager 27 versions 27.1.1 and 27.2.0 · Windows
 
 Everything is set in Adjoint 27 - Reglages.exe, in the game folder. Start the game at least once with the mod first.
 
@@ -66,7 +66,7 @@ Good to know:
 ## "Ratings" page
 
 - View: NA (rating out of 20), GEN (rating out of 99) or Off
-- Rating engine: "HG22 + Purity + CAIOGRACO (recommended)" or "HG22 + Purity (v1 reference)"
+- Rating engine: "HG22 (5 Dec test) + Purity (recommended)" or "HG22 (old test) + Purity + CAIOGRACO"
 - Goalkeepers: "FM Match Lab (recommended)" or "Legacy"
 - Calculate ratings automatically: unticked, the calculation only starts with F9
 - Frequency: every week, every 2 weeks, every month, every 3 months, every 6 months or every year (game time)

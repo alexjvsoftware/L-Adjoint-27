@@ -1,5 +1,5 @@
 COMPLETE GUIDE TO "L'ADJOINT 27" FOR AN AI ASSISTANT
-Test version v248 - Football Manager 27 versions 27.1.1 and 27.2.0 - Windows
+Test version v249 - Football Manager 27 versions 27.1.1 and 27.2.0 - Windows
 ====================================================================
 
 HOW TO USE IT (user)
@@ -145,7 +145,8 @@ read outside the tables on screen. "Quiet calculation" unticked: it is really of
 Ratings of up to 12 saves are kept and put back when returning to a save, without a new calculation if its date
 has neither gone back nor passed the due date and if the calculation settings are the same.
 
-Engines (key mt_engine): ultime = "HG22 + Purity + CAIOGRACO" (recommended); v1 = "HG22 + Purity".
+Engines (key mt_engine): v1 = "HG22 (5 Dec test) + Purity" (recommended, default since v249);
+ultime = "HG22 (old test) + Purity + CAIOGRACO".
 Goalkeepers (key gk_profile): matchlab = "FM Match Lab" (recommended); historique = "Legacy".
 
 Known limits:
@@ -251,7 +252,7 @@ Display
                                 (Preferably use the settings window.)
 
 Calculation
-  mt_engine=ultime|v1           New and absent: ultime.
+  mt_engine=v1|ultime           New and absent: v1.
   gk_profile=matchlab|historique        New and absent: matchlab.
   calcul_discret=1|0            Absent: 1.
 
@@ -457,7 +458,7 @@ Diagnostic report ("Status and keys" page)
   Local zip, names and paths masked, content shown before saving, nothing is sent.
 
 ====================================================================
-11 ter. WHAT'S NEW IN v244 TO v248
+11 ter. WHAT'S NEW IN v244 TO v249
 ====================================================================
 v244: one-file installer (French or English), an existing BepInEx 6 kept; movable columns, place kept; COND
   filled after a career change; chained pre-season and calendar set mid-game sent at once; holiday keys (idea:
@@ -473,6 +474,10 @@ v248: full calculation (F9) reads players outside the tables on screen and refre
   (condition); badges no longer on offer and contract screens; POT recalibrated (section 5); second team on the
   physical schedule no longer wrongly logged as "not matching".
   Known, not fixed yet: during a full calculation, the game's message panel may stay empty.
+v249: new default rating engine, "HG22 (5 Dec test) + Purity": curves from HarvestGreen22's test of 5 December 2026
+  (six tactics). The installer switches a setting still on "ultime" to this engine, once; the old one can still be
+  chosen in the window. Outfield ratings change a little (8 in 10 by 0.3 or less), goalkeepers unchanged; the first
+  start redoes a full calculation. Tactics load again after reloading a save ("this file cannot be loaded").
 
 ====================================================================
 12. TROUBLESHOOTING

@@ -243,7 +243,7 @@ internal sealed class Reglages
                 : Choix(Programme(C("phase10_team_b_mode", ""), "matches"), "matches", ModesEquipe),
             Jeunes = Choix(Programme(C("phase10_team_u19_mode", ""), "youth"), "youth", ModesJeunes),
             Vue = Vues(C("note_mode", "off")),
-            Moteur = Choix(C("mt_engine", ""), "ultime", "ultime", "v1"),
+            Moteur = Choix(C("mt_engine", ""), "v1", "v1", "ultime"),
             Gardiens = Choix(C("gk_profile", ""), "matchlab", "matchlab", "historique"),
             CalculAuto = Oui(N("auto", "1")),
             Rythme = FM27Explorer.Rythme.Lire(N("frequence", "")),
@@ -339,7 +339,7 @@ internal sealed class Reglages
     internal void Origine()
     {
         if (Vue == "off") Vue = "na";
-        Moteur = "ultime"; Gardiens = "matchlab";
+        Moteur = "v1"; Gardiens = "matchlab";
         CalculAuto = true; Rythme = FM27Explorer.Rythme.Hebdomadaire; Jour = "lundi"; Attente = 15; CalculDiscret = true;
         ColonneNote = ColonnePotentiel = ColonneRang = AjoutAuto = Couleurs = true;
         Terrain = TerrainNote = TerrainRang = Remplacants = RemplacantsNote = RemplacantsRang = true;

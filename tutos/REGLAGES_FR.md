@@ -1,6 +1,6 @@
 # Tuto 2 : régler L'Adjoint 27
 
-Version d'essai v248 · Football Manager 27 versions 27.1.1 et 27.2.0 · Windows
+Version d'essai v249 · Football Manager 27 versions 27.1.1 et 27.2.0 · Windows
 
 Tout se règle dans `Adjoint 27 - Reglages.exe`, dans le dossier du jeu. Lancez d'abord le jeu au moins une fois avec le mod.
 
@@ -66,7 +66,7 @@ Bon à savoir :
 ## Page « Notes »
 
 - **Vue** : NA (note sur 20), GEN (note sur 99) ou Désactivé
-- **Moteur de calcul** : « HG22 + Purity + CAIOGRACO (recommandé) » ou « HG22 + Purity (référence v1) »
+- **Moteur de calcul** : « HG22 (test du 05/12) + Purity (recommandé) » ou « HG22 (ancien test) + Purity + CAIOGRACO »
 - **Gardiens** : « FM Match Lab (recommandé) » ou « Historique »
 - **Calculer les notes automatiquement** : décoché, le calcul ne part qu'avec F9
 - **Rythme** : chaque semaine, toutes les 2 semaines, chaque mois, tous les 3 mois, tous les 6 mois ou chaque année (temps du jeu)

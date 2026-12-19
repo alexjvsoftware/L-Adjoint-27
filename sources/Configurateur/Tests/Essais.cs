@@ -153,7 +153,7 @@ internal static class Essais
         var r = Lus(d, "", "");
         Verifier("fichiers vides : ce que le module fait sans réglage",
             !r.Entrainement && r.Reposer && r.Equipe1 == "matches" && r.EquipeB == "matches" && r.Jeunes == "youth" && r.Vue == "off"
-            && r.Moteur == "ultime" && r.Gardiens == "matchlab" && r.CalculAuto && r.Rythme == "1s" && r.Jour == "lundi" && r.Attente == 15
+            && r.Moteur == "v1" && r.Gardiens == "matchlab" && r.CalculAuto && r.Rythme == "1s" && r.Jour == "lundi" && r.Attente == 15
             && r.CalculDiscret && r.ColonneNote && r.ColonnePotentiel && r.ColonneRang && r.AjoutAuto && !r.Couleurs && !r.Apercu
             && r.ApercuNote && r.Fiche && r.FicheRang && r.F9 && r.F11 && r.Terrain && r.TerrainNote && r.TerrainRang
             && r.Remplacants && r.RemplacantsNote && r.RemplacantsRang && !r.Console);
@@ -214,7 +214,7 @@ internal static class Essais
     }
 
     private const string ColonnesNeuves =
-        "# colonnes\r\nactif=1\r\ncouleurs_cellules=1\r\napercu_mt=1\r\nnote_mode=na\r\nmt_engine=ultime\r\ngk_profile=matchlab\r\n" +
+        "# colonnes\r\nactif=1\r\ncouleurs_cellules=1\r\napercu_mt=1\r\nnote_mode=na\r\nmt_engine=v1\r\ngk_profile=matchlab\r\n" +
         "phase10_apply=1\r\nphase10_advisory=1\r\nphase10_teamauto=1\r\nphase10_team1_mode=matches\r\n";
     private const string NotesNeuves = "# notes\r\nauto=1\r\njour=lundi\r\nattente=15\r\ncalcul_jeu=2\r\n";
     private const string ChargeurNeuf =

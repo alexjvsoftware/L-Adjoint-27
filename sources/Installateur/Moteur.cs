@@ -486,6 +486,7 @@ namespace Adjoint27Installateur
             }
             SupprimerDossier(attente);
             SupprimerDossier(retour);
+            PasserMoteurV1(jeu, dire);
             dire(Langue.T("Installation terminée dans « " + jeu + " ».", "Installed in \"" + jeu + "\"."));
             dire(Langue.T("Programmes d'entraînement : " + aCopier.Count + " copiés dans « " + schedules + " ».",
                           "Training schedules: " + aCopier.Count + " copied to \"" + schedules + "\"."));
@@ -503,6 +504,42 @@ namespace Adjoint27Installateur
                 else if (File.Exists(cible)) { File.Delete(cible); if (ensuite != null) ensuite(); }
             }
             catch { restes.Add(nom); }
+        }
+
+        // v249 : le moteur v1 prend les courbes du test HG22 du 05/12/2026 et devient le moteur conseillé. L'ancien défaut
+        // « ultime » était écrit dans le réglage de chaque joueur : il passe une seule fois sur v1 (marque en commentaire).
+        // Un échec ici ne défait pas l'installation : le réglage reste tel quel.
+        internal const string MarqueMoteur = "# v249 : moteur passe sur v1 par l'installateur (mt_engine=ultime pour revenir a l'ancien)";
+        internal static void PasserMoteurV1(string jeu, Action<string> dire)
+        {
+            var reglage = Path.Combine(jeu, @"BepInEx\config\fm27explorer_colonne.txt");
+            try
+            {
+                if (!File.Exists(reglage)) return;
+                var octets = File.ReadAllBytes(reglage);
+                bool bom = octets.Length >= 3 && octets[0] == 0xEF && octets[1] == 0xBB && octets[2] == 0xBF;
+                var texte = new UTF8Encoding(false).GetString(octets, bom ? 3 : 0, octets.Length - (bom ? 3 : 0));
+                if (texte.Contains(MarqueMoteur)) return;
+                var ligne = new Regex(@"^[ \t]*mt_engine[ \t]*=[ \t]*ultime[ \t]*$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+                if (!ligne.IsMatch(texte.Replace("\r", ""))) return;
+                string fin = texte.Contains("\r\n") ? "\r\n" : "\n";
+                var neuf = Regex.Replace(texte, @"^[ \t]*mt_engine[ \t]*=[ \t]*ultime[ \t]*(?=\r?$)", MarqueMoteur + fin + "mt_engine=v1",
+                                         RegexOptions.Multiline | RegexOptions.IgnoreCase);
+                var sortie = new UTF8Encoding(false).GetBytes(neuf);
+                if (bom) sortie = new byte[] { 0xEF, 0xBB, 0xBF }.Concat(sortie).ToArray();
+                var copie = reglage + ".avant_v249";
+                if (!File.Exists(copie)) File.Copy(reglage, copie);
+                var temporaire = reglage + ".nouveau";
+                File.WriteAllBytes(temporaire, sortie);
+                File.Copy(temporaire, reglage, true);
+                File.Delete(temporaire);
+                dire(Langue.T("Moteur des notes passé sur le nouveau « HG22 (test du 05/12) + Purity ». L'ancien reste au choix dans la fenêtre de réglages.",
+                              "Rating engine switched to the new \"HG22 (5 Dec test) + Purity\". The old one can still be chosen in the settings window."));
+            }
+            catch (Exception e)
+            {
+                dire(Langue.T("Réglage du moteur laissé tel quel (" + e.Message + ").", "Rating engine setting left as it was (" + e.Message + ")."));
+            }
         }
 
         internal static void Retirer(string jeu, bool tout, Action<string> dire)
