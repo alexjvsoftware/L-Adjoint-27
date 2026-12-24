@@ -1,6 +1,6 @@
 # Tuto 1 : utiliser L'Adjoint 27
 
-Version d'essai (v254) · Football Manager 27 version 27.2.0 · Windows
+Version d'essai (v255) · Football Manager 27 version 27.2.0 · Windows
 
 L'Adjoint 27 ajoute des notes de joueurs dans le jeu et peut poser les programmes d'entraînement à votre place. Mod **non officiel**, sans lien avec Sports Interactive ni SEGA.
 
@@ -16,7 +16,7 @@ L'Adjoint 27 ajoute des notes de joueurs dans le jeu et peut poser les programme
 1. Fermez le jeu.
 2. Lancez `Installer_Adjoint_27.exe`, vérifiez le dossier du jeu, cliquez « Installer ». (Autre façon : décompressez `Adjoint_27.zip` et lancez `Installer.cmd`.)
 3. Windows peut avertir « éditeur inconnu », le fichier n'étant pas signé : vérifiez que vous l'avez pris sur la page officielle.
-4. Ouvrez `Adjoint 27 - Reglages.exe` (dans le dossier du jeu) : trois questions (club professionnel ou semi-pro, deuxième équipe, langue du jeu) préparent vos réglages. Cliquez « Préparer mes réglages », puis « Appliquer ». (« Passer » est possible.)
+4. Ouvrez `Adjoint 27 - Reglages.exe` (dans le dossier du jeu) : choisissez la langue en haut, puis trois questions (club professionnel ou semi-pro, deuxième équipe, langue du jeu) préparent vos réglages. Cliquez « Préparer mes réglages », puis « Appliquer ». (« Passer » est possible.)
 5. Lancez le jeu. La première fois, une fenêtre noire s'ouvre pendant la préparation : **ne la fermez pas**. C'est long (environ 3 minutes sur un portable, écran figé), c'est normal, une seule fois. Elle disparaît quand le mod est chargé.
 
 D'autres mods ? Un BepInEx 6 (IL2CPP) déjà là est gardé et seul l'Adjoint est ajouté (pas encore essayé avec d'autres mods). Un chargeur d'un autre type : rien n'est installé.

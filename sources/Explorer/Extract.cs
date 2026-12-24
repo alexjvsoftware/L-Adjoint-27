@@ -97,6 +97,7 @@ internal static partial class Extract
         public Action OnEnd;                        // fin de la phase (fermeture du fichier écrit)
         public Func<string> Summary;                // bilan ajouté au message de fin de phase
         public bool Scan;                           // s'arrête après beaucoup d'index vides
+        public bool Generic;                        // v255b : clubs, compétitions, pays, équipes, contrats
         public int Pos;
     }
 
@@ -218,6 +219,7 @@ internal static partial class Extract
         _start = DateTime.Now;
         StartGameDate = GameDate.Date;
         NoteAuto.CaptureStartCareer();
+        AttenteJeu.Debut();   // v255
         Active = true;
         Plugin.L.LogMessage($"F9 : extraction complète DÉMARRÉE{(auto ? " (automatique)" : "")} (≈ 2 à 3 min). Le jeu reste utilisable ; " +
                             "garde un écran avec des joueurs si possible. " + NoteAuto.CalcKeyName + " pour arrêter.");
@@ -273,7 +275,8 @@ internal static partial class Extract
         Props = ContractProps,
         Items = ContractRefs.Keys.OrderBy(k => k).ToList(),
         MakeRef = idx => ContractRefs[idx],
-        Parent = () => Anchor.GenericParent,
+        Parent = () => Anchor.GenericReadParent,
+        Generic = true,
         OnRow = (idx, row) => ContractEnds[idx] = row[0] ?? "",
         Summary = () => $" {ContractEnds.Count(kv => kv.Value.Length > 0)} dates de fin lues sur {ContractRefs.Count}.",
     };
@@ -324,7 +327,8 @@ internal static partial class Extract
             Props = props,
             Items = refs.Keys.OrderBy(k => k).ToList(),
             MakeRef = dref => refs[dref],
-            Parent = () => Anchor.GenericParent,
+            Parent = () => Anchor.GenericReadParent,
+            Generic = true,
             OnRow = (dref, row) => store[dref] = row,
         };
     }
@@ -348,6 +352,7 @@ internal static partial class Extract
                                            (now - GameDate.LastChange).TotalSeconds, now < _calmUntil);
                 if (_gentle && now < _resumeAt) return;
                 if (TryDetour()) return;   // v247 : nouveau jour : condition de l'effectif relue entre deux lots
+                if (AttenteJeu.Ceder()) return;   // v255 : l'interface a des demandes en attente : elle d'abord
                 OpenBatch();
                 return;
             }
@@ -394,6 +399,7 @@ internal static partial class Extract
         }
         if (_pausedSince != null) { _pausedSince = null; Plugin.L.LogMessage("F9 : reprise."); }
         _batchParent = parentKey;
+        AttenteJeu.NoterAccroche(parentKey, parentKey == Anchor.Permanent);   // v255 : relevé
 
         bool done = _phase.Pos >= _phase.Items.Count
                     || (_phase.Scan && _emptyRun >= StopAfterEmpty && _phase.Pos > 1000);
@@ -435,6 +441,16 @@ internal static partial class Extract
         {
             try { Probe.Subsystem.CloseChannel(new SI.Bindable.Bindings.Key(k)); } catch { }
             try { Probe.Subsystem.RemoveNode(new SI.Bindable.Bindings.Key(k)); } catch { }
+        }
+        AttenteJeu.ApresLot();   // v255 : relevé (lecture seule)
+
+        // v255b : nœud permanent muet pour clubs, équipes… : le même lot est relu sous l'accroche de l'interface
+        if (_phase.Generic && Anchor.MuetPourReferences(_batchParent, _opened, _answered))
+        {
+            Anchor.RefuseGeneric(_batchParent);
+            Plugin.L.LogMessage($"  F9 « {_phase.Label} » : le nœud permanent ne répond pas, lot relu sous l'accroche de l'interface.");
+            _inFlight = false;
+            return;
         }
 
         // Lot incomplet parce que son nœud parent a disparu (changement d'écran) : on le relit
@@ -498,6 +514,7 @@ internal static partial class Extract
             try { CloseBatch(_answered >= _opened, (DateTime.Now - _batchStart).TotalSeconds, canRetry: false); } catch { }
         }
         if (_detour != null) AbandonDetour(reason);
+        if (!_squadMode || _squad?.Division == true) try { AttenteJeu.Releve(true); } catch { }   // v255 ; v255b : pas pour la simple relecture de l'effectif
         ProgressEnd(reason);
         Active = false;
         _phase = null;

@@ -1,5 +1,5 @@
 GUIDE COMPLET DE « L'ADJOINT 27 » POUR UNE INTELLIGENCE ARTIFICIELLE
-Version d'essai v254 - Football Manager 27 version 27.2.0 - Windows
+Version d'essai v255 - Football Manager 27 version 27.2.0 - Windows
 ====================================================================
 
 COMMENT S'EN SERVIR (utilisateur)
@@ -113,7 +113,8 @@ Mettre à jour le mod : jeu fermé, lancer le nouvel installateur (ou relancer I
 archive). Réglages et notes sont gardés. Depuis la v254, la fenêtre de réglages signale une version plus récente
 par un lien « Nouvelle version … : télécharger » en haut (une seule demande anonyme à GitHub, à l'ouverture de la
 fenêtre ; rien n'est téléchargé ni installé tout seul ; à couper dans État et touches > Mises à jour).
-Premier lancement de la fenêtre sur une installation neuve : trois questions (club professionnel ou
+Premier lancement de la fenêtre sur une installation neuve : le choix de la langue (Français / English, en haut,
+depuis la v255), puis trois questions (club professionnel ou
 semi-professionnel, deuxième équipe ou non, langue du jeu) et une case « Activer l'entraînement automatique »
 (cochée d'office) préparent les réglages ; « Passer » est possible et rien
 n'est écrit avant « Appliquer ».
@@ -538,7 +539,8 @@ v248 : calcul complet (F9) qui lit les joueurs hors des tableaux affichés et re
   avancement dans la fenêtre ; calcul discret décoché = coupé ; Maj+F9 (championnat) et choix « Manuellement » ;
   Ctrl+F9 (condition) ; pastilles absentes des écrans d'offre et de contrat ; POT recalé (section 5) ; équipe 2
   sur le programme physique plus signalée « non conforme » à tort.
-  Connu, pas encore corrigé : pendant un calcul complet, le panneau des messages du jeu peut rester vide.
+  Signalé ensuite : pendant un calcul complet, le panneau des messages du jeu pouvait rester vide (plus revu depuis
+  la v255, voir plus bas).
 v249 : nouveau moteur des notes par défaut, « HG22 (test du 05/12) + Purity » : courbes de l'essai de HarvestGreen22
   du 05/12/2026 (six tactiques). L'installateur passe une seule fois un réglage resté sur « ultime » vers ce moteur ;
   l'ancien reste au choix dans la fenêtre. Notes de champ un peu changées (8 sur 10 de 0,3 au plus), gardiens
@@ -546,7 +548,7 @@ v249 : nouveau moteur des notes par défaut, « HG22 (test du 05/12) + Purity »
   rechargement d'une partie (« ce fichier ne peut pas être chargé »).
 
 ====================================================================
-11 quater. NOUVEAUTÉS v250 À v254
+11 quater. NOUVEAUTÉS v250 À v255
 ====================================================================
 v250 : page Calendrier refaite (frise de la saison, deux mois, clic ou glisser, phases en barres nommées).
 v251 : POT des gardiens à partir de 22 ans (table propre aux gardiens) ; les deux modules changent.
@@ -561,6 +563,12 @@ v254 : « Cette semaine » en direct ; « Copier le rapport pour l'aide » ; lie
   programmes personnels confirmés par leur nom ; nouveau logo.
   Après la mise à jour, le prochain calcul complet (automatique, ou F9 tout de suite) donne le nouveau RG et la
   liste des joueurs du club de la page Seuils RG.
+v255 : choix de la langue (Français / English) en tête des questions du premier lancement. Calcul complet : les
+  demandes de l'interface du jeu passent avant les siennes (attente d'au plus 1 s) ; joueurs, clubs, compétitions,
+  pays, équipes et contrats sont lus sur un nœud à part, hors des listes affichées, quand le jeu l'accepte (sinon,
+  retour seul à l'ancienne accroche). Le panneau des messages resté vide pendant un calcul n'a plus été revu ; sa
+  cause n'est pas prouvée. S'il revient : lignes « F9 diag » du journal (où chaque lot s'accroche, demandes en
+  attente). Notes, RG et réglages ne changent pas.
 
 ====================================================================
 12. DÉPANNAGE

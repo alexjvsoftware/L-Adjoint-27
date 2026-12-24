@@ -15,7 +15,7 @@ namespace FM27Reglages;
 internal static class MiseAJour
 {
     // Numéro de la publication que porte cette fenêtre (à monter à chaque paquet publié)
-    internal const int Publication = 254;
+    internal const int Publication = 255;
     internal const string Lettre = "";
 
     internal const string Depot = "https://github.com/alexjvsoftware/L-Adjoint-27";

@@ -1,5 +1,5 @@
 COMPLETE GUIDE TO "L'ADJOINT 27" FOR AN AI ASSISTANT
-Test version v254 - Football Manager 27 version 27.2.0 - Windows
+Test version v255 - Football Manager 27 version 27.2.0 - Windows
 ====================================================================
 
 HOW TO USE IT (user)
@@ -119,7 +119,8 @@ Update the mod: game closed, run the new installer (or Installer.cmd from the ne
 are kept. Since v254 the settings window shows a "New version …: download" link at the top when a newer release
 exists (a single anonymous request to GitHub when the window opens; nothing is downloaded or installed on its own;
 switch it off in Status and keys > Updates).
-First start of the window on a new installation: three questions (professional or semi-professional club, second
+First start of the window on a new installation: the language choice (Français / English, at the top, since
+v255), then three questions (professional or semi-professional club, second
 team or not, game language) and a "Turn on automatic training" box (ticked by default) prepare the settings; "Skip" is possible and nothing is written before "Apply".
 After a game update: the loader prepares again (long launch, with nothing on screen if the black window is
 hidden); the mod may stop working on the new game version.
@@ -534,14 +535,15 @@ v248: full calculation (F9) reads players outside the tables on screen and refre
   progress in the window; quiet calculation unticked = off; Shift+F9 (league) and the "Manually" choice; Ctrl+F9
   (condition); badges no longer on offer and contract screens; POT recalibrated (section 5); second team on the
   physical schedule no longer wrongly logged as "not matching".
-  Known, not fixed yet: during a full calculation, the game's message panel may stay empty.
+  Reported later: during a full calculation, the game's message panel could stay empty (not seen again since
+  v255, see below).
 v249: new default rating engine, "HG22 (5 Dec test) + Purity": curves from HarvestGreen22's test of 5 December 2026
   (six tactics). The installer switches a setting still on "ultime" to this engine, once; the old one can still be
   chosen in the window. Outfield ratings change a little (8 in 10 by 0.3 or less), goalkeepers unchanged; the first
   start redoes a full calculation. Tactics load again after reloading a save ("this file cannot be loaded").
 
 ====================================================================
-11 quater. WHAT'S NEW IN v250 TO v254
+11 quater. WHAT'S NEW IN v250 TO v255
 ====================================================================
 v250: Calendar page redone (season strip, two months, click or drag, phases as named bars).
 v251: goalkeepers' POT from age 22 (goalkeeper table); both modules change.
@@ -556,6 +558,12 @@ v254: live "This week"; "Copy the help report"; "New version" link (one request 
   confirmed by their name; new logo.
   After updating, the next full calculation (automatic, or F9 at once) gives the new RG and the list of club
   players on the RNK thresholds page.
+v255: language choice (Français / English) first among the first-start questions. Full calculation: the game's
+  interface requests go before its own (waiting 1 s at most); players, clubs, competitions, nations, teams and
+  contracts are read on a separate node, outside the lists on screen, when the game accepts it (otherwise it goes
+  back to the old anchor on its own). The message panel staying empty during a calculation has not been seen
+  again; its cause is not proven. If it comes back: "F9 diag" lines in the log (where each batch is anchored,
+  pending requests). Ratings, RG and settings do not change.
 
 ====================================================================
 12. TROUBLESHOOTING

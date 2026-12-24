@@ -1,8 +1,8 @@
 # TUTORIAL 2: SETTING UP L'ADJOINT 27
 
-Test version v254 · Football Manager 27 version 27.2.0 · Windows
+Test version v255 · Football Manager 27 version 27.2.0 · Windows
 
-Everything is set in Adjoint 27 - Reglages.exe, in the game folder. On the first start, three questions prepare your settings ("Skip" is possible).
+Everything is set in Adjoint 27 - Reglages.exe, in the game folder. On the first start, choose the language (Français / English), then three questions prepare your settings ("Skip" is possible).
 
 ## The window
 

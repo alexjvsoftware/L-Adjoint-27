@@ -1,6 +1,6 @@
 # TUTORIAL 1: USING L'ADJOINT 27
 
-Test version (v254) · Football Manager 27 version 27.2.0 · Windows
+Test version (v255) · Football Manager 27 version 27.2.0 · Windows
 
 L'Adjoint 27 adds player ratings inside the game and can set training schedules for you. Unofficial mod, not affiliated with Sports Interactive or SEGA.
 
@@ -17,7 +17,7 @@ L'Adjoint 27 adds player ratings inside the game and can set training schedules 
 1. Close the game.
 2. Run Installer_Adjoint_27.exe, check the game folder, click "Install". (Other way: extract Adjoint_27.zip and run Installer.cmd, in French: type o for yes.)
 3. Windows may warn "unknown publisher" because the file is not signed: check you took it from the official page.
-4. Open Adjoint 27 - Reglages.exe (in the game folder; pick English at the bottom left): three questions (professional or semi-pro club, second team, game language) prepare your settings. Click "Prepare my settings", then "Apply". ("Skip" is possible.)
+4. Open Adjoint 27 - Reglages.exe (in the game folder): pick English at the top, then three questions (professional or semi-pro club, second team, game language) prepare your settings. Click "Prepare my settings", then "Apply". ("Skip" is possible.)
 5. Start the game. The first time, a black window opens while it prepares: do not close it. It takes a long time (about 3 minutes on a laptop, frozen screen), that is normal, only once. It disappears once the mod is loaded.
 
 Other mods? An existing BepInEx 6 (IL2CPP) is kept and only L'Adjoint is added (not tried with other mods yet). Any other kind of loader: nothing is installed.

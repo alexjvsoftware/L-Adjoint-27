@@ -32,7 +32,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "fr.visiondujeu.fm27explorer";
     public const string Name = "L'Adjoint 27";
-    public const string Version = "0.14.6";
+    public const string Version = "0.14.8";
 
     internal static ManualLogSource L;
 

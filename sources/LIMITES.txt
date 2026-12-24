@@ -1,4 +1,4 @@
-L'Adjoint 27 - limites connues (v254, 24/12/2026)
+L'Adjoint 27 - limites connues (v255, 24/12/2026)
 =======================================================
 
 Notes
@@ -66,7 +66,8 @@ Fenêtre de réglages et console
    dans la page « État et touches » (« Chercher une nouvelle version à l'ouverture »). Le jeu, lui, ne se
    connecte jamais. Sans Internet, rien ne s'affiche.
  - Assistant du premier lancement : montré une seule fois, et seulement sur une installation neuve. Rien n'est
-   enregistré avant « Appliquer ».
+   enregistré avant « Appliquer ». Depuis la v255, il commence par le choix de la langue (Français / English) :
+   la fenêtre change de langue tout de suite et garde les réponses déjà données.
  - « Copier le rapport pour l'aide » (page « État et touches ») : votre nom de compte Windows, vos chemins et vos
    adresses sont masqués, mais relisez le rapport avant de le coller quelque part. Rien n'est envoyé par le mod.
  - Touche du calcul : F9 par défaut, au choix de F5 à F9 ; Maj et Ctrl suivent la touche choisie. Une touche déjà
@@ -136,6 +137,11 @@ Vitesse
  - Le calcul discret réduit ses lots quand le jeu est occupé : le calcul dure alors plus longtemps. Décoché, le
    calcul va à pleine vitesse, même pendant que vous jouez : l'affichage du jeu peut alors ramer.
  - Il est conseillé de ne pas jouer (ni avancer les jours) pendant un calcul complet.
+ - Calcul complet (depuis la v255) : les demandes de l'interface du jeu passent avant les siennes (il attend au
+   plus 1 s), et il lit joueurs, clubs et équipes sur un nœud à part, hors des listes affichées, quand le jeu
+   l'accepte (sinon, il revient seul à l'ancienne façon). Le panneau des messages resté vide pendant un calcul,
+   signalé avant la v255, n'a plus été revu ; sa cause n'est pas prouvée. S'il revient, joignez
+   BepInEx\LogOutput.log : les lignes « F9 diag » disent où le calcul s'accrochait.
  - Avancement du calcul (%, temps restant, heure de fin) : dans la fenêtre de réglages (onglet Notes et titre de la
    fenêtre). La toute première estimation est approximative ; elle se règle sur la durée du dernier calcul complet.
  - Les fichiers d'état de l'entraînement (envois faits, semaines posées) restent écrits sur le fil du jeu,

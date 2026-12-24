@@ -9,8 +9,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("L'Adjoint 27 — Réglages")]
 [assembly: AssemblyProduct("L'Adjoint 27")]
-[assembly: AssemblyVersion("2.27.6.0")]
-[assembly: AssemblyFileVersion("2.27.6.0")]
+[assembly: AssemblyVersion("2.27.8.0")]
+[assembly: AssemblyFileVersion("2.27.8.0")]
 
 namespace FM27Reglages;
 

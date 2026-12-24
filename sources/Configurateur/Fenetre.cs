@@ -319,7 +319,7 @@ internal sealed class Fenetre : Form
     private void Reconstruire(bool modifie, Reglages saisis, Palette couleurs, string message, PostesChoisis postes = null)
     {
         var neuve = new Fenetre(_config, _retenir, Code(_theme), _retenirTheme, _retenirLangue);
-        neuve.AssistantVu = AssistantVu; neuve.AssistantFini = AssistantFini;
+        neuve.AssistantVu = AssistantVu; neuve.AssistantFini = AssistantFini; neuve.AssistantDepart = AssistantDepart;
         neuve.MajActive = MajActive; neuve.RetenirMaj = RetenirMaj; neuve._majSortie = _majSortie;   // pas de seconde demande
         if (modifie && neuve._lus != null) { neuve.Montrer(saisis); neuve.MontrerPalette(couleurs); neuve._postes.Reprendre(postes); neuve.Rafraichir(); }
         neuve.Onglets.SelectedIndex = Onglets.SelectedIndex;
@@ -391,6 +391,7 @@ internal sealed class Fenetre : Form
     // v254 : assistant du premier lancement (installation neuve, une seule fois ; Programme fournit la mémoire)
     internal Func<bool> AssistantVu;
     internal Action AssistantFini;
+    internal Assistant.Reponses AssistantDepart;   // v255 : réponses reprises quand l'assistant change la langue de la fenêtre
 
     // v254 : mise à jour disponible (Programme fournit la demande et la mémoire du choix ; rien dans les essais)
     internal Func<Task<MiseAJour.Sortie>> ChercherMaj;
@@ -434,7 +435,9 @@ internal sealed class Fenetre : Form
         if (!Assistant.Neuve(_config, File.ReadAllText)) { AssistantFini?.Invoke(); return; }
         BeginInvoke(new Action(() =>
         {
-            var r = Assistant.Demander(this);
+            var r = Assistant.Demander(this, AssistantDepart, out var langue);
+            // v255 : autre langue choisie dans l'assistant : la fenêtre se refait dans cette langue et l'assistant revient
+            if (langue != null) { AssistantDepart = r; Choisir(_langue, langue); return; }
             AssistantFini?.Invoke();
             if (r != null) PoserAssistant(r);
         }));

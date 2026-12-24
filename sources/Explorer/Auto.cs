@@ -164,10 +164,15 @@ internal static class Anchor
     private static readonly HashSet<ulong> Rejected = new();
 
     public static ulong Permanent { get; private set; }                    // nœud permanent validé pour lire des joueurs
+    // v255 : tous les nœuds de l'interface (parent, propriété), pour dire au journal où le calcul accroche ses lots
+    private static readonly Dictionary<ulong, (ulong parent, string prop)> Nodes = new();
+    private const int MaxNodes = 400_000;
     private const int MaxTests = 6;                                        // essais au plus par session
 
     public static void OnUiAddNode(ulong key, ulong parent, string prop)
     {
+        if (Nodes.Count >= MaxNodes) Nodes.Clear();
+        Nodes[key] = (parent, prop);
         if (prop == "Person")
         {
             Persons.Add(key);
@@ -185,6 +190,7 @@ internal static class Anchor
 
     public static void OnUiRemoveNode(ulong key)
     {
+        Nodes.Remove(key);
         if (!Alive.Remove(key)) return;
         if (PersonParent_.Remove(key)) Persons.Remove(key);
         Candidates.Remove(key);
@@ -197,9 +203,33 @@ internal static class Anchor
 
     public static bool IsAlive(ulong key) => key != 0 && Alive.Contains(key);
 
+    // v255 : « Person ← Message ← … » : propriétés du nœud et de ses parents connus (8 au plus)
+    public static string Chaine(ulong key)
+    {
+        var parts = new List<string>();
+        for (int i = 0; i < 8 && key != 0; i++)
+        {
+            if (!Nodes.TryGetValue(key, out var n)) { parts.Add("?"); break; }
+            int freres = 0;
+            if (i == 0) foreach (var v in Nodes.Values) if (v.parent == n.parent) freres++;
+            parts.Add(i == 0 ? $"{n.prop} ({freres} nœud(s) sous le même parent)" : n.prop);
+            key = n.parent;
+        }
+        return string.Join(" ← ", parts);
+    }
+
     // v247 : parent des lectures de joueurs. Le nœud permanent validé d'abord : nos milliers de lectures ne sont plus
     // accrochées à une ligne du tableau affiché (le grand calcul y brouillait l'affichage, 14/12) ; sinon comme avant.
     public static ulong ReadParent => Permanent != 0 ? Permanent : PersonParent;
+
+    // v255b : clubs, compétitions, pays, équipes et contrats aussi sur le nœud permanent accepté, hors des listes affichées
+    // (le 24/12, la phase des équipes s'est accrochée sous une liste « Items » de l'interface). S'il ne répond pas pour eux,
+    // retour à l'accroche de l'interface tant que ce nœud reste le même.
+    private static ulong _genericRefused;
+    public static ulong GenericReadParent => AutoRules.ReferenceParent(Permanent, _genericRefused, GenericParent);
+    public static void RefuseGeneric(ulong node) => _genericRefused = node;
+    public static bool MuetPourReferences(ulong parent, int opened, int answered) =>
+        AutoRules.SilentForReferences(parent, Permanent, opened, answered);
 
     // Lot accroché à un nœud du tableau affiché (pas au nœud permanent)
     public static bool OnUi(ulong key) => key != 0 && key != Permanent;

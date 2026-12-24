@@ -140,6 +140,7 @@ internal static partial class Extract
         _mtOnly = true;
         _squadMode = false;
         Effectif.Forget();
+        AttenteJeu.Debut();   // v255b : compteurs du relevé remis à zéro à chaque calcul
         Active = true;
         // v247 : essai du nœud permanent dès le départ ; accepté, les lots suivants s'y accrochent, hors du tableau affiché
         if (Anchor.CanTest) Anchor.TryNextCandidate();

@@ -1,8 +1,8 @@
 # Tuto 2 : régler L'Adjoint 27
 
-Version d'essai v254 · Football Manager 27 version 27.2.0 · Windows
+Version d'essai v255 · Football Manager 27 version 27.2.0 · Windows
 
-Tout se règle dans `Adjoint 27 - Reglages.exe`, dans le dossier du jeu. Au premier lancement, trois questions préparent vos réglages (« Passer » est possible).
+Tout se règle dans `Adjoint 27 - Reglages.exe`, dans le dossier du jeu. Au premier lancement, choisissez la langue (Français / English), puis trois questions préparent vos réglages (« Passer » est possible).
 
 ## La fenêtre
 

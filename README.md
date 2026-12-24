@@ -18,7 +18,7 @@ L'installateur et le paquet (zip) se téléchargent dans **Releases**. Le code s
 
 ### Télécharger
 
-Dernière version : [**v254-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v254-essai) (les v249, v248, v246, v245, v244, v242 et v237 sont dépassées). Prenez `Installer_Adjoint_27.exe`, ou `Adjoint_27.zip` si vous préférez les scripts.
+Dernière version : [**v255-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v255-essai) (les v254, v249, v248, v246, v245, v244, v242 et v237 sont dépassées). Prenez `Installer_Adjoint_27.exe`, ou `Adjoint_27.zip` si vous préférez les scripts.
 
 ### Avant d'installer
 
@@ -32,7 +32,7 @@ Dernière version : [**v254-essai**](https://github.com/alexjvsoftware/L-Adjoint
 
 1. Fermez le jeu et lancez `Installer_Adjoint_27.exe`. Il n'est pas signé : Windows peut avertir « éditeur inconnu ».
 2. Vérifiez le dossier du jeu, cliquez « Installer » et attendez le message « Installation terminée ».
-3. Ouvrez `Adjoint 27 - Reglages.exe` (dossier du jeu) : trois questions préparent vos réglages, puis « Appliquer ».
+3. Ouvrez `Adjoint 27 - Reglages.exe` (dossier du jeu) : choisissez la langue, puis trois questions préparent vos réglages ; cliquez « Appliquer ».
 4. Lancez le jeu et laissez la fenêtre noire du premier lancement se fermer seule.
 
 Pour retirer le mod : bouton « Retirer le mod » de l'installateur. Autre façon : décompressez `Adjoint_27.zip` et lancez `Installer.cmd` ; le fichier `LISEZMOI.txt` donne le détail.
@@ -53,7 +53,7 @@ The installer and the package (zip) are downloaded from **Releases**. The source
 
 ### Download
 
-Latest version: [**v254-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v254-essai) (v249, v248, v246, v245, v244, v242 and v237 are outdated). Take `Installer_Adjoint_27.exe`, or `Adjoint_27.zip` if you prefer scripts.
+Latest version: [**v255-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v255-essai) (v254, v249, v248, v246, v245, v244, v242 and v237 are outdated). Take `Installer_Adjoint_27.exe`, or `Adjoint_27.zip` if you prefer scripts.
 
 ### Before you install
 
@@ -68,7 +68,7 @@ Latest version: [**v254-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/
 
 1. Close the game and run `Installer_Adjoint_27.exe` (it follows the Windows language). It is not signed: Windows may warn "unknown publisher".
 2. Check the game folder, click "Install" and wait for "Installation complete".
-3. Open `Adjoint 27 - Reglages.exe` (game folder): three questions prepare your settings, then "Apply".
+3. Open `Adjoint 27 - Reglages.exe` (game folder): choose the language, then three questions prepare your settings; click "Apply".
 4. Start the game and let the black window of the first launch close on its own.
 
 To remove the mod: the installer's "Remove the mod" button. Other way: extract `Adjoint_27.zip` and run `Installer.cmd` / `Retirer.cmd` (these scripts speak French).

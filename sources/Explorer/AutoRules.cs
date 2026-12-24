@@ -296,6 +296,15 @@ internal static class AutoRules
 
     public const int BatchRetries = 2;
 
+    // v255b : accroche des lectures de références (clubs, compétitions, pays, équipes, contrats) : le nœud permanent accepté
+    // d'abord, hors des listes affichées, sauf s'il s'est déjà tu pour elles ; sinon l'accroche de l'interface
+    public static ulong ReferenceParent(ulong permanent, ulong refused, ulong uiParent) =>
+        permanent != 0 && permanent != refused ? permanent : uiParent;
+
+    // Un lot de références accroché au nœud permanent, sans aucune réponse : ce nœud ne sert pas pour elles
+    public static bool SilentForReferences(ulong parent, ulong permanent, int opened, int answered) =>
+        parent != 0 && parent == permanent && opened > 0 && answered == 0;
+
     // Un lot dont des valeurs manquent est relu : sinon ses joueurs sortent des notes. Le balayage de la base
     // aussi : les index vides répondent, un lot incomplet y est une anomalie (04/12, pendant une simulation :
     // 9915 valeurs jamais relues, 1572 joueurs absents du calcul). Mais après plusieurs lots du balayage

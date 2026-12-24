@@ -826,6 +826,30 @@ internal static class Essais
             var r = lire();
             Verifier("assistant : la fenêtre rend les réponses choisies", r.SemiPro && !r.EquipeB && r.JeuAnglais && r.Entrainement);
         }
+        // v255 : liste « Langue / Language » en haut de l'assistant, réponses reprises dans l'autre langue
+        using (var dialogue = Assistant.Construire(out var lire, null, out var voulue))
+        {
+            var langues = Tous(dialogue).OfType<ComboBox>().FirstOrDefault(c => c.Items.Count == 2 && (string)c.Items[0] == "Français" && (string)c.Items[1] == "English");
+            Verifier("assistant (v255) : choix Français / English en haut, sur la langue de la fenêtre, rien de voulu au départ",
+                langues != null && langues.SelectedIndex == 0 && voulue() == null && Tous(dialogue).Any(c => c.Text == "Langue / Language"));
+            var listes = (ComboBox[])dialogue.Tag;
+            listes[0].SelectedIndex = 1; listes[1].SelectedIndex = 1; ((CheckBox)Tous(dialogue).First(c => c is CheckBox)).Checked = false;
+            langues.SelectedIndex = 1;
+            var r = lire();
+            Verifier("assistant (v255) : English choisi : langue voulue « en », boîte fermée pour se refaire, réponses rendues",
+                voulue() == "en" && dialogue.DialogResult == DialogResult.Retry && r.SemiPro && !r.EquipeB && !r.Entrainement && !r.JeuChoisi && !r.JeuAnglais, voulue() + " " + dialogue.DialogResult);
+            Langue.Choisir("en");
+            using (var refaite = Assistant.Construire(out var lire2, r, out var voulue2))
+            {
+                var r2 = lire2();
+                Verifier("assistant (v255) : rouvert en anglais avec les réponses reprises ; langue du jeu non choisie : suit l'anglais",
+                    r2.SemiPro && !r2.EquipeB && !r2.Entrainement && r2.JeuAnglais && !r2.JeuChoisi && voulue2() == null
+                    && Tous(refaite).Any(c => c.Text == "Three questions to get started"), r2.SemiPro + " " + r2.EquipeB + " " + r2.JeuAnglais);
+            }
+            using (var refaite = Assistant.Construire(out var lire3, new Assistant.Reponses { JeuChoisi = true, JeuAnglais = false }, out _))
+                Verifier("assistant (v255) : langue du jeu choisie à la main : gardée dans l'autre langue", !lire3().JeuAnglais && lire3().JeuChoisi);
+            Langue.Choisir("fr");
+        }
         Ecrire(d, Dossier.Colonnes, defautModule);
         Ecrire(d, Dossier.Notes, NotesNeuves);
         var avant = File.ReadAllText(Path.Combine(d, Dossier.Colonnes));
@@ -844,6 +868,22 @@ internal static class Essais
                 && Message(f).Contains("Appliquer") && File.ReadAllText(Path.Combine(d, Dossier.Colonnes)) == avant,
                 saisis.Equipe1 + " " + saisis.EquipeB + " " + saisis.Libelles + " " + modifie + " " + Message(f));
             f.Hide();
+        }
+        // v255 : la fenêtre refaite dans l'autre langue (choix fait dans l'assistant) garde les réponses de départ
+        using (var f = new Fenetre(d, null, "clair") { ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-4000, 100) })
+        {
+            f.AssistantVu = () => true; f.AssistantFini = () => fini++;
+            f.Show();
+            Application.DoEvents();
+            var depart = new Assistant.Reponses { SemiPro = true };
+            f.AssistantDepart = depart;
+            Choisir(f, "_langue", "en");
+            Application.DoEvents();   // fenêtre montrée : le changement de langue passe par BeginInvoke
+            Verifier("assistant (v255) : la fenêtre refaite dans l'autre langue garde les réponses de départ et la mémoire de l'assistant",
+                f.Suivante != null && ReferenceEquals(f.Suivante.AssistantDepart, depart) && f.Suivante.AssistantFini != null && fini == 0
+                && File.ReadAllText(Path.Combine(d, Dossier.Colonnes)) == avant);
+            f.Suivante?.Dispose();
+            Langue.Choisir("fr");
         }
     }
 

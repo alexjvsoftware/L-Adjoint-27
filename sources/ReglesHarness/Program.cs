@@ -2359,6 +2359,28 @@ internal static class Program
         var extract = Source("Extract.cs");
         Check("calcul : date récente et image longue prises en compte",
             extract.Contains("(now - GameDate.LastChange).TotalSeconds, now < _calmUntil)") && extract.Contains("_channels = AutoRules.NextChannels("));
+        // v255b : références sur le nœud permanent accepté, repli sur l'interface s'il se tait
+        Check("v255b : références sur le nœud permanent accepté ; refusé ou absent : accroche de l'interface",
+            AutoRules.ReferenceParent(7, 0, 3) == 7 && AutoRules.ReferenceParent(7, 7, 3) == 3 && AutoRules.ReferenceParent(0, 0, 3) == 3
+            && AutoRules.ReferenceParent(8, 7, 3) == 8 && AutoRules.ReferenceParent(0, 0, 0) == 0);
+        Check("v255b : nœud permanent muet seulement si lot sur lui, ouvert, sans aucune réponse",
+            AutoRules.SilentForReferences(7, 7, 100, 0) && !AutoRules.SilentForReferences(7, 7, 100, 1) && !AutoRules.SilentForReferences(3, 7, 100, 0)
+            && !AutoRules.SilentForReferences(7, 7, 0, 0) && !AutoRules.SilentForReferences(0, 0, 100, 0));
+        Check("v255b : clubs, équipes et contrats lus sur GenericReadParent, lot muet relu avant toute relecture comptée",
+            extract.Split("Parent = () => Anchor.GenericReadParent,").Length == 3 && !extract.Contains("Parent = () => Anchor.GenericParent,")
+            && extract.IndexOf("Anchor.MuetPourReferences(", StringComparison.Ordinal) < extract.IndexOf("AutoRules.RetryBatch(", StringComparison.Ordinal)
+            && extract.IndexOf("Anchor.MuetPourReferences(", StringComparison.Ordinal) > 0);
+        Check("v255b : relevé remis à zéro au départ des trois calculs, juste avant Active = true",
+            new[] { "Extract.cs", "ExtractMt.cs", "ExtractEffectif.cs" }.All(f =>
+            {
+                var s = Source(f);
+                int d = s.IndexOf("AttenteJeu.Debut();", StringComparison.Ordinal);
+                int a = d < 0 ? -1 : s.IndexOf("Active = true;", d, StringComparison.Ordinal);
+                return d >= 0 && a > d && a - d < 200;
+            }));
+        Check("v255 : l'interface d'abord avant d'ouvrir un lot (après la relecture de condition)",
+            extract.IndexOf("if (AttenteJeu.Ceder()) return;", StringComparison.Ordinal) is var c && c > extract.IndexOf("if (TryDetour()) return;", StringComparison.Ordinal)
+            && c < extract.IndexOf("OpenBatch();", c, StringComparison.Ordinal));
     }
 
     // v233 : encadré « Remplaçants » de la vue tactique

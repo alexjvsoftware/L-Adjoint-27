@@ -116,6 +116,7 @@ internal static partial class Extract
         _mtOnly = false;
         _squadMode = true;
         _squad = job;
+        AttenteJeu.Debut();   // v255b : compteurs du relevé remis à zéro à chaque calcul
         Active = true;
         if (job.Division) ProgressBegin("championnat");   // v248 : avancement montré dans la fenêtre
         Plugin.L.LogMessage($"Effectif : relecture de {job.Subset.Count} joueurs ({(job.Division ? "effectif et championnat" : "effectif")}" +
