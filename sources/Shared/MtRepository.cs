@@ -21,6 +21,7 @@ internal sealed class MtRepository
     private readonly Dictionary<int, double> _byIndex;
     private readonly Dictionary<int, double> _mmaxByIndex;
     private readonly Dictionary<int, int> _rgByIndex;
+    private readonly HashSet<int> _goalkeepers;   // v251 : colonne « gardien » du fichier ; null si absente
     private readonly double[] _sortedMt;   // reference percentile MONDE = joueurs de champ uniquement
     private readonly double[] _sortedGkMt; // reference percentile SPECIFIQUE aux gardiens (MMAX vide)
 
@@ -35,7 +36,7 @@ internal sealed class MtRepository
 
     private MtRepository(bool valuesValid, bool colorValid, string diagnostic, int playerCount,
         MtMetadata metadata, string tsvSha256, Dictionary<int, double> byIndex,
-        Dictionary<int, double> mmaxByIndex = null, Dictionary<int, int> rgByIndex = null)
+        Dictionary<int, double> mmaxByIndex = null, Dictionary<int, int> rgByIndex = null, HashSet<int> goalkeepers = null)
     {
         ValuesValid = valuesValid;
         ColorValid = colorValid;
@@ -46,6 +47,7 @@ internal sealed class MtRepository
         _byIndex = byIndex ?? new Dictionary<int, double>();
         _mmaxByIndex = mmaxByIndex ?? new Dictionary<int, double>();
         _rgByIndex = rgByIndex ?? new Dictionary<int, int>();
+        _goalkeepers = goalkeepers;
         // Une seule distribution de reference : celle des MT du monde.
         // Un gardien est identifie sans ambiguite par l'absence de MMAX (fail-closed historique).
         // CORRECTION : les deux distributions sont DISJOINTES. Le percentile "monde" des joueurs
@@ -55,8 +57,8 @@ internal sealed class MtRepository
         var gk = new List<double>();
         foreach (var kv in _byIndex)
         {
-            if (_mmaxByIndex.ContainsKey(kv.Key)) field.Add(kv.Value);
-            else gk.Add(kv.Value);
+            if (IsGoalkeeper(kv.Key)) gk.Add(kv.Value);
+            else field.Add(kv.Value);
         }
         _sortedMt = field.ToArray();
         if (_sortedMt.Length > 0) Array.Sort(_sortedMt);
@@ -72,6 +74,7 @@ internal sealed class MtRepository
         Dictionary<int, double> byIndex = null;
         var mmaxByIndex = new Dictionary<int, double>();
         var rgByIndex = new Dictionary<int, int>();
+        HashSet<int> goalkeepers = null;
         int count = 0;
         string tsvSha = "";
 
@@ -85,7 +88,7 @@ internal sealed class MtRepository
             var content = Lecture.Octets(tsvPath);
             using var reader = new StreamReader(new MemoryStream(content), System.Text.Encoding.UTF8, true);
             bool headerSeen = false;
-            int noteCol = 1, mmaxCol = -1, rgCol = -1, naCol = -1, potCol = -1;
+            int noteCol = 1, mmaxCol = -1, rgCol = -1, naCol = -1, potCol = -1, gkCol = -1;
             for (var raw = reader.ReadLine(); raw != null; raw = reader.ReadLine())
             {
                 if (string.IsNullOrWhiteSpace(raw)) continue;
@@ -103,6 +106,7 @@ internal sealed class MtRepository
                         else if (string.Equals(name, "rg", StringComparison.OrdinalIgnoreCase)) rgCol = c;
                         else if (string.Equals(name, MtContract.NaTenths, StringComparison.OrdinalIgnoreCase)) naCol = c;
                         else if (string.Equals(name, MtContract.PotTenths, StringComparison.OrdinalIgnoreCase)) potCol = c;
+                        else if (string.Equals(name, MtContract.Goalkeeper, StringComparison.OrdinalIgnoreCase)) gkCol = c;
                     }
                     continue;
                 }
@@ -118,6 +122,11 @@ internal sealed class MtRepository
                 if (rgCol >= 0 && rgCol < parts.Length &&
                     int.TryParse(parts[rgCol], NumberStyles.Integer, CultureInfo.InvariantCulture, out var rg))
                     rgByIndex[index] = rg;
+                if (gkCol >= 0)
+                {
+                    goalkeepers ??= new HashSet<int>();
+                    if (gkCol < parts.Length && parts[gkCol].Trim() == "1") goalkeepers.Add(index);
+                }
                 count++;
             }
             tsvSha = Sha256(content);
@@ -132,7 +141,7 @@ internal sealed class MtRepository
         }
 
         if (count == 0)
-            return new MtRepository(false, false, "MT_TSV_EMPTY", 0, null, tsvSha, byIndex, mmaxByIndex, rgByIndex);
+            return new MtRepository(false, false, "MT_TSV_EMPTY", 0, null, tsvSha, byIndex, mmaxByIndex, rgByIndex, goalkeepers);
 
         MtMetadata metadata = null;
         string metaDiagnostic = "MT_METADATA_MISSING";
@@ -153,15 +162,15 @@ internal sealed class MtRepository
 
         if (!metaParsed || metadata == null || !metadata.IsValid)
             return new MtRepository(true, false, string.IsNullOrEmpty(metaDiagnostic) ? "MT_METADATA_INVALID" : metaDiagnostic,
-                count, metadata, tsvSha, byIndex, mmaxByIndex, rgByIndex);
+                count, metadata, tsvSha, byIndex, mmaxByIndex, rgByIndex, goalkeepers);
 
         if (!string.Equals(metadata.TsvSha256, tsvSha, StringComparison.OrdinalIgnoreCase))
-            return new MtRepository(true, false, "MT_METADATA_TSV_SHA_MISMATCH", count, metadata, tsvSha, byIndex, mmaxByIndex, rgByIndex);
+            return new MtRepository(true, false, "MT_METADATA_TSV_SHA_MISMATCH", count, metadata, tsvSha, byIndex, mmaxByIndex, rgByIndex, goalkeepers);
 
         if (metadata.PlayerCount != count)
-            return new MtRepository(true, false, "MT_METADATA_PLAYER_COUNT_MISMATCH", count, metadata, tsvSha, byIndex, mmaxByIndex, rgByIndex);
+            return new MtRepository(true, false, "MT_METADATA_PLAYER_COUNT_MISMATCH", count, metadata, tsvSha, byIndex, mmaxByIndex, rgByIndex, goalkeepers);
 
-        return new MtRepository(true, true, "", count, metadata, tsvSha, byIndex, mmaxByIndex, rgByIndex);
+        return new MtRepository(true, true, "", count, metadata, tsvSha, byIndex, mmaxByIndex, rgByIndex, goalkeepers);
     }
 
     // Valeur non arrondie (dixièmes de NA) si la colonne existe et porte un nombre, sinon la note entière
@@ -210,8 +219,10 @@ internal sealed class MtRepository
         return 100d * lo / _sortedMt.Length;
     }
 
+    // v251 : la colonne « gardien » quand le fichier la porte (les gardiens de 22 ans et plus ont un POT) ; sinon MMAX vide
     public bool IsGoalkeeper(int personIndex)
-        => _byIndex.ContainsKey(personIndex) && !_mmaxByIndex.ContainsKey(personIndex);
+        => _byIndex.ContainsKey(personIndex)
+           && (_goalkeepers != null ? _goalkeepers.Contains(personIndex) : !_mmaxByIndex.ContainsKey(personIndex));
 
     // Percentile DANS LA POPULATION DES GARDIENS (pas dans le monde).
     public double PercentileInGoalkeepers(double value)

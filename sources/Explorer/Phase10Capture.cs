@@ -148,6 +148,7 @@ internal static class Phase10Capture
         AssignmentData = null;
         lock (UiCalendars) UiCalendars.Clear();
         Phase10Verify.ForgetReads();
+        PrepaTreve.Reset();   // v254f
     }
 
     private static readonly ConcurrentQueue<string> Pending = new();

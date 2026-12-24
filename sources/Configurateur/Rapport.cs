@@ -172,6 +172,82 @@ internal static class Rapport
         finally { try { if (File.Exists(temporaire)) File.Delete(temporaire); } catch (IOException) { } }
     }
 
+    // v254 : résumé court pour l'aide, à coller sur Discord (moins de 2 000 caractères, bloc de code) : versions,
+    // modules présents, état des notes, réglages clés, semaine d'entraînement, dernières erreurs du journal. Masqué
+    // comme le zip ; rien n'est envoyé.
+    internal const int ResumeMax = 1900;
+    private static readonly string[] ClesResume = { "phase10_apply", "phase10_team1_mode", "phase10_team_b_mode", "phase10_team_u19_mode", "phase10_style", "phase10_style_b",
+        "prepa_chaine", "mt_engine", "gk_profile", "note_mode", "libelles", "auto", "frequence", "effectif_quotidien", "ajout_auto" };
+
+    internal static string Resume(string config, string fenetre, string systeme, string utilisateur, string machine, IEnumerable<string> etat)
+    {
+        var bepinex = Path.GetDirectoryName(config) ?? "";
+        var t = new StringBuilder();
+        t.AppendLine("L'Adjoint 27 - resume pour l'aide");
+        t.AppendLine("Fenetre " + fenetre + " | " + systeme);
+        var plugins = Path.Combine(bepinex, "plugins");
+        try
+        {
+            var dlls = Directory.Exists(plugins) ? Directory.GetFiles(plugins, "*.dll", SearchOption.AllDirectories).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray() : new string[0];
+            foreach (var nom in new[] { "FM27Explorer.dll", "FMAlexjvScoutMetaFM27.dll" })
+            {
+                var d = dlls.FirstOrDefault(x => string.Equals(Path.GetFileName(x), nom, StringComparison.OrdinalIgnoreCase));
+                t.AppendLine(nom + " : " + (d == null ? "ABSENT" : Somme(d).Substring(0, 8).ToUpperInvariant()));
+            }
+            var autres = dlls.Select(Path.GetFileNameWithoutExtension).Where(n => !n.Equals("FM27Explorer", StringComparison.OrdinalIgnoreCase) && !n.Equals("FMAlexjvScoutMetaFM27", StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (autres.Count > 0) t.AppendLine("Autres mods : " + string.Join(", ", autres.Take(12)) + (autres.Count > 12 ? " (+" + (autres.Count - 12) + ")" : ""));
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { t.AppendLine("Modules illisibles"); }
+        foreach (var l in etat ?? new string[0]) if (!string.IsNullOrWhiteSpace(l)) t.AppendLine(l.Trim());
+        try
+        {
+            var reglages = Path.Combine(config, Dossier.Colonnes);
+            if (File.Exists(reglages))
+            {
+                var valeurs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var ligne in File.ReadAllLines(reglages))
+                {
+                    var i = ligne.IndexOf('=');
+                    if (i > 0 && !ligne.TrimStart().StartsWith("#", StringComparison.Ordinal)) valeurs[ligne.Substring(0, i).Trim()] = ligne.Substring(i + 1).Trim();
+                }
+                t.AppendLine("Reglages : " + string.Join(" ", ClesResume.Where(valeurs.ContainsKey).Select(k => k + "=" + valeurs[k])));
+            }
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
+        var carriere = LectureSuivi.CarriereEnCours(config);   // v254 : réglages par carrière
+        if (carriere.Length > 0)
+            t.AppendLine("Carriere : " + carriere + (File.Exists(Path.Combine(config, FM27Explorer.CareerSettings.Folder, FM27Explorer.CareerSettings.FileName(carriere))) ? " (reglages propres)" : " (reglages communs)"));
+        if (carriere.Length > 0)   // v254d : joueurs du club placés à un autre poste
+        {
+            var postes = FM27Explorer.PostesChoisis.Read(config, carriere);
+            if (postes.Joueurs.Count > 0) t.AppendLine("Postes choisis : " + postes.Joueurs.Count + " joueur(s), note au poste choisi " + (postes.Note ? "oui" : "non"));
+        }
+        var semaine = LectureSemaine.Lire(LectureSemaine.LireFichier(config));
+        if (semaine != null && semaine.Lignes.Count > 0)
+        {
+            t.AppendLine("Semaine (jeu " + (semaine.DateJeu?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "?") + ") :");
+            foreach (var l in semaine.Lignes)
+                t.AppendLine(" " + l.Cat + "/S+" + l.Semaine + " " + (l.Programme.Length == 0 ? "-" : l.Programme) + " | " + l.Raison + " | " + (l.Etat.Length == 0 ? "-" : l.Etat) + (l.Manquant.Length > 0 ? " | INTROUVABLE " + l.Manquant : ""));
+        }
+        try
+        {
+            var journal = Path.Combine(bepinex, "LogOutput.log");
+            if (File.Exists(journal))
+            {
+                var erreurs = Lire(journal).Split('\n').Select(x => x.TrimEnd('\r'))
+                    .Where(x => x.StartsWith("[Error", StringComparison.Ordinal) || x.StartsWith("[Fatal", StringComparison.Ordinal) || x.StartsWith("[Warning:L'Adjoint", StringComparison.Ordinal))
+                    .Reverse().Take(8).Reverse().Select(x => x.Length > 160 ? x.Substring(0, 160) + "..." : x).ToList();
+                t.AppendLine(erreurs.Count == 0 ? "Journal : aucune erreur" : "Dernieres erreurs du journal :");
+                foreach (var e in erreurs) t.AppendLine(" " + e);
+            }
+            else t.AppendLine("Journal : absent (jeu jamais lance avec le module ?)");
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { t.AppendLine("Journal illisible"); }
+        var texte = Masquer(t.ToString().TrimEnd(), utilisateur, machine);
+        if (texte.Length > ResumeMax) texte = texte.Substring(0, ResumeMax) + "\r\n[...]";
+        return "```\r\n" + texte + "\r\n```";
+    }
+
     internal static string NomParDefaut() => "Adjoint27-diagnostic-" + DateTime.Now.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture) + ".zip";
 
     // Fenêtre : contenu montré en entier, puis « Enregistrer le zip » ; rien n'est envoyé

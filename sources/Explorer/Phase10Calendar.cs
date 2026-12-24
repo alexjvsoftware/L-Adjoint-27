@@ -23,6 +23,7 @@ internal static class Phase10Calendar
         try
         {
             var career = NoteAuto.CareerNow();
+            ColonneSettings.UseCareer(career, Environment.TickCount64);   // v254 : réglages d'entraînement de cette carrière
             if (career.Length == 0 || career == _careerWritten) return;
             File.WriteAllText(Path.Combine(BepInEx.Paths.ConfigPath, CalendarPhases.CareerFileName), "carriere=" + career + "\n");
             _careerWritten = career;

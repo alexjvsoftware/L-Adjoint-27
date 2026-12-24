@@ -200,6 +200,17 @@ internal static class Phase10WeekRecords
     }
 
     // Dernier programme enregistré pour cette équipe et cette semaine ("" : aucun)
+    // v254 : fichier et état de la pose d'une semaine, pour « Cette semaine » (Semaine.cs)
+    internal static (string fichier, string etat) Etat(string team, DateTime monday)
+    {
+        lock (Lock)
+        {
+            Load();
+            var r = Find(team, monday);
+            return r == null ? ("", "") : (r.File ?? "", r.State.ToString());
+        }
+    }
+
     internal static string SentFile(string team, DateTime monday)
     {
         lock (Lock)
@@ -357,9 +368,25 @@ internal static class Phase10WeekRecords
                         // compte comme preuve ; sinon elle n'est ni confirmée ni réutilisée.
                         var verdict = Phase10Verify.Verdict(r.File, acc);
                         bool proven = verdict.StartsWith("CONFORME", StringComparison.Ordinal);
-                        Finish(r, proven ? RecState.VERIFIED : RecState.UNPROVEN, proven ? cat : "", proven ? "" : verdict);
                         // Semaine qui ne permet pas de juger : ni confirmée ni signalée comme à vérifier
                         bool blind = verdict.StartsWith("NON_VERIFIABLE", StringComparison.Ordinal);
+                        // v254g : programme personnel (contenu inconnu du module) : le nom du programme posé sur la semaine,
+                        // lu dans le calendrier, fait la preuve s'il est celui du fichier envoyé. Pas encore lu, ou encore
+                        // l'ancien programme : on relit pendant 20 s après l'envoi ; ensuite un autre nom, ou rien de lu,
+                        // laisse le verdict d'avant.
+                        if (blind)
+                        {
+                            var name = Phase10Verify.ScheduleName(calendar, r.Monday);
+                            bool same = Phase10Rules.SameSchedule(r.File, name);
+                            if (!same && Phase10Rules.WaitScheduleName((DateTime.UtcNow - r.SentUtc).TotalSeconds)) continue;
+                            if (same)
+                            {
+                                proven = true; blind = false;
+                                verdict = "CONFORME (nom du programme lu dans le calendrier : « " + name.Trim() + " »)";
+                            }
+                            else if (!string.IsNullOrWhiteSpace(name)) verdict += " ; programme lu dans le calendrier : « " + name.Trim() + " »";
+                        }
+                        Finish(r, proven ? RecState.VERIFIED : RecState.UNPROVEN, proven ? cat : "", proven ? "" : verdict);
                         AppendLog((proven ? "ASSIGNATION_APPLIQUEE" : blind ? "ASSIGNATION_NON_VERIFIABLE" : "ASSIGNATION_NON_PROUVEE") +
                                   " equipe=" + team + " semaine=" + r.Monday.ToString("yyyy-MM-dd") + " fichier=" + r.File +
                                   " categories=" + cat + " " + verdict + (proven || blind ? "" : " : vérifier l'écran Entraînement"));

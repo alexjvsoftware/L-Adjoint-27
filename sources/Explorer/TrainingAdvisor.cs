@@ -37,12 +37,13 @@ internal static class TrainingAdvisor
     private static string _indexStyle;   // préfixe du style indexé ; null : pas encore indexé
     private static int _indexRefused = -1;   // version de la liste des programmes refusés à l'indexation
     private static int _frames;
+    private static int _enabledVersion = int.MinValue;
 
     private static bool Enabled
     {
         get
         {
-            if (!_enabledLoaded) ReloadConfig();
+            if (!_enabledLoaded || _enabledVersion != ColonneSettings.Version) ReloadConfig();   // v254 : aussi au changement de carrière
             return _enabled;
         }
     }
@@ -50,6 +51,7 @@ internal static class TrainingAdvisor
     internal static void ReloadConfig()
     {
         _enabledLoaded = true;
+        _enabledVersion = ColonneSettings.Version;
         _enabled = ColonneSettings.Flag("phase10_advisory");
     }
 
@@ -195,6 +197,26 @@ internal static class TrainingAdvisor
     private static DateTime _adviceDate = DateTime.MinValue;
     private static int _adviceSessionVersion;
     private static DateTime _staleDate = DateTime.MinValue;
+    // v254b : premier match officiel de la saison de l'équipe 1 (le plus ancien match non amical de la liste ; MinValue :
+    // pas encore lu). Il cale la prépa automatique (Phase10Rules.PrepaWeek). FirstOfficialState : « lu », « aucun » (que des
+    // amicaux), « illisible » (un match sans compétition lisible), « » (liste pas encore lue).
+    internal static DateTime FirstOfficial = DateTime.MinValue;
+    internal static string FirstOfficialState = "";
+
+    internal static void ReadFirstOfficial(System.Collections.Generic.IReadOnlyList<TeamFixtures.FixtureRow> rows)
+    {
+        var first = DateTime.MinValue;
+        string state = "lu";
+        foreach (var r in rows)
+        {
+            if (!r.Friendly.HasValue) { state = "illisible"; first = DateTime.MinValue; break; }
+            if (!r.Friendly.Value && (first == DateTime.MinValue || r.Date < first)) first = r.Date.Date;
+        }
+        if (state == "lu" && first == DateTime.MinValue) state = "aucun";
+        if (first != FirstOfficial || state != FirstOfficialState)
+            Plugin.L.LogMessage("PREPA premier match officiel : " + (first == DateTime.MinValue ? state : first.ToString("yyyy-MM-dd")));
+        FirstOfficial = first; FirstOfficialState = state;
+    }
     private static int _staleCount;
     private static int _staleFrame = -1;
     private static DateTime _lastDay = DateTime.MinValue;
@@ -505,6 +527,7 @@ internal static class TrainingAdvisor
                     return false;
                 }
             }
+            ReadFirstOfficial(rows);   // v254b : prépa automatique
             LoadIndex();
             if (Index.Count == 0)
             {
@@ -718,6 +741,8 @@ internal static class TrainingAdvisor
                 }
                 catch { }
                 TeamFixtures.ResetAll();
+                FirstOfficial = DateTime.MinValue; FirstOfficialState = "";   // v254b : relu pour la partie chargée
+                ColonneSettings.FreezeCareer(Environment.TickCount64);   // v254 : réglages par carrière, carrière à revoir
                 Phase10Apply.ResetForNewLoad();
                 Phase10Teams.ResetForNewSession();
                 Phase10Verify.ResetLive();

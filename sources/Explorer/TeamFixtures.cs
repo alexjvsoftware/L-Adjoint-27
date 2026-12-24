@@ -24,7 +24,8 @@ internal sealed class TeamFixtures : IDisposable
     {
         internal readonly DateTime Date;
         internal readonly string HomeId, AwayId;
-        internal FixtureRow(DateTime d, string h, string a) { Date = d; HomeId = h; AwayId = a; }
+        internal readonly bool? Friendly;   // v254b : Competition.IsFriendly (null : illisible)
+        internal FixtureRow(DateTime d, string h, string a, bool? friendly = null) { Date = d; HomeId = h; AwayId = a; Friendly = friendly; }
     }
 
     private sealed class Projection : IDisposable
@@ -156,6 +157,23 @@ internal sealed class TeamFixtures : IDisposable
         return sb.ToString();
     }
     private string _stable = "";
+
+    // v254b : un match amical se reconnaît par sa compétition (sonde v254 du 24/12 : « Match Amical » True pour les 8 amicaux
+    // de juillet, False pour la Ligue 1 et la Super Coupe). Heffem Amicaux en ajoute en pleine saison : les dates ne suffisent pas.
+    private const string FriendlyPath = ".fixture.Competition.IsFriendly";
+
+    private static bool? Friendly(TypedValue t)
+    {
+        try
+        {
+            if (t == null || t.IsNull) return null;
+            var s = t.AsString();
+            if (string.Equals(s, "True", StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.Equals(s, "False", StringComparison.OrdinalIgnoreCase)) return false;
+            return null;
+        }
+        catch { return null; }
+    }
     private int _stableFrame = -1;
     private int _frames;
 
@@ -590,6 +608,7 @@ internal sealed class TeamFixtures : IDisposable
                 v.Bind(v.Name + ".fixture.FixtureDate");
                 v.Bind(v.Name + ".fixture.HomeTeam.UniqueId");
                 v.Bind(v.Name + ".fixture.AwayTeam.UniqueId");
+                v.Bind(v.Name + FriendlyPath);   // v254b : amical ou officiel
                 _fixtures.Add(v);
                 DumpFixtureFields(v);
                 ProbeFixturePaths(v);
@@ -618,10 +637,11 @@ internal sealed class TeamFixtures : IDisposable
                 Fail("hors equipe h=" + (h ?? "null") + " a=" + (a ?? "null"));
                 return null;
             }
-            rows.Add(new FixtureRow(d.Value, h ?? "", a ?? ""));
+            rows.Add(new FixtureRow(d.Value, h ?? "", a ?? "", Friendly(v.Read(v.Name + FriendlyPath))));
         }
         string fp = string.Join("|", rows.ConvertAll(r =>
-            r.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ":" + r.HomeId + ":" + r.AwayId));
+            r.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ":" + r.HomeId + ":" + r.AwayId +
+            ":" + (r.Friendly.HasValue ? (r.Friendly.Value ? "A" : "O") : "?")));
         if (fp != _stable) { _stable = fp; _stableFrame = frame; return null; }
         if (_stableFrame == frame) return null;
         return rows.AsReadOnly();

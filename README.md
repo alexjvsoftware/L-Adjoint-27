@@ -18,12 +18,12 @@ L'installateur et le paquet (zip) se téléchargent dans **Releases**. Le code s
 
 ### Télécharger
 
-Dernière version : [**v249-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v249-essai) (les v248, v246, v245, v244, v242 et v237 sont dépassées). Prenez `Installer_Adjoint_27.exe`, ou `Adjoint_27.zip` si vous préférez les scripts.
+Dernière version : [**v254-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v254-essai) (les v249, v248, v246, v245, v244, v242 et v237 sont dépassées). Prenez `Installer_Adjoint_27.exe`, ou `Adjoint_27.zip` si vous préférez les scripts.
 
 ### Avant d'installer
 
 - Version d'essai : elle n'a pas encore été essayée sur une installation Steam ou Epic neuve.
-- Essayée seulement sur Football Manager 27 version 27.1.1, sous Windows.
+- Essayée seulement sur Football Manager 27 version 27.2.0, sous Windows.
 - Copiez vos sauvegardes en lieu sûr.
 - Le contrat de licence du jeu limite la modification : vous installez le mod à vos risques.
 - Il faut Internet au premier lancement. Un antivirus peut signaler le chargeur (`winhttp.dll`).
@@ -32,7 +32,8 @@ Dernière version : [**v249-essai**](https://github.com/alexjvsoftware/L-Adjoint
 
 1. Fermez le jeu et lancez `Installer_Adjoint_27.exe`. Il n'est pas signé : Windows peut avertir « éditeur inconnu ».
 2. Vérifiez le dossier du jeu, cliquez « Installer » et attendez le message « Installation terminée ».
-3. Lancez le jeu et laissez la fenêtre noire du premier lancement se fermer seule.
+3. Ouvrez `Adjoint 27 - Reglages.exe` (dossier du jeu) : trois questions préparent vos réglages, puis « Appliquer ».
+4. Lancez le jeu et laissez la fenêtre noire du premier lancement se fermer seule.
 
 Pour retirer le mod : bouton « Retirer le mod » de l'installateur. Autre façon : décompressez `Adjoint_27.zip` et lancez `Installer.cmd` ; le fichier `LISEZMOI.txt` donne le détail.
 
@@ -48,16 +49,16 @@ The installer and the package (zip) are downloaded from **Releases**. The source
 - Columns, quick preview on hover, badges on the player profile, tactics view.
 - Optional automatic training, off until you tick it.
 - Optional holiday keys, off until you tick them (idea: RocknRolla).
-- A settings window in French or English.
+- A settings window in French or English, which tells you when a new version is out (one request to GitHub, can be switched off).
 
 ### Download
 
-Latest version: [**v249-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v249-essai) (v248, v246, v245, v244, v242 and v237 are outdated). Take `Installer_Adjoint_27.exe`, or `Adjoint_27.zip` if you prefer scripts.
+Latest version: [**v254-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/releases/tag/v254-essai) (v249, v248, v246, v245, v244, v242 and v237 are outdated). Take `Installer_Adjoint_27.exe`, or `Adjoint_27.zip` if you prefer scripts.
 
 ### Before you install
 
 - Test version: it has not been tried on a fresh Steam or Epic installation.
-- Only tried on Football Manager 27 version 27.1.1, on Windows, **with the game set to French**. Other game languages are untested, especially the training check.
+- Only tried on Football Manager 27 version 27.2.0, on Windows, **with the game set to French**. Other game languages are untested, especially the training check.
 - In-game column tooltips and the text files in the archive are in French.
 - Copy your saves somewhere safe.
 - The game's licence agreement restricts modification: you install the mod at your own risk.
@@ -67,7 +68,8 @@ Latest version: [**v249-essai**](https://github.com/alexjvsoftware/L-Adjoint-27/
 
 1. Close the game and run `Installer_Adjoint_27.exe` (it follows the Windows language). It is not signed: Windows may warn "unknown publisher".
 2. Check the game folder, click "Install" and wait for "Installation complete".
-3. Start the game and let the black window of the first launch close on its own.
+3. Open `Adjoint 27 - Reglages.exe` (game folder): three questions prepare your settings, then "Apply".
+4. Start the game and let the black window of the first launch close on its own.
 
 To remove the mod: the installer's "Remove the mod" button. Other way: extract `Adjoint_27.zip` and run `Installer.cmd` / `Retirer.cmd` (these scripts speak French).
 

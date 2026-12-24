@@ -55,9 +55,13 @@ internal sealed class Fichier
         return _notes ? cle.ToLowerInvariant() : cle;
     }
 
+    // v254 : valeurs qui passent devant celles du fichier (réglages d'entraînement de la carrière chargée)
+    internal IDictionary<string, string> Dessus;
+
     // Ligne « clé=valeur » non commentée que le plugin retient
     internal string Valeur(string cle, string defaut)
     {
+        if (Dessus != null && Dessus.TryGetValue(cle, out var dessus)) return dessus;
         var trouve = defaut;
         foreach (var ligne in _lignes)
         {
@@ -182,6 +186,17 @@ internal sealed class Reglages
     internal bool Fiche, FicheNote, FichePotentiel, FicheRang;
     // Touches
     internal bool F9, F11, Console;   // Console : fenêtre de BepInEx non affichée
+    // v254c : touche du calcul (même liste que le module, NoteAuto.CalcKeys) ; F10 et F11 sont au module, F12 aux vacances
+    internal string Touche = "F9";
+    internal static readonly string[] Touches = { "F5", "F6", "F7", "F8", "F9" };
+    internal static string ToucheValide(string t) => Array.IndexOf(Touches, (t ?? "").Trim().ToUpperInvariant()) >= 0 ? t.Trim().ToUpperInvariant() : "F9";
+
+    // Touche lue avant de construire la fenêtre (ses textes la nomment) ; F9 si rien de lisible
+    internal static string ToucheDu(string config)
+    {
+        try { return Dossier.Valide(config) ? ToucheValide(Fichier.Lire(System.IO.Path.Combine(config, Dossier.Notes), true).Valeur("touche_calcul", "F9")) : "F9"; }
+        catch (Exception) { return "F9"; }
+    }
     // Vacances par touches : éteintes par défaut (vacances_touches ; vacances_essai, l'ancienne ligne, reste lue)
     internal bool Vacances, VacancesListe, VacancesTactique, VacancesSelection;
     internal string VacancesOffres;      // "0", "1" ou "2" (valeurs du jeu)
@@ -271,6 +286,7 @@ internal sealed class Reglages
             FicheRang = C("fiche_rang", "1") == "1",
             F9 = Oui(N("touche_f9", "1")),
             F11 = Oui(N("touche_f11", "1")),
+            Touche = ToucheValide(N("touche_calcul", "F9")),
             Vacances = C("vacances_touches", C("vacances_essai", "0")) == "1",
             TouchesVacances = VacancesTouches.Raccourcis.Select(x => VacancesTouches.Normaliser(C(x.Cle, ""), x.Defaut)).ToArray(),
             VacancesOffres = VacancesTouches.Offres(C(VacancesTouches.CleOffres, "")).ToString(),
@@ -317,7 +333,7 @@ internal sealed class Reglages
     internal Dictionary<string, string> PourNotes() => new Dictionary<string, string>
     {
         { "auto", B(CalculAuto) }, { "frequence", Rythme }, { "jour", Jour },
-        { "attente", Attente.ToString(CultureInfo.InvariantCulture) }, { "touche_f9", B(F9) }, { "touche_f11", B(F11) },
+        { "attente", Attente.ToString(CultureInfo.InvariantCulture) }, { "touche_f9", B(F9) }, { "touche_f11", B(F11) }, { "touche_calcul", Touche ?? "F9" },
     };
 
     // Lignes à écrire : les réglages changés à l'écran, plus les lignes d'entraînement présentes ou nécessaires

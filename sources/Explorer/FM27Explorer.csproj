@@ -32,6 +32,9 @@
     <Compile Include="../Shared/Credits.cs" Link="Shared/Credits.cs" />
     <Compile Include="../Shared/CalendrierPhases.cs" Link="Shared/CalendrierPhases.cs" />
     <Compile Include="../Shared/VacancesTouches.cs" Link="Shared/VacancesTouches.cs" />
+    <Compile Include="../Shared/ReglagesCarriere.cs" Link="Shared/ReglagesCarriere.cs" />
+    <Compile Include="../Shared/RgPostes.cs" Link="Shared/RgPostes.cs" />
+    <Compile Include="../Shared/PostesChoisis.cs" Link="Shared/PostesChoisis.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -75,6 +78,8 @@
     <Compile Include="../Note/MmaxTables.g.cs" />
     <Compile Include="../Note/MmaxEngine.cs" />
     <Compile Include="../Note/RgEngine.cs" />
+    <Compile Include="../Note/PosteChoisi.cs" />
+    <Compile Include="../Note/Suivi.cs" />
     <Compile Include="../Note/SquadRefresh.cs" />
     <Compile Include="../Note/NotesPublish.cs" />
     <Compile Include="../Note/NotesStore.cs" />

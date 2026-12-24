@@ -34,6 +34,9 @@ internal static partial class Extract
         public bool Ultime, MatchLab;
         public DateTime Started;
         public string[] TeamDrefs = Array.Empty<string>(), TeamTypes = Array.Empty<string>();
+        public PostesChoisis Choix = new();  // v254d : joueurs du club placés à un autre poste dans la fenêtre
+        public readonly Dictionary<string, PosteCalcule> Moved = new(StringComparer.Ordinal);   // leurs valeurs relues ce jour
+        public readonly HashSet<string> AtBest = new(StringComparer.Ordinal);   // poste choisi devenu leur meilleur poste
         public bool Succeeded;              // écrit par le fil de publication avant Ended
         public volatile bool Ended;
         public string Summary = "";
@@ -49,6 +52,7 @@ internal static partial class Extract
         {
             Table = table, State = state, Subset = subset, Date = date, UpdateNotes = notes, Condition = condition, Division = division,
             Oracle = oracle, TeamDrefs = teamDrefs, TeamTypes = teamTypes,
+            Choix = PostesChoisis.Read(BepInEx.Paths.ConfigPath, state?.Career),
         };
         foreach (var idx in subset)
         {
@@ -62,6 +66,13 @@ internal static partial class Extract
     internal static bool SquadBusy => _squad != null;
 
     private static string TablePath => MtPath;
+
+    // v254d : valeurs au poste choisi du dernier calcul complet ou de la dernière relecture (autre carrière : rien)
+    private static Dictionary<string, PosteCalcule> ReadChosen(string career)
+    {
+        try { return File.Exists(ChosenPath) ? PostesCalcules.Parse(File.ReadAllText(ChosenPath, Encoding.UTF8), career) : new Dictionary<string, PosteCalcule>(StringComparer.Ordinal); }
+        catch { return new Dictionary<string, PosteCalcule>(StringComparer.Ordinal); }
+    }
     internal static string StatePath => Path.Combine(BepInEx.Paths.ConfigPath, "fm27_effectif.json");
 
     private static string[] SquadProps(bool condition)
@@ -145,6 +156,14 @@ internal static partial class Extract
                         pot10 = (int)Math.Round(job.Engine.ComputeFine(mmax, r.Level) * 2.0, MidpointRounding.AwayFromZero);
                     }
                 }
+                else (ceiling, pot10) = NotesPublish.KeeperValues(MmaxEngine.KeeperPot(cell, r.Level), r.Note);   // v251
+                // v254d : joueur placé à un autre poste dans la fenêtre : ses valeurs à ce poste, relues aussi
+                if (!r.Goalkeeper && job.Choix.Joueurs.TryGetValue(uid, out var poste))
+                {
+                    var moved = PosteChoisi.Compute(idx, uid, cell("Team") ?? "", MtEngine.ReadPositionInputs(cell), job.Ultime, poste, r.Position, job.Engine, mmax);
+                    if (moved != null) job.Moved[uid] = moved;
+                    else if (poste == r.Position) job.AtBest.Add(uid);   // valeurs d'avant périmées : retirées à la publication
+                }
                 job.Updates.Add(new SquadUpdate(idx, uid, r.MtRaw, r.Note, r.Goalkeeper, r.Position, r.Masked, ceiling,
                                                 cell("Division") ?? "", cell("Team") ?? "", RgEngine.Family(cell), r.Na10, pot10));
             },
@@ -200,8 +219,23 @@ internal static partial class Extract
                 return;
             }
             var start = DateTime.Now;
+            // v254d : postes choisis : valeurs relues ce jour, sinon celles du dernier calcul (équipes B et jeunes : décision
+            // retenue, elles attendent le prochain calcul complet). Sans POT relu, le POT d'avant au même poste reste.
+            var stored = ReadChosen(job.State.Career);
+            foreach (var m in job.Moved)
+            {
+                if (job.Engine == null && stored.TryGetValue(m.Key, out var old) && old.Position == m.Value.Position) { m.Value.Mmax = old.Mmax; m.Value.Pot10 = old.Pot10; }
+                stored[m.Key] = m.Value;
+            }
+            foreach (var uid in job.AtBest) stored.Remove(uid);
+            var teamOf = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var row in job.Table.Rows) teamOf[row[GameTable.Uid]] = row[GameTable.Team];
+            if (job.UpdateNotes) foreach (var u in job.Updates) teamOf[u.Uid] = u.Team;
+            var club = new HashSet<string>((job.State.TeamDrefs ?? Array.Empty<string>()).Concat(job.TeamDrefs ?? Array.Empty<string>())
+                                               .Where(d => !string.IsNullOrEmpty(d) && d != "0"), StringComparer.Ordinal);
+            var chosen = PosteChoisi.Active(stored.Values, job.Choix, club, uid => teamOf.TryGetValue(uid, out var t) ? t : null);
             var result = SquadMerge.Apply(job.Table, job.UpdateNotes ? job.Updates : new List<SquadUpdate>(), job.UpdateNotes, job.UpdatePot,
-                                          job.Condition ? job.Conditions : null, RgEngine.ReadThresholds(ThresholdsPath));
+                                          job.Condition ? job.Conditions : null, RgEngine.ReadThresholds(ThresholdsPath), chosen, job.Choix.Note);
             var keep = NotesPublish.ReadMeta(config);   // seuils de la dernière lecture complète, gardés tels quels
             NotesPublish.Publish(config, result.Lines, job.Ultime, DateTime.UtcNow, keep);
             if (job.UpdateNotes)
@@ -209,6 +243,7 @@ internal static partial class Extract
                 var tmp = TablePath + ".tmp";
                 File.WriteAllText(tmp, job.Table.ToText(), new UTF8Encoding(false));
                 File.Move(tmp, TablePath, true);
+                WriteChosen(job.State.Career, chosen.Values.OrderBy(c => c.Index));
             }
             var state = job.State;
             state.PublishedSha = NotesPublish.ReadMeta(config)?.TsvSha256 ?? "";
@@ -219,7 +254,8 @@ internal static partial class Extract
             Plugin.L.LogMessage($"Effectif : notes publiées : {result.Updated} joueurs mis à jour" +
                                 (result.Skipped > 0 ? $", {result.Skipped} ignorés (autre joueur à ce rang)" : "") +
                                 (job.Condition ? $", {job.Conditions.Count} conditions" : "") +
-                                $", RG recalculé pour {result.Ranks.Length} joueurs, fusion en {(DateTime.Now - start).TotalSeconds:F1}s.");
+                                $", RG recalculé pour {result.Ranks.Length} joueurs" + (chosen.Count > 0 ? $" ({chosen.Count} au poste choisi)" : "") +
+                                $", fusion en {(DateTime.Now - start).TotalSeconds:F1}s.");
             job.Succeeded = true;
             if (job.Condition) try { CondWatch.OnSquadRead(job.Date, job.Conditions); } catch { }
         }
@@ -490,7 +526,7 @@ internal static class Effectif
         var state = State();
         if (state == null)
         {
-            if (!auto) { Once("sans-etat", "aucune lecture complète de référence : lancez F9 une fois (ou activez le calcul automatique)."); _decided = key; return; }
+            if (!auto) { Once("sans-etat", "aucune lecture complète de référence : lancez " + NoteAuto.CalcKeyName + " une fois (ou activez le calcul automatique)."); _decided = key; return; }
             if (!ScreenReady()) return;
             _decided = key;
             Plugin.L.LogMessage("Effectif : aucune lecture complète de référence (premier usage) : calcul complet lancé.");
@@ -519,7 +555,7 @@ internal static class Effectif
                 Extract.Start(auto: true);
                 return;
             }
-            Once("vieux", $"le dernier calcul complet date de plus de {weeks} semaines de jeu : relancez F9 pour rafraîchir les seuils des couleurs.");
+            Once("vieux", $"le dernier calcul complet date de plus de {weeks} semaines de jeu : relancez {NoteAuto.CalcKeyName} pour rafraîchir les seuils des couleurs.");
         }
         if (!force && !SquadRules.SquadDue(SquadState.ParseDate(state.LastSquadDate), date)) { _decided = key; return; }
 

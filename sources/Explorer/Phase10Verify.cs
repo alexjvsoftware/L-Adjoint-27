@@ -1032,6 +1032,9 @@ internal static class Phase10Verify
         internal readonly List<KeyValuePair<Bindings.Key, Bindings.ValueChangedCallback>> Kept = new();
         internal long Used;
         internal string Seen = "";
+        internal string Name = "";   // v254f : nœud de la projection, pour lire aussi l'enregistrement de la semaine
+        internal Bindings.Key Week;
+        internal bool WeekBound;
     }
 
     private const int LiveMax = 18;
@@ -1045,27 +1048,7 @@ internal static class Phase10Verify
         if (b == null || calendar == null) return acc;
         try
         {
-            var id = Val(calendar, TeamDref) + "|" + Val(calendar, SessionKey) + "|" + monday.ToString("yyyy-MM-dd");
-            if (!LiveWeeks.TryGetValue(id, out var week))
-            {
-                while (LiveWeeks.Count >= LiveMax) DropOldest();
-                week = new LiveWeek { B = b };
-                var name = "ScoutLiveWeek" + Guid.NewGuid().ToString("N");
-                var span = Il2CppSystem.MemoryExtensions.AsSpan(name);
-                week.Root = b.Create(ref span, Bindings.NodeFlags.None);
-                LiveWeeks[id] = week;
-                b.Set(ref week.Root, TypedValue.Create(""), (Bindings.SetFlags)0);
-                Set(b, name + ".Date", TypedValue.Create<FM.GamePlugin.GameDate>(
-                    new FM.GamePlugin.GameDate(new Il2CppSystem.DateTime(monday.Year, monday.Month, monday.Day))));
-                Set(b, name + ".calendar", TypedValue.Create<CalendarReference>(calendar));
-                for (int i = 0; i < 7; i++)
-                {
-                    var path = Il2CppSystem.MemoryExtensions.AsSpan(name + ".calendar.TrainingScheduleWeek." + Days[i]);
-                    Bindings.ValueChangedCallback cb = (Action<Bindings.Key, TypedValue>)((k, v) => { });
-                    week.Days[i] = b.Bind(ref path, (Il2CppSystem.Object)(object)b, cb);
-                    week.Kept.Add(new KeyValuePair<Bindings.Key, Bindings.ValueChangedCallback>(week.Days[i], cb));
-                }
-            }
+            var week = LiveWeekFor(b, calendar, monday);
             week.Used = Environment.TickCount64;
             for (int i = 0; i < 7; i++)
             {
@@ -1078,6 +1061,100 @@ internal static class Phase10Verify
         }
         catch { }
         return acc;
+    }
+
+    // Projection du module pour ce lundi (équipe et session du calendrier) : créée une fois, gardée d'une image à l'autre
+    // le temps que le jeu la remplisse ; 18 au plus, la plus ancienne est retirée
+    private static LiveWeek LiveWeekFor(Bindings b, CalendarReference calendar, DateTime monday)
+    {
+        var id = Val(calendar, TeamDref) + "|" + Val(calendar, SessionKey) + "|" + monday.ToString("yyyy-MM-dd");
+        if (LiveWeeks.TryGetValue(id, out var week)) return week;
+        while (LiveWeeks.Count >= LiveMax) DropOldest();
+        week = new LiveWeek { B = b };
+        var name = "ScoutLiveWeek" + Guid.NewGuid().ToString("N");
+        week.Name = name;
+        var span = Il2CppSystem.MemoryExtensions.AsSpan(name);
+        week.Root = b.Create(ref span, Bindings.NodeFlags.None);
+        LiveWeeks[id] = week;
+        b.Set(ref week.Root, TypedValue.Create(""), (Bindings.SetFlags)0);
+        Set(b, name + ".Date", TypedValue.Create<FM.GamePlugin.GameDate>(
+            new FM.GamePlugin.GameDate(new Il2CppSystem.DateTime(monday.Year, monday.Month, monday.Day))));
+        Set(b, name + ".calendar", TypedValue.Create<CalendarReference>(calendar));
+        for (int i = 0; i < 7; i++)
+        {
+            var path = Il2CppSystem.MemoryExtensions.AsSpan(name + ".calendar.TrainingScheduleWeek." + Days[i]);
+            Bindings.ValueChangedCallback cb = (Action<Bindings.Key, TypedValue>)((k, v) => { });
+            week.Days[i] = b.Bind(ref path, (Il2CppSystem.Object)(object)b, cb);
+            week.Kept.Add(new KeyValuePair<Bindings.Key, Bindings.ValueChangedCallback>(week.Days[i], cb));
+        }
+        return week;
+    }
+
+    // v254f : texte affiché par le calendrier à la place des séances pour la semaine de ce lundi (WeekOverrideText), lu sur
+    // l'enregistrement de la semaine de la projection du module. Prouvé en jeu le 24/12/2026 (sonde v254e) : « Trêve de fin
+    // saison de l'effectif » sur la semaine du 22/06/2026, "" sur celle du 29/06. "" : séances normales ; null : pas encore
+    // rempli par le jeu, ou enregistrement d'une autre semaine (WeekStartDate différent) : on relira.
+    private const uint WeekStartKey = 1415080048u, WeekOverrideKey = 1682338146u, ScheduleNameKey = 1265135697u;
+
+    internal static string WeekOverride(CalendarReference calendar, DateTime monday)
+    {
+        var d = WeekRecord(calendar, monday);
+        if (d == null) return null;
+        try
+        {
+            if (!d.ContainsKey(WeekOverrideKey)) return "";
+            var text = d[WeekOverrideKey];
+            return text == null || text.IsNull ? "" : text.AsString() ?? "";
+        }
+        catch { return null; }
+    }
+
+    // v254g : nom du programme posé sur la semaine de ce lundi (TrainingScheduleName), lu de la même façon. Prouvé en jeu le
+    // 24/12/2026 : « PREP - Dim - SEM 2 - AJV » sur la semaine du 29/06, juste après l'envoi de « PREP - Dim - SEM 2 - AJV.fmf ».
+    // null : pas encore lu.
+    internal static string ScheduleName(CalendarReference calendar, DateTime monday)
+    {
+        var d = WeekRecord(calendar, monday);
+        if (d == null) return null;
+        try
+        {
+            if (!d.ContainsKey(ScheduleNameKey)) return null;
+            var name = d[ScheduleNameKey];
+            return name == null || name.IsNull ? null : name.AsString();
+        }
+        catch { return null; }
+    }
+
+    // Enregistrement de la semaine de ce lundi sur la projection du module ; null : pas encore rempli, ou autre semaine
+    private static Il2CppSystem.Collections.Generic.Dictionary<uint, TypedValue> WeekRecord(CalendarReference calendar, DateTime monday)
+    {
+        if (calendar == null) return null;
+        try
+        {
+            if (!GameSubsystems.TryGet<BindingSubsystem>(out var subsystem) || subsystem == null) return null;
+            Bindings b = subsystem;
+            var week = LiveWeekFor(b, calendar, monday.Date);
+            week.Used = Environment.TickCount64;
+            if (!week.WeekBound)
+            {
+                var path = Il2CppSystem.MemoryExtensions.AsSpan(week.Name + ".calendar.TrainingScheduleWeek");
+                Bindings.ValueChangedCallback cb = (Action<Bindings.Key, TypedValue>)((k, v) => { });
+                week.Week = b.Bind(ref path, (Il2CppSystem.Object)(object)b, cb);
+                week.Kept.Add(new KeyValuePair<Bindings.Key, Bindings.ValueChangedCallback>(week.Week, cb));
+                week.WeekBound = true;
+            }
+            var key = week.Week;
+            var v = week.B.Get(ref key);
+            if (v == null || v.IsNull) return null;
+            var rec = ((Il2CppObjectBase)v.Get())?.TryCast<Record>();
+            if (rec == null) return null;
+            var d = (Il2CppSystem.Collections.Generic.Dictionary<uint, TypedValue>)(object)rec;
+            if (!d.ContainsKey(WeekStartKey)) return null;
+            var native = FM.GamePlugin.GameDate.ToDateTime(d[WeekStartKey].Get<FM.GamePlugin.GameDate>());
+            if (new DateTime(native.Year, native.Month, native.Day) != monday.Date) return null;
+            return d;
+        }
+        catch { return null; }
     }
 
     // Journal de l'essai : dit si la lecture sans écran ouvert donne quelque chose

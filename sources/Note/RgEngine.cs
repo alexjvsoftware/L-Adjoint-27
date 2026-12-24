@@ -1,5 +1,7 @@
-// RG : rang S à E du joueur parmi ceux de son championnat, port de rg_layer.compute.
-// Comparaison au même poste naturel si ce groupe compte 30 joueurs ou plus, sinon à tout le championnat.
+// RG : rang S à E du joueur parmi ceux de son championnat.
+// v254d : règle par meilleur poste, groupe voisin, couloir puis championnat (Shared/RgPostes.cs, décision du
+// 24/12/2026). L'ancienne règle (famille de poste naturel, sinon championnat ; port de rg_layer.compute) reste sous le
+// nom ComputeLegacy pour les comparaisons hors jeu (MmaxGameHarness).
 // Aucune dépendance au jeu.
 
 using System;
@@ -28,24 +30,15 @@ internal static class RgEngine
 
     public static readonly string[] Properties = Abilities.Select(a => a.Property).ToArray();
 
-    private static readonly HashSet<string> YouthTeamTypes = new(StringComparer.Ordinal) { "10", "11", "12", "18" };
 
     // Une référence absente arrive vide, « 0 », ou sous le nom de son type (« SI.Bindable.NullReference », vu en jeu)
-    public static string Reference(string cell) =>
-        string.IsNullOrEmpty(cell) || cell == "0" || cell.StartsWith("SI.", StringComparison.Ordinal) ? "" : cell;
+    public static string Reference(string cell) => FM27Explorer.RgPostes.Reference(cell);
 
     // Championnat dans lequel le joueur est classé. En jeu, un joueur d'une équipe de jeunes reçoit la division de
     // l'équipe première : on prend celle de son équipe si le jeu en donne une différente, sinon les joueurs du même
     // type dans ce championnat sont classés entre eux.
-    public static string Pool(string playerDivision, string teamDivision, string teamType)
-    {
-        playerDivision = Reference(playerDivision);
-        teamDivision = Reference(teamDivision);
-        var type = (teamType ?? "").Trim();
-        if (!YouthTeamTypes.Contains(type)) return playerDivision;
-        if (teamDivision.Length > 0 && teamDivision != playerDivision) return teamDivision;
-        return playerDivision.Length == 0 ? "" : playerDivision + "#" + type;
-    }
+    public static string Pool(string playerDivision, string teamDivision, string teamType) =>
+        FM27Explorer.RgPostes.Pool(playerDivision, teamDivision, teamType);
 
     // Famille de poste du joueur : celle de son unique poste naturel, « OTHER » s'il en a plusieurs
     // (règle d'origine, y compris DL + DR naturels).
@@ -75,8 +68,14 @@ internal static class RgEngine
         return natural.Count == 1 ? natural[0].Family : "OTHER";
     }
 
-    // Renvoie pour chaque joueur 5 (S), 4 (A), 3 (B), 2 (C), 1 (D) ou 0 (E)
-    public static int[] Compute(IReadOnlyList<(string Division, string Family, int Note)> players, int[] thresholds = null)
+    // v254d : position = meilleur poste du joueur (colonne « poste ») ; rankedAt[i] : poste choisi et note à ce poste d'un
+    // joueur du club placé ailleurs, classé à part. Renvoie pour chaque joueur 5 (S), 4 (A), 3 (B), 2 (C), 1 (D) ou 0 (E).
+    public static int[] Compute(IReadOnlyList<(string Division, string Position, int Note)> players, int[] thresholds = null,
+                                IReadOnlyList<(string Position, int Note)?> rankedAt = null) =>
+        FM27Explorer.RgPostes.Compute(players, thresholds ?? DefaultThresholds, rankedAt);
+
+    // Ancienne règle (jusqu'à la v254c) : famille de poste naturel si elle compte 30 joueurs, sinon tout le championnat
+    public static int[] ComputeLegacy(IReadOnlyList<(string Division, string Family, int Note)> players, int[] thresholds = null)
     {
         thresholds ??= DefaultThresholds;
         var byDivision = new Dictionary<string, int[]>(StringComparer.Ordinal);

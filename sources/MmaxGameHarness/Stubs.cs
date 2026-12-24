@@ -18,6 +18,7 @@ namespace FM27Explorer
         internal sealed class Journal
         {
             public void LogWarning(string message) => Console.WriteLine(message);
+            public void LogMessage(string message) => Console.WriteLine(message);
         }
     }
 }

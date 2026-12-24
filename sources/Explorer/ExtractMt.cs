@@ -38,6 +38,7 @@ internal static partial class Extract
         public bool Succeeded;            // écrit par le fil du calcul avant Ended
         public volatile bool Ended;
         public string[] TeamDrefs, TeamTypes;   // équipes du club à la fin de la lecture (état de l'effectif)
+        public Dictionary<string, string> TeamNames;   // v252 : référence d'équipe -> nom (suivi) ; null : pas de suivi
     }
 
     private static MtRun _mtRun;
@@ -58,11 +59,18 @@ internal static partial class Extract
         public MtChoices Choices;
         public MtResult Mt;
         public MmaxPlayer Mmax;
+        public (int Age, int Ca, int Pa)? Keeper;   // v251 : âge, CA et PA d'un gardien (POT des 22 ans et plus) ; null sinon
+        // v252 (suivi) : nom, âge, CA, PA, minutes de la saison ; valeurs de champ pour la NA à chaque poste (null : gardien)
+        public string Name;
+        public int Age, Ca, Pa;
+        public int? Minutes;
+        public byte[] Positions;
 
         public MtRow With(bool ultime, bool matchLab) => new()
         {
             Index = Index, Uid = Uid, Division = Division, Team = Team, Family = Family,
-            Choices = Choices, Mt = Choices.For(ultime, matchLab), Mmax = Mmax,
+            Choices = Choices, Mt = Choices.For(ultime, matchLab), Mmax = Mmax, Keeper = Keeper,
+            Name = Name, Age = Age, Ca = Ca, Pa = Pa, Minutes = Minutes, Positions = Positions,
         };
     }
 
@@ -103,7 +111,7 @@ internal static partial class Extract
         _mtUltime = ReadMtEngine();
         _mtMatchLab = MatchLabSetting();
         // Type et division des équipes : utiles au classement des jeunes, sans empêcher le reste s'ils manquent
-        _mtTeamProps = new[] { "TeamType", "Division" }.Where(_nameToId.ContainsKey).ToArray();
+        _mtTeamProps = new[] { "TeamType", "Division", "Name" }.Where(_nameToId.ContainsKey).ToArray();   // v252 : nom (suivi), facultatif
         if (!_mtTeamProps.Contains("TeamType"))
             Plugin.L.LogWarning("F9 : type d'équipe introuvable, les équipes de jeunes seront classées avec l'équipe première.");
 
@@ -141,7 +149,7 @@ internal static partial class Extract
                             $"{(_mtShow ? ", mise à jour des colonnes" : ", vérification seule")}. " +
                             "Garde un écran avec des joueurs. " +
                             (Quiet ? "Calcul discret : plus lent tant que la souris ou le clavier servent. " : "Calcul discret coupé : vitesse pleine, même pendant que tu joues. ") +
-                            $"Environ {EstimatedMinutes()} min : il est conseillé de ne pas jouer (ni avancer les jours) pendant le calcul. F9 pour arrêter.");
+                            $"Environ {EstimatedMinutes()} min : il est conseillé de ne pas jouer (ni avancer les jours) pendant le calcul. {NoteAuto.CalcKeyName} pour arrêter.");
         return true;
     }
 
@@ -157,7 +165,7 @@ internal static partial class Extract
 
     private static Phase MakeMtPhase()
     {
-        var props = MtReadProps;
+        var props = MtReadProps.Concat(SuiviProps.Where(_nameToId.ContainsKey)).Distinct().ToArray();   // v252 : nom et minutes, facultatifs
         var column = new Dictionary<string, int>(StringComparer.Ordinal);
         for (int i = 0; i < props.Length; i++) column[props[i]] = i;
         return new Phase
@@ -169,20 +177,26 @@ internal static partial class Extract
             Parent = () => Anchor.ReadParent,
             OnRow = (idx, row) =>
             {
-                Func<string, string> cell = p => row[column[p]];
+                Func<string, string> cell = p => column.TryGetValue(p, out var at) ? row[at] : null;
                 var choices = MtEngine.ComputeChoices(cell, _mtUltime, _mtMatchLab, out var why);
                 if (choices == null) { Count(MtSkipped, why); Sample(props, row); return; }
                 var r = choices.Read;
                 MmaxPlayer mmax = null;
-                if (!r.Goalkeeper)   // MMAX gardien : non calculé
+                (int, int, int)? keeper = null;
+                if (!r.Goalkeeper)
                 {
                     mmax = MmaxEngine.Read(cell, out var whyMmax);
                     if (mmax == null) { Count(MmaxSkipped, whyMmax); Sample(props, row); }
                 }
+                else   // v251 : pas de MMAX gardien, POT par la table des gardiens à partir de 22 ans
+                    keeper = MmaxEngine.ReadKeeper(cell);
                 _mtRows.Add(new MtRow
                 {
-                    Index = idx, Uid = MtUids[idx], Choices = choices, Mt = r, Mmax = mmax,
+                    Index = idx, Uid = MtUids[idx], Choices = choices, Mt = r, Mmax = mmax, Keeper = keeper,
                     Division = cell("Division") ?? "", Team = cell("Team") ?? "", Family = RgEngine.Family(cell),
+                    Name = cell("Name"), Age = Whole(cell("Age")) ?? 0, Ca = Whole(cell("PlayerCurrentAbility")) ?? 0,
+                    Pa = Whole(cell("PlayerPotentialAbility")) ?? 0, Minutes = Whole(cell("Minutes")),
+                    Positions = r.Goalkeeper ? null : MtEngine.ReadPositionInputs(cell),
                 });
             },
         };
@@ -196,6 +210,12 @@ internal static partial class Extract
                               $"{MtTeams.Count(t => RgEngine.Reference(TeamValue(t.Value, "Division")).Length > 0)} avec une division propre, sur {MtTeams.Count}.";
         return phase;
     }
+
+    // v252 : valeurs lues en plus pour le suivi des joueurs (absentes de cette version du jeu : suivi sans elles)
+    private static readonly string[] SuiviProps = { "Name", "Minutes" };
+
+    private static int? Whole(string cell) =>
+        GameValue.Read(cell, out int v) is GameValue.Kind.Exact or GameValue.Kind.Range ? v : null;
 
     private static string TeamValue(string[] row, string property)
     {
@@ -250,6 +270,7 @@ internal static partial class Extract
             Date = StartGameDate ?? GameDate.Date, Stamp = _stamp, Career = NoteAuto.StartCareer(), Signature = StartSignature,
             TeamDrefs = TeamFixtures.Teams.Where(t => t.Dref != 0).Select(t => t.Dref.ToString()).ToArray(),
             TeamTypes = TeamFixtures.Teams.Where(t => t.Dref != 0).Select(t => t.Type.ToString()).ToArray(),
+            TeamNames = MtTeams.ToDictionary(t => t.Key.ToString(), t => TeamValue(t.Value, "Name")),
         };
         var path = MtPath;
         var ultime = _mtUltime;
@@ -302,6 +323,33 @@ internal static partial class Extract
         else if (run.Date is DateTime failed) NoteAuto.MarkFailed(failed);
     }
 
+    // v252 : relevé du mois et rapports du club (voir Note/Suivi.cs). Hors du fil du jeu ; une erreur ici ne change
+    // rien aux notes, qui sont déjà publiées.
+    private static void WriteSuivi(MtRun run, List<MtRow> rows, List<(string Type, string Division)> team, int?[] pots, bool ultime,
+                                   IReadOnlyDictionary<string, string> chosen)
+    {
+        try
+        {
+            if (run.TeamNames == null || run.Date is not DateTime date) return;
+            var folder = Suivi.CareerFolder(BepInEx.Paths.ConfigPath, run.Career);
+            var club = new HashSet<string>(run.TeamDrefs ?? Array.Empty<string>(), StringComparer.Ordinal);
+            if (folder == null || club.Count == 0) { Plugin.L.LogMessage("Suivi : carrière ou équipes du club inconnues, rien d'écrit."); return; }
+            var start = DateTime.Now;
+            var players = new List<SuiviJoueur>(rows.Count);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var x = rows[i];
+                var na = x.Positions == null ? null : MtEngine.PositionNa10(x.Positions, ultime);
+                players.Add(new SuiviJoueur(x.Uid, x.Name ?? "", x.Age, x.Mt.Goalkeeper, x.Ca, x.Pa, x.Mt.Na10, pots[i], x.Team,
+                                            RgEngine.Pool(x.Division, team[i].Division, team[i].Type), x.Minutes, x.Mt.Position,
+                                            na, x.Positions == null ? null : MtEngine.PositionFamiliarity(x.Positions)));
+            }
+            var summary = Suivi.Write(folder, date, players, club, run.TeamNames, chosen: chosen);
+            Plugin.L.LogMessage($"Suivi : {summary} En {(DateTime.Now - start).TotalSeconds:F1}s.");
+        }
+        catch (Exception e) { Plugin.L.LogWarning("Suivi : non écrit : " + e.Message); }
+    }
+
     // Hors du fil du jeu : aucun accès à des objets du jeu ici
     private static void WriteNotes(MtRun run, List<MtRow> rows, Dictionary<string, (string Type, string Division)> teams,
                                    bool ultime, string thresholdsPath, string path, ShowRequest show)
@@ -314,10 +362,24 @@ internal static partial class Extract
             if (ca == null) Plugin.L.LogWarning("F9 : coût en capacité actuelle impossible à ajuster (trop peu de joueurs ou valeurs constantes), MMAX laissé vide.");
             var engine = ca == null ? null : new MmaxEngine(ca, ultime);
             var team = rows.Select(x => teams.TryGetValue(x.Team, out var t) ? t : (Type: "", Division: "")).ToList();
-            var ranks = RgEngine.Compute(rows.Select((x, i) => (RgEngine.Pool(x.Division, team[i].Division, team[i].Type), x.Family, x.Mt.Note)).ToList(),
-                                         RgEngine.ReadThresholds(thresholdsPath));
-            int computed = 0;
+            // v254d : joueurs du club placés à un autre poste dans la fenêtre : RG au poste choisi (classés à part, ils restent
+            // comptés à leur meilleur poste), note, NA et POT aussi si le réglage le demande
+            var choix = PostesChoisis.Read(BepInEx.Paths.ConfigPath, run.Career);
+            var club = ClubTeams(run);
+            var moved = new PosteCalcule[rows.Count];
+            if (choix.Joueurs.Count > 0 && club.Count > 0)
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var x = rows[i];
+                    if (x.Mt.Goalkeeper || !club.Contains(x.Team ?? "") || !choix.Joueurs.TryGetValue(x.Uid ?? "", out var poste)) continue;
+                    moved[i] = PosteChoisi.Compute(x.Index, x.Uid, x.Team, x.Positions, ultime, poste, x.Mt.Position, engine, x.Mmax);
+                }
+            var ranks = RgEngine.Compute(rows.Select((x, i) => (RgEngine.Pool(x.Division, team[i].Division, team[i].Type), x.Mt.Position, x.Mt.Note)).ToList(),
+                                         RgEngine.ReadThresholds(thresholdsPath),
+                                         moved.Select(m => m == null ? ((string, int)?)null : (m.Position, m.Note)).ToList());
+            int computed = 0, keepers = 0;
             var lines = new List<NotesPublish.Line>(rows.Count);
+            var pots = new int?[rows.Count];   // v252 : POT de chaque ligne, pour le suivi
             using (var output = new StreamWriter(tmp, false, new UTF8Encoding(false)))
             {
                 output.WriteLine("index\tuid\tmt_raw\tnote\tgardien\tposte\tfourchette\tmmax\trg\tdivision\tequipe\ttype_equipe\tdivision_equipe\tfamille\tna10\tpot10");
@@ -331,20 +393,36 @@ internal static partial class Extract
                         pot10 = (int)Math.Round(engine.ComputeFine(x.Mmax, x.Mt.Level) * 2.0, MidpointRounding.AwayFromZero);
                         computed++;
                     }
+                    else if (x.Mt.Goalkeeper && x.Keeper is var (kAge, kCa, kPa))
+                    {
+                        (ceiling, pot10) = NotesPublish.KeeperValues(MmaxEngine.KeeperPot(x.Mt.Level, kAge, kCa, kPa), x.Mt.Note);
+                        if (pot10 != null) keepers++;
+                    }
                     var mmax = ceiling?.ToString() ?? "";
-                    lines.Add(new NotesPublish.Line(x.Index, x.Mt.Note, ceiling, ranks[i], x.Mt.MtRaw, x.Mt.Na10, pot10, x.Uid));
+                    pots[i] = pot10;
+                    var m = moved[i];
+                    if (m != null && choix.Note)
+                        lines.Add(new NotesPublish.Line(x.Index, m.Note, m.Mmax, ranks[i], m.MtRaw, m.Na10, m.Pot10, x.Uid, Gk: false));
+                    else
+                        lines.Add(new NotesPublish.Line(x.Index, x.Mt.Note, ceiling, ranks[i], x.Mt.MtRaw, x.Mt.Na10, pot10, x.Uid, Gk: x.Mt.Goalkeeper));
                     output.WriteLine($"{x.Index}\t{x.Uid}\t{x.Mt.MtRaw}\t{x.Mt.Note}\t{(x.Mt.Goalkeeper ? 1 : 0)}\t{x.Mt.Position}\t{(x.Mt.Masked ? 1 : 0)}\t{mmax}\t" +
                                      $"{ranks[i]}\t{x.Division}\t{x.Team}\t{team[i].Type}\t{team[i].Division}\t{x.Family}\t{x.Mt.Na10}\t{pot10}");
                 }
             }
             File.Move(tmp, path, true);
-            Plugin.L.LogMessage($"F9 : calcul MT, MMAX et RG TERMINÉ : {rows.Count} MT, {computed} MMAX, {ranks.Length} RG en {(DateTime.Now - start).TotalSeconds:F0}s " +
+            int movedCount = WriteChosen(run.Career, moved.Where(m => m != null));
+            if (choix.Joueurs.Count > 0)
+                Plugin.L.LogMessage($"Notes : postes choisis : {movedCount} joueurs du club classés au poste choisi sur {choix.Joueurs.Count} réglés" +
+                                    $"{(choix.Note ? " (note, NA et POT à ce poste)" : " (RG seul)")}{(club.Count == 0 ? ", équipes du club inconnues" : "")}.");
+            Plugin.L.LogMessage($"F9 : calcul MT, MMAX et RG TERMINÉ : {rows.Count} MT, {computed} MMAX, {keepers} POT gardien, {ranks.Length} RG en {(DateTime.Now - start).TotalSeconds:F0}s " +
                                 $"-> {path}{(show == null ? " (fm27_notes.tsv et colonnes inchangés)" : "")}");
             lock (PublishLock)   // v247 : jamais en même temps qu'une condition relue pendant ce calcul
             {
                 run.Succeeded = show == null || Show(show, lines, rows.Count(x => !x.Mt.Goalkeeper), computed, ultime);
                 if (show != null && run.Succeeded) SaveSquadState(run, ca, run.Signature);
             }
+            if (run.Succeeded) WriteSuivi(run, rows, team, pots, ultime,
+                                          choix.Note ? moved.Where(m => m != null).ToDictionary(m => m.Uid, m => m.Position, StringComparer.Ordinal) : null);
         }
         catch (Exception e)
         {
@@ -355,6 +433,34 @@ internal static partial class Extract
     }
 
     private sealed record ShowRequest(string Config, int Players, int Hidden, int HiddenMmax, IReadOnlyDictionary<string, int> MmaxSkipped);
+
+    // v254d : équipes du club (A, B, moins de 18 à 23 ans) : celles de la lecture, sinon celles gardées pour cette carrière
+    private static HashSet<string> ClubTeams(MtRun run)
+    {
+        var drefs = run.TeamDrefs;
+        if (drefs == null || drefs.Length == 0)
+        {
+            var state = SquadState.Load(StatePath);
+            drefs = state != null && !AutoRules.CareerChanged(state.Career, run.Career) ? state.TeamDrefs : null;
+        }
+        return new HashSet<string>((drefs ?? Array.Empty<string>()).Where(d => !string.IsNullOrEmpty(d) && d != "0"), StringComparer.Ordinal);
+    }
+
+    // v254d : valeurs au poste choisi, gardées pour l'effectif relu chaque jour (fichier remplacé à chaque calcul complet)
+    private static string ChosenPath => Path.Combine(BepInEx.Paths.ConfigPath, PostesCalcules.FileName);
+
+    private static int WriteChosen(string career, IEnumerable<PosteCalcule> rows)
+    {
+        var list = rows.ToList();
+        try
+        {
+            var tmp = ChosenPath + ".tmp";
+            File.WriteAllText(tmp, PostesCalcules.Text(career, list), new UTF8Encoding(false));
+            File.Move(tmp, ChosenPath, true);
+        }
+        catch (Exception e) { Plugin.L.LogWarning("Notes : postes choisis non enregistrés : " + e.Message); }
+        return list.Count;
+    }
 
     // Remplace les notes affichées, seulement si le résultat est complet
     private static bool Show(ShowRequest show, List<NotesPublish.Line> lines, int outfield, int withMmax, bool ultime)

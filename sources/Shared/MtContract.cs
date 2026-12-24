@@ -88,6 +88,8 @@ internal static class MtContract
 
     // Colonnes du fichier de notes : NA et POT en dixièmes (141 = 14,1 sur 20), soit 70,5 points sur 100
     public const string NaTenths = "na10", PotTenths = "pot10";
+    // v251 : 1 = gardien, 0 = joueur de champ. Absente (fichiers plus anciens, notes hors jeu) : gardien = MMAX vide
+    public const string Goalkeeper = "gardien";
     public static double FromTenths(double tenths) => tenths / 2.0;
 
     // ---------------------------------------------------------------------

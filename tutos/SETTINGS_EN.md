@@ -1,45 +1,50 @@
 # TUTORIAL 2: SETTING UP L'ADJOINT 27
 
-Test version v249 · Football Manager 27 versions 27.1.1 and 27.2.0 · Windows
+Test version v254 · Football Manager 27 version 27.2.0 · Windows
 
-Everything is set in Adjoint 27 - Reglages.exe, in the game folder. Start the game at least once with the mod first.
+Everything is set in Adjoint 27 - Reglages.exe, in the game folder. On the first start, three questions prepare your settings ("Skip" is possible).
 
 ## The window
 
-- On the left, the list of pages: Training, Calendar, Ratings, Columns and badges, Tactics, Colours, Status and keys, Credits. Each setting sits in a card; "More details" opens the rest of a note.
-- Search (top right): type a word, for example "goalkeeper", "calendar" or "f9". Accents and capitals are ignored. Settings found are highlighted, and a counter shows on each page concerned. Esc clears the search.
-- Bottom left: "Everything is applied" (green) or "N changes to apply" (orange). Nothing is written until you click Apply.
-- Game folder, theme (Light, Dark, Same as Windows) and language (Français / English).
-- Bottom: "Apply" (saves your choices), "Recommended values", "Open folder", "Close".
+- At the top: the game folder ("Change"), the "New version" link when there is one, and the search: type a word, for example "goalkeeper", "calendar" or "f9". Accents and capitals are ignored. Settings found are highlighted, and a counter shows on each page concerned. Esc clears the search.
+- On the left, the pages: Training, Calendar, Ratings, RNK thresholds, In-game display, Colours, Team strength, Status and keys, Credits. Below them: the theme (Same as Windows, Light, Dark) and the language (Français / English).
+- At the bottom: "Everything is applied" (green) or the number of changes to apply, then Close and Apply. Nothing is written until you click Apply.
 - With the game running, changes are picked up within a few seconds.
 
 ## "Training" page
 
-- Automatic training on: unticked at first. Untick it at the end of the season.
+The settings on this page are those of the career loaded in the game (its name is shown): each career keeps its own.
+
+- Automatic training: untick it at the end of the season.
+- This week: for each team, the schedule of the current and next week, why (style, pre-season, setting…) and the state ("Checked", "Set, unchecked"…), live. Game closed: the last known state.
 - First team and Second team (B / reserve): Match (follows fixtures), Physical, Semi-pro (season or pre-season), Pre-season (week 1, week 2, weeks 3 to 6) or Off
 - Youth (U18 to U23): Youth, Youth: my schedule, Physical, Semi-pro, Pre-season or Off. All youth teams follow the same choice.
 
 What the choices do:
 
 - Match: the schedule depends on the last match of the previous week and the match days of the week. Three matches or more with no suitable schedule: full rest. Case not covered: nothing is set.
-- Physical, Semi-pro, Pre-season, Youth: always the same schedule. In pre-season, move from one week to the next yourself, then go back to "Match" (or use the chained pre-season below).
+- Physical, Semi-pro, Pre-season, Youth: always the same schedule.
 - Off: the mod does not touch that team.
 
-The SEMI PRO and SEMI PRO PREPA schedules and the three pre-season ones are installed with the package. For "Youth: my schedule", create in the game a schedule named exactly MON YOUTH.
+The SEMI PRO and SEMI PRO PREPA schedules and the three pre-season ones (PREP … AJV) are installed with the package. For "Youth: my schedule", create in the game a schedule named exactly MON YOUTH.
 
 Style of match weeks (chosen separately for the first team and for the second team + youth):
 
-- Belle fiche (Meta + Efficiency): numbered schedules
-- Dev Meta (Full Dev v2): same numbers, names starting with DEV
+- Maximum progress: "Belle fiche" schedules, numbered
+- Progress + winning: same numbers, names starting with DEV
 
 It only applies to teams set to "Match".
 
-Chained pre-season (first team): tick it and give the start (DD/MM/YYYY). The mod sets WEEK 1, WEEK 2, then WEEKS 3-6 for the remaining weeks (six weeks in all), then the chosen style takes over again. A start on a Sunday opens the following week. The start is set by hand (no detection). If fatigue is high, move it back by a week.
+Pre-season (first team):
 
-- Guard (off at first): keeps the style schedule if a match falls on a day the pre-season does not plan (WEEK 1 and WEEK 2: no match; WEEKS 3-6: Wednesday and Sunday).
+- Automatic pre-season for the first team: the mod sets week 1, week 2, then weeks 3 to 6, timed on the first team's first competitive match read in the game (it starts after the squad holiday, at most six weeks before that match). With five weeks, week 2 is skipped; with four or fewer, only weeks 3 to 6. From the week of the first competitive match, the chosen style takes over again. Semi-pro: SEMI PRO PREPA.
+- Start by hand (optional): a DD/MM/YYYY date always wins over the automatic pre-season. A date too old blocks the automatic one (red message): empty it to go back to automatic. A start on a Sunday opens the following week. Fatigue is not taken into account: if it is high, move the start back.
+- Guard (off at first): keeps the style schedule if a match falls on a day the pre-season does not plan (weeks 1 and 2: no match; weeks 3 to 6: Wednesday and Sunday).
 - If one of the three schedules is missing from the schedules folder, the window says so.
 
-Check after sending: the mod reads the weeks back and sends a missing schedule again (twice at most). It is not a lock: you stay in control.
+Check after sending: the mod checks the weeks set and sends a missing schedule again (twice at most). It is not a lock: you stay in control. Pre-season, semi-pro and your own schedules are confirmed by their name, read in the game's calendar.
+
+After a save is loaded, the mod waits until it recognises the career (12 to 90 seconds) before setting a schedule.
 
 ⚠️ Save your game to keep the schedules.
 
@@ -49,22 +54,25 @@ Schedules are in Documents\Sports Interactive\Football Manager 27\schedules.
 
 To make a team follow a given schedule between two in-game dates, whatever style is chosen in "Training".
 
-1. Click the first day of the phase in the calendar, then the last: the dates fill in (‹ › arrows to change month). The coloured bands show the phases already set, one colour per team.
-2. Choose the career, the team and the schedule. The style (Dev Meta or Belle fiche) only applies to "match weeks".
-3. Type the dates as digits only (DD/MM/YYYY, end included), then Add.
-4. Click a phase in the list to replace or remove it. "Clear the chosen career's phases" and "Clear everything" empty the list.
+1. At the top, the season strip: one line per team, each phase as a named block, the game date.
+2. Choose the team, then click (or drag) from the first to the last day in the two months shown. Dates can also be typed (DD/MM/YYYY, end included).
+3. Choose the schedule (and the style for "match weeks"), then "Add the phase", then "Apply".
+4. A phase set is a named bar: a click opens it to edit it ("Save the changes") or remove it. "Clear the chosen career's phases" and "Clear everything" empty the list.
+
+Keyboard: arrows, Enter, Page Up/Down, Home (game date), Esc.
 
 Good to know:
 
-- A phase applies to the Monday-to-Sunday weeks it touches (a start on a Sunday opens the following week).
+- A phase applies to the Monday-to-Sunday weeks it touches: the days added are hatched.
 - Two phases of the same team cannot overlap.
-- A first-team phase takes precedence over the chained pre-season; a warning says so.
+- A first-team phase takes precedence over the pre-season (hatched too); a warning says so.
 - With no phase, nothing changes. Automatic training must be on and the team must not be set to "Off".
 - The schedules named must exist in the game's schedules folder.
 - Phases are written in fm27_calendrier.txt (BepInEx\config folder).
 
 ## "Ratings" page
 
+- Running calculation: progress bar, time left and end time (also in the window title).
 - View: NA (rating out of 20), GEN (rating out of 99) or Off
 - Rating engine: "HG22 (5 Dec test) + Purity (recommended)" or "HG22 (old test) + Purity + CAIOGRACO"
 - Goalkeepers: "FM Match Lab (recommended)" or "Legacy"
@@ -73,8 +81,6 @@ Good to know:
 - Day (in-game date): the day the calculation comes back
 - Wait before starting: 5 to 60 seconds
 - Quiet calculation: slows down while you use the mouse or keyboard; unticked, it is really off (full speed)
-
-During a calculation, this page shows a progress bar, the step, the time left and the end time (also in the window title, visible from anywhere).
 
 The calculation also starts on the first launch, on another career, or if the game date goes back.
 
@@ -90,42 +96,51 @@ Squad refreshed every day (off at first): each in-game day, when the game is idl
 
 A first full calculation is required beforehand (F9 or automatic). Changing career or calculation settings needs a new one.
 
-In the game: Shift+F9 refreshes the league at once, whatever the choice above; Ctrl+F9 refreshes condition at once, even during a full calculation.
+## "RNK thresholds" page
 
-## "Columns and badges" page
+RG compares each player with the players of their league who have the same best position (a position with fewer than 30 players is compared with its neighbours).
 
-- Pick the columns: Rating (NA or GEN), Potential (MMAX / POT), Rank (RG)
+- Your league's RNK thresholds: the NA needed, position by position, for each letter (S, A, B, C, D), in the first team's league.
+- First team level by position: average RG, best RG and average NA of your players at each position. A position at C or below is the first to strengthen.
+- Players placed at another position: choose a club player (first team, second team, youth; outfield players) and the position he plays. He is ranked among the players of that position without changing the others' RG. Box "Also recalculate the rating, CUR and POT at the chosen position" ticked by default. The list fills after the first full calculation.
+
+These thresholds are for the first team's league: for a second-team, youth or other-league player, compare their NA.
+
+## "In-game display" page
+
+- Columns in tables: Rating (NA or GEN), Potential (MMAX / POT), Rank (RG)
 - Column titles: French (NA, GEN, RG) or English (CUR, OVR, RNK; POT does not change), applied at the next game start
-- "Add the columns to player tables automatically"
-- "Colour the cells of these columns"
-- Quick preview on hover and badges on the player profile: each can be switched on or off, with Rating, Potential and Rank
+- "Add the columns to player tables automatically"; "Colour the cells of these columns"
+- Quick preview and Player profile (badges): each can be switched on or off, with Rating, Potential and Rank
+- Tactics screen: for the players on the pitch and the substitutes box, show or not the rating and the rank
 
-An unticked column is removed. Ticked again, it comes back next to the others; if not, press F11.
+An unticked column is removed. Ticked again, it comes back next to the others; if not, press F11. If a "Show" box was unticked when the game started, ticking it again only works at the next start.
 
 COND column: your squad's condition (%), from 0 to 100. Add it from the game's column menu (category "L'Adjoint 27"), after ticking the condition box on the "Ratings" page. It only shows your squad and moves like the game's columns.
 
-## "Tactics" page
-
-Players on the pitch and the substitutes box are set separately: show or not, rating, rank.
-
-If a "Show" box was unticked when the game started, ticking it again only works at the next start.
+Our columns move with the mouse and keep their place at the next start. F11 puts them back at the start.
 
 ## "Colours" page
 
 - NA: the colour depends on the player's percentile (99 = in the best 1%)
 - GEN: colours by rating range
-- RG: default thresholds S 95, A 85, B 60, C 35, D 15 (percentiles in the league), E below
+- RG: default thresholds S 95, A 85, B 60, C 35, D 15 (percentiles), E below
 - NA → GEN conversion: the match between the two scales
 - "Restore default colours" to undo your tries
 
+## "Team strength" page
+
+The teams of the league of each club team, ranked by the average rating of their best XI (4-3-3, each player where he is worth most), with the substitutes and the XI's age. Your club is highlighted. The ranking appears after the next full calculation, then updates at each one.
+
 ## "Status and keys" page
 
-- F9: start or stop the rating calculation (Shift+F9: league; Ctrl+F9: condition)
-- F11: add our columns to the table on screen
-- "Do not show the BepInEx window": the black window no longer opens (the log is still written)
-- You can read the last calculation, the next one, the number of players rated and the schedules prepared for the second team and youth
-- "Refresh" and "Open the game log"
-- "Prepare a diagnostic report…": prepares a zip on your computer, names and paths masked. You see its content before saving it, and nothing is sent: you attach it to your message yourself.
+- Need help?: "Copy the help report" (short summary; name, paths and addresses masked; you paste it on Discord yourself) and "Full report (zip)…" (every log, masked, shown before saving). Nothing is sent.
+- In-game keys: F9 starts or stops the calculation (Shift+F9: league; Ctrl+F9: condition); "Calculation key": F5 to F9 if F9 is used by another mod; F11 adds our columns to the table on screen.
+- Holiday keys (see below)
+- BepInEx window (the black console): "Do not show the BepInEx window" (the log is still written)
+- Ratings: the last calculation, the next one, the number of players rated; "Refresh" and "Open the game log"
+- Folder and default values: "Open the settings folder" and "Recommended values" (default ratings and display; not training or colours; then "Apply")
+- Updates: "Look for a new version when opening" (a single request to GitHub; the game itself never connects)
 
 ## Holiday keys ("Status and keys" page)
 
@@ -138,9 +153,11 @@ If a "Show" box was unticked when the game started, ticking it again only works 
 ## Small problems
 
 - No columns: check the View is not "Off", then press F11 on a player table.
-- No ratings: open a list of players, press F9, wait, then look at "Status and keys".
-- No schedule set: training ticked? "Apply" clicked? Team not set to "Off"?
+- No ratings: press F9, wait, then look at the "Ratings" page.
+- F9 does nothing, or also starts another mod: set "Calculation key" to F5 to F8.
+- No schedule set: training ticked? "Apply" clicked? Team not set to "Off"? Right career loaded? Look at "This week".
+- The pre-season does not start: a "Start by hand" date too old blocks the automatic one: empty it.
 - Calendar has no effect: is automatic training ticked? Are the dates the game's? Does the schedule exist in the schedules folder?
 - Schedules missing, "no saves created" for a tactic: Windows may be blocking Documents; the game and L'Adjoint then use C:\Users\<you>\Sports Interactive\Football Manager 27 (your tactics must be there).
-- A youngster passes their POT: normal for about 1 player in 10.
+- A youngster passes their POT: normal for about 1 player in 10. Goalkeeper without POT: normal before 22.
 - Reset: "Recommended values" (it does not change training or colours), then "Apply".

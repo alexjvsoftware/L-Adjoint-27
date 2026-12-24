@@ -32,7 +32,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "fr.visiondujeu.fm27explorer";
     public const string Name = "L'Adjoint 27";
-    public const string Version = "0.13.4";
+    public const string Version = "0.14.6";
 
     internal static ManualLogSource L;
 
@@ -159,6 +159,19 @@ internal static class Keys
         return kb != null && modern(kb).isPressed;
     }
 
+    // v254c : touche du calcul choisie dans les réglages (F9 par défaut)
+    public static bool CalcPressed(string name)
+    {
+        switch (name)
+        {
+            case "F6": return Pressed(KeyCode.F6, k => k.f6Key);
+            case "F7": return Pressed(KeyCode.F7, k => k.f7Key);
+            case "F8": return Pressed(KeyCode.F8, k => k.f8Key);
+            case "F5": return Pressed(KeyCode.F5, k => k.f5Key);
+            default: return Pressed(KeyCode.F9, k => k.f9Key);
+        }
+    }
+
     public static bool Pressed(KeyCode legacy, Func<UnityEngine.InputSystem.Keyboard, UnityEngine.InputSystem.Controls.KeyControl> modern)
     {
         if (!_useInputSystem)
@@ -228,6 +241,7 @@ public class ExplorerBehaviour : MonoBehaviour
         Perf.EndFrame();
         using var perf = Perf.Measure();   // v207 : tout le travail de l'image est compté, suivis compris
         using (Sections.Measure("entraînement")) TrainingAdvisor.Tick();   // conseil hebdo 2 semaines (lecture seule, désactivé par défaut)
+        Semaine.Tick();   // v254 : « Cette semaine » (fenêtre de réglages)
         using (Sections.Measure("sonde"))
         {
             TrainingProbe.ReadTracked();   // lecture directe native (hors hook, aucune écriture)
@@ -280,7 +294,7 @@ public class ExplorerBehaviour : MonoBehaviour
             Probe.Tick();
             Sweep.Tick();
             RefProbe.Tick();
-            if (NoteAuto.F9Enabled && Keys.Pressed(KeyCode.F9, k => k.f9Key))
+            if (NoteAuto.F9Enabled && Keys.CalcPressed(NoteAuto.CalcKeyName))   // v254c : touche au choix, F9 par défaut
             {
                 // v248 : Maj+F9 = relire le championnat maintenant ; v248b : Ctrl+F9 = relire la condition maintenant ;
                 // F9 seul = calcul complet (inchangé)

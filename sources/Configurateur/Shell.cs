@@ -464,3 +464,65 @@ internal sealed class Encadre : Panel
         }
     }
 }
+
+// v253, v254h : marque de L'Adjoint 27. En-tête : le logo D sans fond (MarqueDessin), bleu en thème clair, blanc en sombre.
+// Icône de la fenêtre et de la barre des tâches : Logo/Adjoint27.ico, intégrée au .exe (le même logo, avec son carré bleu,
+// une image par taille : Windows prend celle de 16 px pour la barre de titre).
+internal sealed class Marque : Control
+{
+    private static Icon _icone;
+
+    internal Marque()
+    {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        Size = Echelle.Taille(48, 48);
+        TabStop = false;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        e.Graphics.Clear(Parent?.BackColor ?? Theme.Fond);
+        MarqueDessin.SansFond(e.Graphics, new RectangleF(0, 0, Width, Height), Theme.Sombre ? Color.White : MarqueDessin.Bleu);
+    }
+
+    internal static Icon Icone()
+    {
+        if (_icone != null) return _icone;
+        try
+        {
+            using (var flux = typeof(Marque).Assembly.GetManifestResourceStream("Adjoint27.ico"))
+                if (flux != null) return _icone = new Icon(flux);
+        }
+        catch (ArgumentException) { }
+        // Repli (icône absente du .exe) : le logo dessiné une fois, une seule taille
+        using (var image = new Bitmap(64, 64))
+        {
+            using (var g = Graphics.FromImage(image)) { g.Clear(Color.Transparent); MarqueDessin.AvecFond(g, new RectangleF(0, 0, 64, 64)); }
+            _icone = Icon.FromHandle(image.GetHicon());
+        }
+        return _icone;
+    }
+}
+
+// v253 : petite action en forme de lien (couleur d'accent, soulignée au survol)
+internal sealed class LienAction : Label
+{
+    private bool _survol;
+
+    internal LienAction()
+    {
+        AutoSize = true;
+        Cursor = Cursors.Hand;
+        Font = Theme.Police(9f, true);
+        TabStop = true;
+    }
+
+    protected override void OnMouseEnter(EventArgs e) { _survol = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { _survol = false; Invalidate(); base.OnMouseLeave(e); }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        using (var police = _survol ? new Font(Font, Font.Style | FontStyle.Underline) : null)
+            TextRenderer.DrawText(e.Graphics, Text, police ?? Font, ClientRectangle, Theme.Accent, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+    }
+}

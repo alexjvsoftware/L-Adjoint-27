@@ -38,6 +38,9 @@ namespace FM27Explorer
 
         internal static Acc ReadQuick(FM.UI.CalendarReference calendar, DateTime monday) { Reads++; return Next(); }
         internal static string CategoriesOf(Acc acc) => string.Join("|", acc.Categories.Select(c => c.Key + c.Value));
-        internal static string Verdict(string file, Acc acc) => "CONFORME (heuristique)";
+        internal static Func<string> NextVerdict = () => "CONFORME (heuristique)";
+        internal static string Verdict(string file, Acc acc) => NextVerdict();
+        internal static Func<string> Name = () => null;   // v254g : nom du programme posé, lu dans le calendrier
+        internal static string ScheduleName(FM.UI.CalendarReference calendar, DateTime monday) => Name();
     }
 }

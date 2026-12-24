@@ -134,6 +134,74 @@ internal static class Program
                 && Phase10Rules.DispatchKey(new[] { "gameDate=2026-07-13" }, "a", "b") == "");
             Check("v240 : durée inconnue ou pas de date : rien",
                 M(0, "7") == "" && M(0, "") == "" && Phase10Rules.PrepaMode(DateTime.MinValue, "6", start, "", true, out _) == "");
+            // v254b : prépa automatique, sur les vraies dates de l'OM (amicaux du 05/07 au 30/07/2028, Ligue 1 le samedi 05/08/2028)
+            var l1 = new DateTime(2028, 8, 5);
+            string A(int day, int month, string matches = "", bool guard = false, bool semi = false) =>
+                Phase10Rules.PrepaWeek(DateTime.MinValue, l1, new DateTime(2028, month, day), matches, guard, semi, out _);
+            Check("v254b : sans date, les 6 semaines avant la semaine du premier officiel : SEM 1 (19/06), SEM 2, SEM 3-6, puis la saison",
+                A(12, 6) == "" && A(19, 6) == "prep1" && A(26, 6) == "prep2" && A(3, 7) == "prep36" && A(24, 7) == "prep36" && A(31, 7) == "" && A(7, 8) == "",
+                string.Join(",", new[] { A(12, 6), A(19, 6), A(26, 6), A(3, 7), A(24, 7), A(31, 7), A(7, 8) }));
+            Phase10Rules.PrepaWeek(DateTime.MinValue, l1, new DateTime(2028, 7, 31), "Sam", false, false, out var pourquoi);
+            Check("v254b : semaine du premier officiel = saison, la raison le dit", pourquoi.StartsWith("saison") && pourquoi.Contains("05/08/2028"), pourquoi);
+            Check("v254b : semi-pro : SEMI PRO PREPA pendant toute la prépa, rien après ; la garde ne s'applique pas",
+                A(19, 6, semi: true) == "semiprep" && A(10, 7, "Mar", true, true) == "semiprep" && A(31, 7, semi: true) == "" && A(12, 6, semi: true) == "");
+            string D(int day, int month, int wd, int wm) =>
+                Phase10Rules.PrepaWeek(new DateTime(2028, month, day), l1, new DateTime(2028, wm, wd), "", false, false, out _);
+            Check("v254b : date à la main prime ; 5 semaines saute SEM 2 ; 4 ou moins : SEM 3-6 ; plus de 6 : six semaines puis le style",
+                D(26, 6, 26, 6) == "prep1" && D(26, 6, 3, 7) == "prep36" && D(26, 6, 24, 7) == "prep36" && D(26, 6, 31, 7) == ""
+                && D(3, 7, 3, 7) == "prep36" && D(17, 7, 17, 7) == "prep36" && D(17, 7, 10, 7) == ""
+                && D(5, 6, 5, 6) == "prep1" && D(5, 6, 12, 6) == "prep2" && D(5, 6, 10, 7) == "prep36" && D(5, 6, 17, 7) == "" && D(5, 6, 31, 7) == "",
+                string.Join(",", new[] { D(26, 6, 26, 6), D(26, 6, 3, 7), D(3, 7, 3, 7), D(5, 6, 12, 6), D(5, 6, 24, 7) }));
+            Check("v254b : date à la main après le premier officiel : rien ; date périmée (2026) : rien, l'automatique ne la remplace pas",
+                D(14, 8, 14, 8) == "" && Phase10Rules.PrepaWeek(new DateTime(2026, 7, 29), l1, new DateTime(2028, 7, 3), "", false, false, out _) == "");
+            Check("v254b : premier officiel pas lu : rien sans date ; avec une date, les six semaines d'avant",
+                Phase10Rules.PrepaWeek(DateTime.MinValue, DateTime.MinValue, new DateTime(2028, 7, 3), "", false, false, out var pasLu) == "" && pasLu.Contains("pas encore lu")
+                && Phase10Rules.PrepaWeek(new DateTime(2028, 7, 3), DateTime.MinValue, new DateTime(2028, 7, 10), "", false, false, out _) == "prep2"
+                && Phase10Rules.PrepaWeek(new DateTime(2028, 7, 3), DateTime.MinValue, new DateTime(2028, 7, 10), "", false, true, out _) == "semiprep");
+            // v254f : trêve de l'effectif, sur les vraies dates de l'OM 2026 (trêve jusqu'au 28/06, texte lu en jeu sur la semaine du
+            // 22/06 ; amicaux du 05/07 au 02/08 ; Ligue 1 le samedi 08/08/2026 face à Lens)
+            var l1b = new DateTime(2026, 8, 8);
+            var treve = "Trêve de fin saison de l'effectif";
+            Func<DateTime, string> retour2906 = m => m < new DateTime(2026, 6, 29) ? treve : "";
+            DateTime Apres(DateTime monday, Func<DateTime, string> lu) => Phase10Rules.AfterTreve(l1b, monday, lu, out _);
+            string T(int day, int month, Func<DateTime, string> lu, bool semi = false)
+            {
+                var monday = new DateTime(2026, month, day);
+                return Phase10Rules.PrepaWeek(DateTime.MinValue, l1b, monday, "", false, semi, out _, Apres(monday, lu));
+            }
+            Check("v254f : semaines lues : les six avant la semaine du premier officiel, jusqu'à la semaine décidée",
+                string.Join(",", Phase10Rules.TreveWeeks(l1b, new DateTime(2026, 7, 6)).ConvertAll(d => d.ToString("dd/MM"))) == "22/06,29/06,06/07"
+                && Phase10Rules.TreveWeeks(l1b, new DateTime(2026, 8, 10)).Count == 6 && Phase10Rules.TreveWeeks(l1b, new DateTime(2026, 6, 15)).Count == 0
+                && Phase10Rules.TreveWeeks(DateTime.MinValue, new DateTime(2026, 7, 6)).Count == 0,
+                string.Join(",", Phase10Rules.TreveWeeks(l1b, new DateTime(2026, 7, 6)).ConvertAll(d => d.ToString("dd/MM"))));
+            Check("v254f : OM 2026, trêve jusqu'au 28/06 : rien pendant la trêve, SEM 1 le 29/06, SEM 3-6 du 06/07 au 27/07, saison le 03/08",
+                T(22, 6, retour2906) == "" && T(29, 6, retour2906) == "prep1" && T(6, 7, retour2906) == "prep36" && T(27, 7, retour2906) == "prep36"
+                && T(3, 8, retour2906) == "",
+                string.Join(",", new[] { T(22, 6, retour2906), T(29, 6, retour2906), T(6, 7, retour2906), T(27, 7, retour2906), T(3, 8, retour2906) }));
+            Phase10Rules.PrepaWeek(DateTime.MinValue, l1b, new DateTime(2026, 6, 29), "", false, false, out var pourquoiTreve, Apres(new DateTime(2026, 6, 29), retour2906));
+            Check("v254f : la raison dit « après la trêve » et compte 5 semaines", pourquoiTreve.Contains("après la trêve") && pourquoiTreve.Contains("1/5"), pourquoiTreve);
+            Check("v254f : aucune trêve lue (textes vides) : la règle d'avant, SEM 1 le 22/06 et SEM 2 le 29/06",
+                T(22, 6, m => "") == "prep1" && T(29, 6, m => "") == "prep2" && T(6, 7, m => "") == "prep36");
+            Check("v254f : semaine pas encore lue : « inconnue » est signalé, les semaines lues comptent quand même",
+                Phase10Rules.AfterTreve(l1b, new DateTime(2026, 6, 29), m => m == new DateTime(2026, 6, 29) ? null : retour2906(m), out var inconnue) == new DateTime(2026, 6, 29)
+                && inconnue
+                && Phase10Rules.AfterTreve(l1b, new DateTime(2026, 6, 29), retour2906, out var connue) == new DateTime(2026, 6, 29) && !connue);
+            Func<DateTime, string> retour2007 = m => m < new DateTime(2026, 7, 20) ? treve : "";
+            Func<DateTime, string> jusquauMatch = m => treve;
+            Check("v254f : trêve jusqu'au 19/07 : deux semaines, SEM 3-6 ; trêve jusqu'à la semaine du premier officiel : pas de prépa",
+                T(13, 7, retour2007) == "" && T(20, 7, retour2007) == "prep36" && T(27, 7, retour2007) == "prep36" && T(27, 7, jusquauMatch) == "");
+            Phase10Rules.PrepaWeek(DateTime.MinValue, l1b, new DateTime(2026, 7, 27), "", false, false, out var pourquoiLong, Apres(new DateTime(2026, 7, 27), jusquauMatch));
+            Check("v254f : trêve jusqu'au premier officiel : la raison le dit", pourquoiLong.Contains("trêve"), pourquoiLong);
+            Check("v254f : trêve finie avant les six semaines : rien ne change ; date à la main : elle prime, trêve ou pas",
+                Phase10Rules.PrepaWeek(DateTime.MinValue, l1b, new DateTime(2026, 6, 22), "", false, false, out _, new DateTime(2026, 6, 15)) == "prep1"
+                && Phase10Rules.PrepaWeek(new DateTime(2026, 6, 22), l1b, new DateTime(2026, 6, 22), "", false, false, out _, new DateTime(2026, 6, 29)) == "prep1"
+                && Phase10Rules.PrepaWeek(new DateTime(2026, 6, 22), l1b, new DateTime(2026, 6, 29), "", false, false, out _, new DateTime(2026, 6, 29)) == "prep2");
+            Check("v254f : semi-pro : SEMI PRO PREPA dès le retour de trêve, rien pendant",
+                T(22, 6, retour2906, true) == "" && T(29, 6, retour2906, true) == "semiprep" && T(27, 7, retour2906, true) == "semiprep");
+            Check("v254f : lundi de reprise donné en milieu de semaine : ramené au lundi",
+                Phase10Rules.PrepaWeek(DateTime.MinValue, l1b, new DateTime(2026, 6, 29), "", false, false, out _, new DateTime(2026, 7, 1)) == "prep1");
+            Check("v254b : garde : un match un samedi en SEM 3-6 garde le style ; un amical le mercredi passe",
+                A(10, 7, "Sam", true) == "" && A(10, 7, "Mer,Dim", true) == "prep36");
             Check("v240 : un dimanche ouvre la semaine suivante ; un mardi appartient à sa semaine",
                 Phase10Rules.PrepaFirstMonday(new DateTime(2026, 7, 19)) == new DateTime(2026, 7, 20)
                 && Phase10Rules.PrepaFirstMonday(new DateTime(2026, 7, 14)) == new DateTime(2026, 7, 13)
@@ -504,7 +572,16 @@ internal static class Program
         Check("réglages des notes relus quand le fichier change, avec le rythme",
               auto.Contains("ReloadIfChanged();") && auto.Contains("_lastSignature, signature, _period)"));
         var plugin = Source("Explorer", "Plugin.cs");
-        Check("F9 désactivable", plugin.Contains("NoteAuto.F9Enabled && Keys.Pressed(KeyCode.F9"));
+        Check("F9 désactivable", plugin.Contains("NoteAuto.F9Enabled && Keys.CalcPressed(NoteAuto.CalcKeyName)"));
+        // v254c : touche du calcul au choix (un autre mod peut se servir de F9) ; F9 par défaut ; F10, F11, F12 jamais
+        Check("v254c : touche du calcul F9 par défaut, choix F5 à F9 seulement",
+              defaults["touche_calcul"][0] == "F9" && auto.Contains("CalcKeys = { \"F5\", \"F6\", \"F7\", \"F8\", \"F9\" }")
+              && auto.Contains("Array.IndexOf(CalcKeys, v.ToUpperInvariant()) >= 0 ? v.ToUpperInvariant() : \"F9\""));
+        Check("v254c : chaque touche admise est lue (ancien et nouveau clavier), F9 sinon",
+              new[] { "F5", "F6", "F7", "F8" }.All(k => plugin.Contains("case \"" + k + "\": return Pressed(KeyCode." + k + ", k => k." + k.ToLowerInvariant() + "Key);"))
+              && plugin.Contains("default: return Pressed(KeyCode.F9, k => k.f9Key);"));
+        Check("v254c : même liste de touches dans la fenêtre",
+              Source("Configurateur", "Reglages.cs").Contains("Touches = { \"F5\", \"F6\", \"F7\", \"F8\", \"F9\" }"));
         Check("palettes surveillées par les deux modules", plugin.Contains("fm27_notes_display.json") && Source("Mission1", "Plugin.cs").Contains("ColorsStamp()"));
         var apply = Source("Explorer", "Phase10Apply.cs");
         Check("v243h : l'envoi compare les programmes retenus après le calendrier et la prépa",
@@ -618,7 +695,43 @@ internal static class Program
         Check("NA 14,1 relu comme 70,5 sur 100", repo.TryGetMt(1, out var a) && a == 70.5 && repo.ColorValid, a.ToString("0.00"));
         Check("POT 15,3 relu comme 76,5 sur 100", repo.TryGetMmax(1, out var p) && p == 76.5, p.ToString("0.00"));
         Check("sans NA dans la ligne : note entière", repo.TryGetMt(2, out var b) && b == 70);
-        Check("gardien : POT toujours vide", !repo.TryGetMmax(10, out _) && repo.IsGoalkeeper(10));
+        Check("fichier sans colonne gardien : MMAX vide = gardien (ancienne règle)", !repo.TryGetMmax(10, out _) && repo.IsGoalkeeper(10) && !repo.IsGoalkeeper(1));
+
+        Console.WriteLine("— v251 : POT des gardiens à partir de 22 ans");
+        Check("gardien de 21 ans : pas de POT", MmaxEngine.KeeperPot(70.0, 21, 100, 150) == null);
+        Check("gardien de 22 ans, PA-CA 5 : +0,4 sur 20 = 72 sur 100", MmaxEngine.KeeperPot(70.0, 22, 100, 105) == 72.0);
+        Check("gardien de 22 ans, PA-CA 12 : +0,9 sur 20 = 74,5", MmaxEngine.KeeperPot(70.0, 22, 100, 112) == 74.5);
+        Check("gardien de 23 ans, PA-CA 11 : +0,4 (limite de colonne)", MmaxEngine.KeeperPot(70.0, 23, 100, 111) == 72.0);
+        Check("gardien de 25 ans, PA-CA 40 : +0,6", MmaxEngine.KeeperPot(70.0, 25, 100, 140) == 73.0);
+        Check("gardien de 27 ans, PA-CA 40 : +0,5", MmaxEngine.KeeperPot(70.0, 27, 100, 140) == 72.5);
+        Check("gardien de 28 ans : POT = NA", MmaxEngine.KeeperPot(70.0, 28, 100, 140) == 70.0);
+        Check("PA sous la CA : écart compté 0", MmaxEngine.KeeperPot(70.0, 24, 120, 110) == 72.0);
+        Check("plafond à 100", MmaxEngine.KeeperPot(99.0, 22, 100, 160) == 100.0);
+        Check("CA ou PA non lue : pas de POT", MmaxEngine.KeeperPot(70.0, 24, 0, 140) == null && MmaxEngine.KeeperPot(70.0, 24, 100, 0) == null);
+        var gkCells = new Dictionary<string, string> { ["Age"] = "24", ["PlayerCurrentAbility"] = "130", ["PlayerPotentialAbility"] = "150" };
+        Check("lecture âge, CA, PA dans le jeu", MmaxEngine.KeeperPot(p => gkCells.TryGetValue(p, out var v) ? v : null, 70.0) == 73.0);
+        gkCells["PlayerPotentialAbility"] = "";
+        Check("PA absente dans le jeu : pas de POT", MmaxEngine.KeeperPot(p => gkCells.TryGetValue(p, out var v) ? v : null, 70.0) == null);
+        Check("valeurs publiées : POT 72,3 -> MMAX 72, dixièmes 145", NotesPublish.KeeperValues(72.3, 70) == (72, 145));
+        Check("valeurs publiées : pas de POT -> vides", NotesPublish.KeeperValues(null, 70) == (null, null));
+
+        var gkFolder = Path.Combine(work, "na_gk");
+        Directory.CreateDirectory(gkFolder);
+        // 1 200 joueurs : tous les 10 un gardien ; un sur deux de ces gardiens a un POT (22 ans et plus)
+        var gkLines = Enumerable.Range(1, 1200).Select(i => i % 10 == 0
+            ? new NotesPublish.Line(i, 60, i % 20 == 0 ? 63 : null, 2, 60, 120, i % 20 == 0 ? 126 : null, Gk: true)
+            : new NotesPublish.Line(i, 70, 75, 2, 70, 141, 153, Gk: false)).ToList();
+        NotesPublish.Publish(gkFolder, gkLines, true, DateTime.UtcNow);
+        var gkText = File.ReadAllText(Path.Combine(gkFolder, "fm27_notes.tsv"));
+        Check("colonne « gardien » écrite", gkText.StartsWith("index\tnote\tmmax_p90\trg\tmt_raw\tna10\tpot10\tuid\tgardien\n"));
+        var gkRepo = MtRepository.Load(Path.Combine(gkFolder, "fm27_notes.tsv"), Path.Combine(gkFolder, "fm27_notes.meta.json"));
+        bool gkPot = gkRepo.TryGetMmax(20, out var gp);
+        Check("gardien avec POT : reconnu gardien, POT 12,6 relu 63", gkRepo.IsGoalkeeper(20) && gkPot && gp == 63.0, gp.ToString("0.00"));
+        Check("gardien sans POT : reconnu gardien, POT vide", gkRepo.IsGoalkeeper(10) && !gkRepo.TryGetMmax(10, out _));
+        Check("joueur de champ : pas gardien", !gkRepo.IsGoalkeeper(1) && gkRepo.ColorValid);
+        Check("centile des joueurs de champ sans les gardiens", gkRepo.PercentileInWorld(70.5) == 0 && gkRepo.PercentileInWorld(71) == 100);
+        Check("centile des gardiens parmi les gardiens", gkRepo.PercentileInGoalkeepers(60) == 0 && gkRepo.PercentileInGoalkeepers(61) == 100);
+        Check("sans gardien marqué : pas de colonne", !System.Text.Encoding.UTF8.GetString(NotesPublish.BuildTsv(lines)).Contains("gardien"));
     }
 
     private static void Columns(string root, string work)
@@ -1069,10 +1182,58 @@ internal static class Program
             int empty = 0;
             for (int i = 0; i < 3; i++) Phase10WeekRecords.VerifyTeam("6", () => { empty++; return null; });
             Check("calendrier introuvable : redemandé à l'image suivante, comme avant", empty == 3, empty.ToString());
+            // v254g : programme personnel : la preuve vient du nom du programme posé, lu dans le calendrier
+            Phase10Verify.Next = () => { var a = new Phase10Verify.Acc { DaysRead = 7, DatesOk = 7, Events = 6 }; a.Categories["TU"] = 6; return a; };
+            Phase10Verify.NextVerdict = () => "NON_VERIFIABLE (programme personnel : contenu inconnu du module)";
+            string Etat() => File.ReadAllText(Path.Combine(BepInEx.Paths.ConfigPath, "PHASE10_WEEK_RECORDS.txt"));
+            Folder("perso_nom", "7", "SENT");
+            Phase10Verify.Name = () => "A ";
+            Frames("7", 5);
+            Check("v254g : programme personnel, nom lu identique au fichier (casse et espaces ignorés) : vérifié, catégories gardées",
+                Etat().Contains("|7|2026-08-10|a.fmf|VERIFIED|0|TU6|"), Etat());
+            Folder("perso_autre", "8", "SENT");
+            Phase10Verify.Name = () => "Autre programme";
+            Frames("8", 5);
+            Check("v254g : autre nom lu : non prouvé comme avant, le nom lu est noté",
+                Etat().Contains("|8|2026-08-10|a.fmf|UNPROVEN|") && Etat().Contains("« Autre programme »"), Etat());
+            Folder("perso_rien", "9", "SENT");
+            Phase10Verify.Name = () => null;
+            Frames("9", 5);
+            Check("v254g : nom jamais lu, envoi ancien : non prouvé comme avant, sans attendre",
+                Etat().Contains("|9|2026-08-10|a.fmf|UNPROVEN|") && !Etat().Contains("programme lu"), Etat());
+            Folder("perso_attente", "10", null);
+            Phase10WeekRecords.MarkSent("10", monday, "a.fmf");
+            System.Threading.Thread.Sleep(5100);
+            Frames("10", 5);
+            bool attend = Etat().Contains("|10|2026-08-10|a.fmf|SENT|");
+            Phase10Verify.Name = () => "a";
+            System.Threading.Thread.Sleep(1100);
+            Frames("10", 5);
+            Check("v254g : nom pas encore lu juste après l'envoi : on attend, puis vérifié dès qu'il est lu",
+                attend && Etat().Contains("|10|2026-08-10|a.fmf|VERIFIED|"), attend + " " + Etat());
+            Folder("perso_ancien", "11", null);
+            Phase10WeekRecords.MarkSent("11", monday, "a.fmf");
+            Phase10Verify.Name = () => "programme d'avant";
+            System.Threading.Thread.Sleep(5100);
+            Frames("11", 5);
+            bool encore = Etat().Contains("|11|2026-08-10|a.fmf|SENT|");
+            Phase10Verify.Name = () => "a";
+            System.Threading.Thread.Sleep(1100);
+            Frames("11", 5);
+            Check("v254g : ancien programme encore lu juste après l'envoi : on attend, puis vérifié quand le nouveau nom est lu",
+                encore && Etat().Contains("|11|2026-08-10|a.fmf|VERIFIED|"), encore + " " + Etat());
+            Check("v254g : comparaison des noms",
+                Phase10Rules.SameSchedule("PREP - Dim - SEM 1 - AJV.fmf", "PREP - Dim - SEM 1 - AJV")
+                && Phase10Rules.SameSchedule(" prep - dim - sem 1 - ajv.FMF ", "PREP - Dim - SEM 1 - AJV ")
+                && !Phase10Rules.SameSchedule("PREP - Dim - SEM 1 - AJV.fmf", "PREP - Dim - SEM 2 - AJV")
+                && !Phase10Rules.SameSchedule("PREP - Dim - SEM 1 - AJV.fmf", "") && !Phase10Rules.SameSchedule("PREP - Dim - SEM 1 - AJV.fmf", null)
+                && !Phase10Rules.SameSchedule("", "x") && Phase10Rules.WaitScheduleName(19.9) && !Phase10Rules.WaitScheduleName(20));
         }
         finally
         {
             Phase10WeekRecords.SimRapide = false;
+            Phase10Verify.NextVerdict = () => "CONFORME (heuristique)";
+            Phase10Verify.Name = () => null;
             BepInEx.Paths.ConfigPath = before;
             ColonneSettings.Invalidate();
         }
@@ -1337,6 +1498,280 @@ internal static class Program
     }
 
     // v240 : relecture de l'effectif : fusion dans la dernière lecture complète, RG recalculé, seuils gardés, règles de relecture
+    // v252 : suivi des joueurs (Note/Suivi.cs) et NA à chaque poste (MtEngine)
+    private static void SuiviJoueurs(string work)
+    {
+        Console.WriteLine("— v252 : NA à chaque poste");
+        Dictionary<string, string> Field(string natural, int level = 12)
+        {
+            var d = MtEngine.Properties.ToDictionary(p => p, p => level.ToString());
+            foreach (var p in MtEngine.Properties.Where(p => p.StartsWith("Ability"))) d[p] = "1";
+            d[natural] = "20";
+            return d;
+        }
+        var cb = Field("AbilityCentreBack");
+        cb["AttributeTackling"] = "18"; cb["AttributeMarking"] = "17"; cb["AttributeFinishing"] = "4";
+        var res = MtEngine.Compute(p => cb.TryGetValue(p, out var v) ? v : null, false, out _);
+        var inputs = MtEngine.ReadPositionInputs(p => cb.TryGetValue(p, out var v) ? v : null);
+        var na = MtEngine.PositionNa10(inputs, false);
+        int iCb = Array.IndexOf(MtEngine.FieldPositions, "CB"), iSt = Array.IndexOf(MtEngine.FieldPositions, "ST");
+        Check("NA au poste retenu = NA du joueur (même formule)", res != null && res.Position == "CB" && na[iCb] == res.Na10, $"{na[iCb]} / {res?.Na10}");
+        Check("défenseur : vaut moins en attaque", na[iSt] < na[iCb], $"BU {na[iSt]} DC {na[iCb]}");
+        Check("maîtrise relue par poste", MtEngine.PositionFamiliarity(inputs)[iCb] == 20 && MtEngine.PositionFamiliarity(inputs)[iSt] == 1);
+        var resU = MtEngine.Compute(p => cb.TryGetValue(p, out var v) ? v : null, true, out _);
+        Check("moteur ultime : même accord", MtEngine.PositionNa10(inputs, true)[iCb] == resU.Na10);
+        var gk = Field("AbilityGoalkeeper");
+        Check("gardien : pas de NA par poste", MtEngine.ReadPositionInputs(p => gk.TryGetValue(p, out var v) ? v : null) == null);
+        cb.Remove("AttributePace");
+        Check("valeur manquante : pas de NA par poste", MtEngine.ReadPositionInputs(p => cb.TryGetValue(p, out var v) ? v : null) == null);
+
+        Console.WriteLine("— v252 : suivi des joueurs");
+        int[] Pos(params (string P, int Na)[] v) { var a = new int[MtEngine.FieldPositions.Length]; foreach (var (p, n) in v) a[Array.IndexOf(MtEngine.FieldPositions, p)] = n; return a; }
+        SuiviJoueur J(string uid, int age, int na, string team, string pool = "D1", string poste = "CM", int[] pos = null, bool g = false, int ca = 100, int pa = 140, int? pot = null, int[] fam = null) =>
+            new SuiviJoueur(uid, "Joueur " + uid, age, g, ca, pa, na, pot ?? na + 10, team, pool, 900, g ? "GK" : poste,
+                            g ? null : pos ?? Pos(("CM", na)), g ? null : fam ?? new int[MtEngine.FieldPositions.Length]);
+        Check("dossier de carrière : séparateurs remplacés ; carrière inconnue : rien",
+            Suivi.CareerFolder(@"C:\c", "1234567890/123").EndsWith(@"fm27_suivi\1234567890_123") && Suivi.CareerFolder(@"C:\c", "") == null);
+        var d0 = new DateTime(2028, 3, 8);
+        Check("relevé : un par mois de jeu", Suivi.ReleveDue(d0, new[] { new DateTime(2028, 2, 28) }) && !Suivi.ReleveDue(d0, new[] { new DateTime(2028, 3, 1) }));
+
+        // Relevé écrit puis relu
+        var folder = Path.Combine(work, "suivi");
+        var rp = Suivi.RelevePath(folder, d0);
+        Suivi.WriteReleve(rp, new[] { J("1", 18, 120, "T1"), J("2", 25, 150, "T2", g: true, pot: null) with { Pot10 = null, Minutes = null } });
+        var back = Suivi.ReadReleve(rp);
+        Check("relevé écrit puis relu à l'identique", back.Count == 2 && back["1"].Na10 == 120 && back["1"].Age == 18 && back["1"].Pa == 140 && back["1"].Minutes == 900
+              && back["2"].Gk && back["2"].Pot10 == null && back["2"].Minutes == null && Suivi.ReleveDates(folder).SequenceEqual(new[] { d0 }));
+        Check("relevé absent : rien", Suivi.ReadReleve(Path.Combine(folder, "absent.tsv.gz")) == null);
+
+        // Arrivées
+        var known = new Dictionary<string, string>();
+        Suivi.UpdateClub(known, new[] { J("1", 18, 120, "C") }, d0);
+        var newcomers = new[] { J("1", 18, 120, "C"), J("10", 16, 90, "C", pot: 150), J("11", 16, 95, "C", pot: 130), J("12", 15, 80, "C", pot: 140), J("13", 16, 85, "C", pot: 120), J("14", 24, 130, "C", pot: 135) };
+        bool changed = Suivi.UpdateClub(known, newcomers, d0.AddDays(10));
+        var arr = Suivi.Arrivals(newcomers, known);
+        Check("arrivées : déjà là au début du suivi : pas une arrivée", known["1"] == Suivi.Known && changed && arr.All(a => a.Joueur.Uid != "1"));
+        Check("arrivées : classées par POT ; 4 jeunes le même jour : promotion ; un adulte : non",
+            arr.Select(a => a.Joueur.Uid).SequenceEqual(new[] { "10", "12", "14", "11", "13" }) && arr.Where(a => a.Joueur.Age <= 17).All(a => a.Promotion) && !arr.First(a => a.Joueur.Uid == "14").Promotion,
+            string.Join(",", arr.Select(a => a.Joueur.Uid)));
+        Suivi.WriteClub(Path.Combine(folder, "club.tsv"), known);
+        Check("liste du club écrite puis relue", Suivi.ReadClub(Path.Combine(folder, "club.tsv")).Count == 6 && Suivi.ReadClub(Path.Combine(folder, "club.tsv"))["10"] == "2028-03-18");
+
+        // POSTE+
+        var fam = new int[MtEngine.FieldPositions.Length]; fam[Array.IndexOf(MtEngine.FieldPositions, "DM")] = 11;
+        var better = Suivi.BetterPositions(new[] {
+            J("20", 20, 118, "C", poste: "ST", pos: Pos(("ST", 118), ("DM", 134), ("CM", 125)), fam: fam),
+            J("21", 20, 118, "C", poste: "ST", pos: Pos(("ST", 118), ("WG", 120))),
+            J("22", 30, 100, "C", g: true) });
+        Check("POSTE+ : gain de 0,3 et plus seulement, meilleur autre poste, maîtrise donnée",
+            better.Count == 1 && better[0].Poste == "DM" && better[0].Gain10 == 16 && better[0].Maitrise == 11);
+
+        // FORCE
+        var squadA = new List<SuiviJoueur> { J("a0", 28, 140, "A", g: true) };
+        foreach (var (p, i) in new[] { "FB", "CB", "CB", "FB", "DM", "CM", "CM", "WG", "WG", "ST" }.Select((p, i) => (p, i)))
+            squadA.Add(J("a" + (i + 1), 25, 140, "A", poste: p, pos: Pos((p, 140))));
+        var squadB = squadA.Select(x => x with { Uid = "b" + x.Uid, Equipe = "B", Na10 = x.Na10 - 10, PostesNa10 = x.PostesNa10?.Select(v => v == 0 ? 0 : v - 10).ToArray() }).ToList();
+        squadB.Add(J("b99", 22, 135, "B", poste: "ST", pos: Pos(("ST", 135))));
+        var others = new List<SuiviJoueur> { J("x1", 20, 160, "X", pool: "D2", poste: "ST", pos: Pos(("ST", 160))) };
+        var (vals, xi) = Suivi.BestEleven(squadA);
+        Check("onze : les 11 places tenues, gardien au but", vals.All(v => v == 140) && xi.Count == 11 && xi[0].Gk);
+        var force = Suivi.Strength(squadA.Concat(squadB).Concat(others).ToList(), new HashSet<string> { "B" });
+        Check("FORCE : seul le championnat du club ; classement par le onze ; profondeur ; club marqué",
+            force.Count == 2 && force[0].Equipe == "A" && force[0].Rang == 1 && force[0].Onze == 14.0 && force[1].Equipe == "B" && force[1].Club
+            && force[1].Profondeur > 0 && force[0].Profondeur == 0 && force.All(f => f.Equipes == 2 && f.Places == 11),
+            string.Join(" | ", force.Select(f => $"{f.Equipe} {f.Rang} {f.Onze} {f.Profondeur} {f.Places}")));
+
+        // PROG : périodes
+        var dates = new List<DateTime> { new(2027, 7, 3), new(2027, 12, 1), new(2028, 1, 2), new(2028, 2, 5), new(2028, 3, 1) };
+        Check("période 1 mois : relevé de 21 à 45 jours le plus proche de 30", Suivi.ReferenceDate("mois", d0, dates) == new DateTime(2028, 2, 5));
+        Check("période 3 mois : relevé de 60 à 130 jours le plus proche de 91", Suivi.ReferenceDate("trimestre", d0, dates) == new DateTime(2027, 12, 1));
+        Check("période saison : premier relevé depuis le 1er juillet", Suivi.ReferenceDate("saison", d0, dates) == new DateTime(2027, 7, 3));
+        Check("période arrivée : premier relevé depuis l'arrivée ; relevé de moins de 14 jours ignoré",
+            Suivi.ReferenceDate("arrivee", d0, dates, new DateTime(2028, 1, 10)) == new DateTime(2028, 2, 5)
+            && Suivi.ReferenceDate("arrivee", d0, dates, new DateTime(2028, 2, 25)) == null && Suivi.ReferenceDate("mois", new DateTime(2027, 7, 10), dates) == null);
+        // Tendance
+        var world = new Dictionary<(int Age, int Band), List<int>> { [(18, 3)] = Enumerable.Range(0, 40).Select(i => i / 2).ToList() };
+        var then = new Releve("1", 18, false, 100, 130, 120, 140, "C", 0);
+        Check("tendance : quart du haut en avance, quart du bas en retard, sinon normal",
+            Suivi.Trend(19, then, world) == Suivi.Ahead && Suivi.Trend(1, then, world) == Suivi.Behind && Suivi.Trend(10, then, world) == Suivi.Normal);
+        Check("tendance : groupe trop petit : inconnue", Suivi.Trend(10, then with { Age = 30 }, world) == Suivi.Unknown);
+
+        // Bout à bout : deux calculs complets, un mois d'écart
+        var career = Path.Combine(work, "suivi_carriere");
+        var monde = Enumerable.Range(0, 400).Select(i => J("m" + i, 18, 100 + i % 20, "W" + i % 20, pool: "D9", pos: Pos(("CM", 100 + i % 20)))).ToList();
+        var clubA = new[] { J("c1", 18, 120, "C", pos: Pos(("CM", 120), ("DM", 126))), J("c2", 18, 120, "C") };
+        var names = new Dictionary<string, string> { ["C"] = "Club", ["W0"] = "Monde 0" };
+        var r1 = Suivi.Write(career, new DateTime(2028, 2, 1), monde.Concat(clubA).ToList(), new HashSet<string> { "C" }, names);
+        var monde2 = monde.Select(x => x with { Na10 = x.Na10 + 2 }).ToList();
+        var clubB = new[] { clubA[0] with { Na10 = 130 }, clubA[1] with { Na10 = 120 }, J("c3", 16, 90, "C") };
+        var r2 = Suivi.Write(career, new DateTime(2028, 3, 3), monde2.Concat(clubB).ToList(), new HashSet<string> { "C" }, names);
+        var prog = File.ReadAllLines(Path.Combine(career, "progression.tsv"));
+        string Line(string uid, string per) => prog.FirstOrDefault(l => l.StartsWith(uid + "\t") && l.Split('\t')[7] == per) ?? "";
+        Check("bout à bout : deux relevés (un par mois), rapports écrits", Suivi.ReleveDates(career).Count == 2
+              && new[] { "arrivees.tsv", "postes.tsv", "force.tsv", "progression.tsv", "club.tsv" }.All(f => File.Exists(Path.Combine(career, f))), r2);
+        Check("bout à bout : +1,0 en un mois = en avance ; 0 = en retard (le monde a pris +0,2)",
+            Line("c1", "mois").EndsWith("\t2028-02-01\t10\t+") && Line("c2", "mois").EndsWith("\t2028-02-01\t0\t-"), Line("c1", "mois") + " | " + Line("c2", "mois"));
+        Check("bout à bout : nouveau joueur sans relevé : gain vide", Line("c3", "mois").EndsWith("\t\t?"), Line("c3", "mois"));
+        var arrLines = File.ReadAllLines(Path.Combine(career, "arrivees.tsv"));
+        Check("bout à bout : arrivée datée, nom d'équipe ; en-tête daté", arrLines[0] == "# suivi-v1\tdate=2028-03-03" && arrLines.Length == 3 && arrLines[2].StartsWith("2028-03-03\t0\tc3\tJoueur c3\tClub\t16\t"),
+              string.Join(" | ", arrLines));
+        var postes = File.ReadAllLines(Path.Combine(career, "postes.tsv"));
+        Check("bout à bout : POSTE+ vide quand l'autre poste vaut moins (MC 13,0 contre MDC 12,6)", postes.Length == 2, string.Join(" | ", postes));
+        var forceLines = File.ReadAllLines(Path.Combine(career, "force.tsv"));
+        Check("bout à bout : FORCE du championnat du club, nom de l'équipe", forceLines.Length >= 3 && forceLines.Skip(2).All(l => l.StartsWith("Club\t")), string.Join(" | ", forceLines.Take(3)));
+    }
+
+    // v254d : RG par meilleur poste (voisins, couloir, championnat), seuils, joueurs du club placés à un autre poste
+    private static void PostesEtRg(string work)
+    {
+        Console.WriteLine("— v254d : RG par poste et postes choisis");
+        var players = new List<(string Division, string Position, int Note)>();
+        void Add(string pos, int count, int from, string div = "L1") { for (int i = 0; i < count; i++) players.Add((div, pos, from + i)); }
+        Add("ST", 40, 30); Add("WG", 40, 30); Add("WM", 5, 60); Add("WB", 8, 40); Add("FB", 10, 40); Add("CB", 12, 40); Add("GK", 10, 40);
+        Add("AM", 20, 40); Add("CM", 5, 40); Add("DM", 6, 40); Add("WB", 3, 50, "L2"); Add("WM", 3, 50, "L2"); Add("ST", 20, 40, "L2");
+        var pools = new RgPostes.Pools();
+        foreach (var p in players) pools.Add(p.Division, p.Position, p.Note);
+        int Level(string pos, string div = "L1") { pools.For(div, pos, out var l); return l; }
+        Check("v254d RG : poste seul à 30 joueurs et plus", Level("ST") == RgPostes.AtPosition && Level("WG") == RgPostes.AtPosition && pools.For("L1", "ST", out _)[101] == 40);
+        Check("v254d RG : moins de 30 : groupe voisin (M (D/G) avec MO (D/G) = 45 ; MO (C) + M (C) + MD = 31)",
+            Level("WM") == RgPostes.AtNeighbour && pools.For("L1", "WM", out _)[101] == 45 && Level("AM") == RgPostes.AtNeighbour && Level("DM") == RgPostes.AtNeighbour
+            && pools.For("L1", "CM", out _)[101] == 31);
+        Check("v254d RG : AL + D (D/G) = 18 : tout le couloir (côtés avant et arrière, 63)", Level("WB") == RgPostes.AtCorridor && Level("FB") == RgPostes.AtCorridor
+            && pools.For("L1", "WB", out _)[101] == 63);
+        Check("v254d RG : BU, DC et GB sans groupe ; couloir trop petit : tout le championnat",
+            Level("CB") == RgPostes.AtDivision && Level("GK") == RgPostes.AtDivision && Level("WB", "L2") == RgPostes.AtDivision && Level("ST", "L2") == RgPostes.AtDivision
+            && pools.For("L1", "GK", out _)[101] == players.Count(p => p.Division == "L1"));
+        var codes = RgPostes.Compute(players);
+        var legacy = RgEngine.ComputeLegacy(players.Select(p => (p.Division, p.Position, p.Note)).ToList());
+        Check("v254d RG : poste seul : mêmes lettres que l'ancienne règle quand sa famille est ce poste",
+            Enumerable.Range(0, 80).All(i => codes[i] == legacy[i]) && codes.Take(40).Max() == 5 && codes.Take(40).Min() == 0);
+        Check("v254d RG : RgEngine.Compute est la règle partagée", RgEngine.Compute(players).SequenceEqual(codes));
+
+        // Seuils (onglet « Seuils RG ») : la note minimale de chaque lettre donne exactement la lettre du RG
+        bool coherent = true;
+        foreach (var div in new[] { "L1", "L2" })
+            foreach (var pos in RgPostes.Positions)
+            {
+                var pool = pools.For(div, pos, out _);
+                var min = RgPostes.MinimumNotes(pool, RgPostes.DefaultThresholds);
+                for (int n = 0; n <= 100; n++)
+                    if (RgPostes.Code(RgPostes.Centile(pool, n), RgPostes.DefaultThresholds) != min.Count(m => m is int v && n >= v)) coherent = false;
+            }
+        Check("v254d seuils : chaque note, chaque poste : lettre du RG = lettres dont elle atteint le seuil", coherent);
+        var stMin = RgPostes.MinimumNotes(pools.For("L1", "ST", out _), RgPostes.DefaultThresholds);
+        Check("v254d seuils : BU de L1 (notes 30 à 69) : S dès 68, D dès 36 ; effectif vide : rien",
+            stMin[0] == 68 && stMin[4] == 36 && RgPostes.MinimumNotes(pools.For("L9", "ST", out _), null).All(m => m == null), string.Join(",", stMin));
+        var strict = RgPostes.MinimumNotes(pools.For("L1", "ST", out _), new[] { 99, 90, 50, 20, 10 });
+        Check("v254d seuils : centiles du fichier des couleurs suivis (S à 99 : 70)", strict[0] == 70 && strict[4] == 34, string.Join(",", strict));
+
+        // Joueur placé ailleurs : classé au poste choisi, toujours compté à son meilleur poste
+        var rankedAt = players.Select((p, i) => i == 0 ? ((string, int)?)("WG", 69) : null).ToList();
+        var moved = RgPostes.Compute(players, null, rankedAt);
+        Check("v254d poste choisi : BU à 30 (E) placé MO (D/G) à 69 : S parmi les MO (D/G) ; le RG des autres ne bouge pas",
+            codes[0] == 0 && moved[0] == 5 && Enumerable.Range(1, players.Count - 1).All(i => moved[i] == codes[i]));
+
+        // Effectif relu chaque jour : même règle, mêmes lettres que le calcul complet ; valeurs au poste choisi publiées
+        string Row(int i, (string Division, string Position, int Note) p) => string.Join("\t", i, 1000 + i, p.Note, p.Note, p.Position == "GK" ? 1 : 0, p.Position, 0, "70", "0",
+            p.Division, i < 3 ? "T1" : "T9", "0", p.Division, p.Position, p.Note * 2, "140");
+        var text = new System.Text.StringBuilder(GameTable.Header).Append('\n');
+        for (int i = 0; i < players.Count; i++) text.Append(Row(i, players[i])).Append('\n');
+        var th = RgEngine.DefaultThresholds;
+        var daily = SquadMerge.Apply(GameTable.Parse(text.ToString()), new List<SquadUpdate>(), true, true, null, th);
+        Check("v254d calcul complet et effectif relu : mêmes lettres", daily.Lines.Select(l => l.Rg).SequenceEqual(codes));
+        var pc = new PosteCalcule { Index = 0, Uid = "1000", Position = "WG", MtRaw = 69, Note = 69, Na10 = 138, Mmax = 75, Pot10 = 150, Team = "T1" };
+        var chosen = new Dictionary<string, PosteCalcule>(StringComparer.Ordinal) { ["1000"] = pc };
+        var table1 = GameTable.Parse(text.ToString());
+        var withNote = SquadMerge.Apply(table1, new List<SquadUpdate>(), true, true, null, th, chosen, true);
+        var rgOnly = SquadMerge.Apply(GameTable.Parse(text.ToString()), new List<SquadUpdate>(), true, true, null, th, chosen, false);
+        var l1 = withNote.Lines[0]; var l0 = rgOnly.Lines[0];
+        Check("v254d poste choisi, case cochée : RG, note, NA, MMAX et POT au poste choisi", l1.Rg == 5 && l1.Note == 69 && l1.Na10 == 138 && l1.Mmax == 75 && l1.Pot10 == 150 && l1.MtRaw == 69,
+            $"{l1.Rg} {l1.Note} {l1.Na10} {l1.Mmax} {l1.Pot10}");
+        Check("v254d poste choisi, case décochée : RG au poste choisi, note, NA et POT du meilleur poste", l0.Rg == 5 && l0.Note == 30 && l0.Na10 == 60 && l0.Pot10 == 140 && l0.Mmax == 70);
+        Check("v254d poste choisi : effectif relu = calcul complet (mêmes lettres) ; table gardée au meilleur poste, RG du poste choisi",
+            withNote.Lines.Select(l => l.Rg).SequenceEqual(moved) && table1.Rows[0][GameTable.Position] == "ST" && table1.Rows[0][GameTable.Note] == "30" && table1.Rows[0][GameTable.Rg] == "5");
+        var gkRow = players.FindIndex(p => p.Position == "GK");
+        var gkMove = SquadMerge.Apply(GameTable.Parse(text.ToString()), new List<SquadUpdate>(), true, true, null, th,
+            new Dictionary<string, PosteCalcule>(StringComparer.Ordinal) { [(1000 + gkRow).ToString()] = new PosteCalcule { Uid = (1000 + gkRow).ToString(), Position = "ST", Note = 99, MtRaw = 99, Na10 = 198 } }, true);
+        Check("v254d poste choisi : jamais pour un gardien", gkMove.Lines[gkRow].Note == players[gkRow].Note && gkMove.Lines[gkRow].Gk == true && gkMove.Lines.Select(l => l.Rg).SequenceEqual(codes));
+        var stale = SquadMerge.Apply(GameTable.Parse(text.ToString()), new List<SquadUpdate>(), true, true, null, th,
+            new Dictionary<string, PosteCalcule>(StringComparer.Ordinal) { ["1000"] = new PosteCalcule { Uid = "1000", Position = "ST", Note = 99, MtRaw = 99, Na10 = 198, Team = "T1" } }, true);
+        Check("v254d poste choisi devenu le meilleur poste : valeurs d'avant ignorées (note et RG du jour)",
+            stale.Lines[0].Note == players[0].Note && stale.Lines[0].Na10 == players[0].Note * 2 && stale.Lines.Select(l => l.Rg).SequenceEqual(codes));
+
+        // Réglage de la fenêtre
+        var choix = PostesChoisis.Parse(new[] { "# commentaire", "note_poste_choisi=0", "85137101=st", "123=GK", "abc=ST", "999=XX", "85137101=WG", "  19158043 = WM ", "bad" });
+        Check("v254d réglage : identifiant = poste de champ ; gardien, inconnus et lignes abîmées ignorés ; la dernière l'emporte ; case décochée",
+            !choix.Note && choix.Joueurs.Count == 2 && choix.Joueurs["85137101"] == "WG" && choix.Joueurs["19158043"] == "WM");
+        var back = PostesChoisis.Parse(choix.Text("1234567890/123").Split('\n'));
+        Check("v254d réglage : écrit puis relu à l'identique ; fichier propre à la carrière, distinct des réglages d'entraînement",
+            back.Empreinte() == choix.Empreinte() && PostesChoisis.FileName("1234567890/123") == "1234567890_123.postes.txt"
+            && PostesChoisis.FileName("1234567890/123") != CareerSettings.FileName("1234567890/123") && PostesChoisis.FileName("") == "");
+        Check("v254d réglage : par défaut la note suit le poste choisi ; fichier absent : aucun joueur",
+            PostesChoisis.Parse(new string[0]).Note && PostesChoisis.Read(work, "1/2").Joueurs.Count == 0 && PostesChoisis.Read(work, "1/2").Note);
+        var many = PostesChoisis.Parse(Enumerable.Range(1, 300).Select(i => (100000 + i) + "=ST"));
+        Check("v254d réglage : 200 joueurs au plus", many.Joueurs.Count == PostesChoisis.MaxPlayers);
+        var calc = PostesCalcules.Text("1/2", new[] { pc, new PosteCalcule { Index = 7, Uid = "77", Position = "CM", MtRaw = 50, Note = 50, Na10 = 101, Team = "T2" } });
+        var calcBack = PostesCalcules.Parse(calc, "1/2");
+        Check("v254d valeurs calculées : écrites puis relues (POT vide gardé vide) ; autre carrière ou autre format : rien",
+            calcBack.Count == 2 && calcBack["1000"].Note == 69 && calcBack["1000"].Pot10 == 150 && calcBack["77"].Pot10 == null && calcBack["77"].Mmax == null && calcBack["77"].Index == 7
+            && PostesCalcules.Parse(calc, "3/4").Count == 0 && PostesCalcules.Parse(calc.Replace("postes-choisis-v1", "x"), "1/2").Count == 0);
+
+        // Valeurs au poste choisi : même formule que la note ; filtre des joueurs encore au club, au poste encore demandé
+        Dictionary<string, string> Field(string natural)
+        {
+            var d = MtEngine.Properties.ToDictionary(p => p, p => "12");
+            foreach (var p in MtEngine.Properties.Where(p => p.StartsWith("Ability"))) d[p] = "1";
+            d[natural] = "20";
+            return d;
+        }
+        var wg = Field("AbilityRightWinger");
+        wg["AttributeDribbling"] = "18"; wg["AttributeCrossing"] = "17"; wg["AttributeTackling"] = "4";
+        Func<string, string> cell = p => wg.TryGetValue(p, out var v) ? v : null;
+        var res = MtEngine.Compute(cell, false, out _);
+        var inputs = MtEngine.ReadPositionInputs(cell);
+        var atBest = MtEngine.AtPosition(inputs, false, res?.Position);
+        var atSt = MtEngine.AtPosition(inputs, false, "ST");
+        var na = MtEngine.PositionNa10(inputs, false);
+        Check("v254d note au poste choisi : au meilleur poste, la note du joueur ; ailleurs, la NA par poste (POSTE+)",
+            res != null && atBest != null && atBest.Value.MtRaw == res.MtRaw && atBest.Value.Note == res.Note && Math.Abs(atBest.Value.Level - res.Level) < 1e-9 && atBest.Value.Na10 == res.Na10
+            && atSt != null && atSt.Value.Na10 == na[Array.IndexOf(MtEngine.FieldPositions, "ST")] && atSt.Value.Note != res.Note,
+            $"{res?.Position} {res?.Note} / ST {atSt?.Note}");
+        var pcSt = PosteChoisi.Compute(4, "44", "T1", inputs, false, "ST", res?.Position, null, null);
+        Check("v254d valeurs au poste choisi : note et NA à ce poste ; sans moteur MMAX, POT vide ; meilleur poste, gardien ou poste inconnu : rien",
+            pcSt != null && pcSt.Note == atSt.Value.Note && pcSt.Na10 == atSt.Value.Na10 && pcSt.Pot10 == null && pcSt.Mmax == null && pcSt.Position == "ST" && pcSt.Team == "T1"
+            && PosteChoisi.Compute(4, "44", "T1", inputs, false, res?.Position, res?.Position, null, null) == null
+            && PosteChoisi.Compute(4, "44", "T1", null, false, "ST", "GK", null, null) == null && PosteChoisi.Compute(4, "44", "T1", inputs, false, "GK", res?.Position, null, null) == null);
+        var actifs = PosteChoisi.Active(new[] { pc, new PosteCalcule { Uid = "2000", Position = "ST", Team = "T1" }, new PosteCalcule { Uid = "3000", Position = "WG", Team = "T1" },
+                                                new PosteCalcule { Uid = "4000", Position = "WG", Team = "T1" } },
+            PostesChoisis.Parse(new[] { "1000=WG", "2000=CM", "3000=WG" }), new HashSet<string> { "T1", "T2" }, uid => uid == "3000" ? "X" : null);
+        Check("v254d valeurs appliquées : réglage encore demandé et joueur encore au club seulement (autre poste choisi, parti, réglage retiré : non)",
+            actifs.Count == 1 && actifs.ContainsKey("1000"));
+
+        // Force des équipes : un joueur placé ailleurs ne tient que les places de ce poste
+        int[] Pos(params (string P, int Na)[] v) { var a = new int[MtEngine.FieldPositions.Length]; foreach (var (p, n) in v) a[Array.IndexOf(MtEngine.FieldPositions, p)] = n; return a; }
+        SuiviJoueur J(string uid, string poste, int[] pos, bool g = false) =>
+            new SuiviJoueur(uid, "Joueur " + uid, 25, g, 100, 140, g ? 140 : pos.Max(), 150, "A", "D1", 900, g ? "GK" : poste, g ? null : pos, g ? null : new int[MtEngine.FieldPositions.Length]);
+        var squad = new List<SuiviJoueur> { J("g", "GK", null, true), J("w", "WG", Pos(("WG", 150), ("ST", 120))), J("s", "ST", Pos(("ST", 130))) };
+        var (libre, _) = Suivi.BestEleven(squad);
+        var (place, xi) = Suivi.BestEleven(squad, null, new Dictionary<string, string> { ["w"] = "ST" });
+        int iAd = 8, iBu = 10;
+        Check("v254d force : l'ailier placé BU ne tient plus l'aile ; il prend la pointe à sa NA de BU s'il y vaut plus",
+            libre[iAd] == 150 && libre[iBu] == 130 && place[iAd] != 150 && place[iBu] == 130 && xi.Any(p => p.Uid == "s"),
+            string.Join(",", place));
+        var (place2, _) = Suivi.BestEleven(squad.Where(p => p.Uid != "s").ToList(), null, new Dictionary<string, string> { ["w"] = "ST" });
+        Check("v254d force : seul BU, il tient la pointe à sa NA de BU", place2[iBu] == 120 && place2[iAd] == -1, string.Join(",", place2));
+
+        // Liste des joueurs du club écrite pour la fenêtre
+        var folder = Path.Combine(work, "suivi_v254d");
+        Suivi.Write(folder, new DateTime(2028, 7, 12), squad.Concat(new[] { J("x", "CM", Pos(("CM", 100))) with { Equipe = "Z" } }).ToList(), new HashSet<string> { "A" },
+                    new Dictionary<string, string> { ["A"] = "Club" });
+        var list = File.ReadAllLines(Path.Combine(folder, Suivi.ClubPlayersFile));
+        Check("v254d liste du club : en-tête daté, joueurs du club seuls, NA et maîtrise à chaque poste (vides pour un gardien)",
+            list.Length == 5 && list[0] == "# suivi-v1\tdate=2028-07-12" && list[1] == Suivi.ClubPlayersHeader && list.Skip(2).All(l => l.Split('\t').Length == 9)
+            && list.Any(l => l.StartsWith("w\tJoueur w\tClub\t25\t0\tWG\t150\t0,0,0,0,0,0,0,150,120\t0,0,0,0,0,0,0,0,0"))
+            && list.Any(l => l.StartsWith("g\t") && l.EndsWith("\t1\tGK\t140\t\t")) && !list.Any(l => l.StartsWith("x\t")), string.Join(" | ", list));
+    }
+
     private static void EffectifQuotidien(string work)
     {
         // 60 joueurs de la division « D1 » (milieux), équipe « T1 » pour les 20 premiers, « T2 » pour les 40 autres
@@ -1379,10 +1814,17 @@ internal static class Program
         var plainTsv = System.Text.Encoding.UTF8.GetString(NotesPublish.BuildTsv(before.Lines));
         var condTsv = System.Text.Encoding.UTF8.GetString(NotesPublish.BuildTsv(merged.Lines));
         var condLines = condTsv.Split('\n');
+        // v251 : la colonne « gardien » suit toujours (la table de la lecture complète dit qui est gardien)
         Check("v240 : colonne cond écrite seulement avec une condition ; format habituel sinon",
-            plainTsv.StartsWith("index\tnote\tmmax_p90\trg\tmt_raw\tna10\tpot10\tuid\n") && !plainTsv.Contains("cond")
-            && condLines[0].EndsWith("\tuid\tcond") && condLines[6].EndsWith("\t1005\t93") && condLines[7].EndsWith("\t1006\t"),
+            plainTsv.StartsWith("index\tnote\tmmax_p90\trg\tmt_raw\tna10\tpot10\tuid\tgardien\n") && !plainTsv.Contains("cond")
+            && condLines[0].EndsWith("\tuid\tcond\tgardien") && condLines[6].EndsWith("\t1005\t93\t0") && condLines[7].EndsWith("\t1006\t\t0"),
             condLines[0] + " | " + condLines[6]);
+        var keeper = new SquadUpdate(7, "1007", 60, 60, true, "GK", false, 63, "D1", "T1", "GK", 120, 126);
+        var keeperMerged = SquadMerge.Apply(GameTable.Parse(text.ToString()), new[] { keeper }, true, true, null, thresholds);
+        var line7 = keeperMerged.Lines.First(l => l.Index == 7);
+        Check("v251 : gardien relu : marqué gardien, POT des 22 ans et plus gardé ; les autres restent joueurs de champ",
+            line7.Gk == true && line7.Mmax == 63 && line7.Pot10 == 126 && keeperMerged.Lines.First(l => l.Index == 6).Gk == false
+            && System.Text.Encoding.UTF8.GetString(NotesPublish.BuildTsv(keeperMerged.Lines)).Split('\n')[8].EndsWith("\t1007\t1"));
         // Seuils de couleurs : ceux de la dernière lecture complète, gardés
         var meta = new MtMetadata { Schema = MtMetadata.CurrentSchema, TsvSha256 = new string('a', 64), PlayerCount = 60, P99 = 90, P95 = 80, P80 = 70, P50 = 60, P20 = 50,
                                     TiePolicy = MtMetadata.CurrentTiePolicy, GeneratedAtUtc = "2026-01-01T00:00:00.000Z", ModelVersion = "x", IsValid = true };
@@ -2207,6 +2649,8 @@ internal static class Program
         AttributsMasques();
         PotIndisponible();
         EffectifQuotidien(work);
+        SuiviJoueurs(work);
+        PostesEtRg(work);   // v254d
         CalendrierPhasesEssais();
         Check("v241e : fichiers de prépa : les noms de la fenêtre sont ceux du module ; absents nommés",
             CalendarPhases.PrepaRoles[0][0] == Phase10Rules.PackPreSeason1 && CalendarPhases.PrepaRoles[0][1] == Phase10Rules.PreSeason1

@@ -130,6 +130,7 @@ internal static class Phase10Apply
         LoadState();
         ResetTimeline();
         Phase10WeekRecords.ForgetEvidence("NOUVELLE_PARTIE");
+        Semaine.Oublier();   // v254
     }
 
     // Nouvelle session (ou partie non sauvegardée puis relancée) : on réapplique au lieu
@@ -244,6 +245,7 @@ internal static class Phase10Apply
         LoadState();
         SyncSession();
         _dispatch = false;
+        if (ColonneSettings.CareerPending(Environment.TickCount64)) return false;   // v254 : carrière de la partie pas encore sûre
         bool proof = false;
         string mode = "matches";
         try
@@ -327,8 +329,13 @@ internal static class Phase10Apply
                     break;
                 }
             }
+            Prepa[0] = Prepa[1] = Absent[0] = Absent[1] = "";
             ApplyCalendar();   // v240 : calendrier des programmes (sans phase, rien ne change)
             ApplyPrepa();   // v240 : prépa chaînée de l'équipe 1 (coupée par défaut)
+            for (int w = 0; w < 2; w++)   // v254 : « Cette semaine » (fenêtre de réglages)
+                Semaine.Poser("1", TeamId(), w, Mondays[w], Files[w], Matches[w],
+                    WeekMode[w].Length > 0 ? "calendrier:" + WeekMode[w] : Prepa[w].Length > 0 ? "prepa:" + Prepa[w] : Files[w].Length > 0 ? "matchs" : "aucun",
+                    Absent[w]);
             // Le conseil peut changer en cours de semaine (matchs ajoutés/reportés, lecteur
             // périmé corrigé). On compare son CONTENU, pas son horodatage : le conseiller
             // réécrit le fichier toutes les 60 frames avec la même date.
@@ -388,24 +395,46 @@ internal static class Phase10Apply
     // vérification, reprise) voie le même fichier. Les raisons sont journalisées une fois par semaine.
     private static readonly HashSet<string> PrepaLogged = new();
 
+    // v254b : sans date réglée à la main, la prépa se cale sur le premier match officiel (TrainingAdvisor.FirstOfficial) ;
+    // la date à la main prime toujours. Semi-pro : SEMI PRO PREPA pendant la prépa, puis SEMI PRO.
+    // v254f : semaine dont la trêve n'est pas encore lue : rien n'est envoyé pour elle (20 s au plus, voir PrepaTreve)
+    private static readonly bool[] TrevePending = new bool[2];
+
     private static void ApplyPrepa()
     {
-        if (_mode != "matches" || !ColonneSettings.Flag("prepa_chaine")) return;
+        TrevePending[0] = TrevePending[1] = false;
+        bool semiPro = _mode == "semipro";
+        if ((_mode != "matches" && !semiPro) || !ColonneSettings.Flag("prepa_chaine")) return;
         if (!DateTime.TryParseExact(ColonneSettings.Value("prepa_debut", ""), "yyyy-MM-dd", CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out var start)) return;
-        var weeks = "6";   // v240c : toujours 6 semaines (SEM 1, SEM 2, puis SEM 3-6 quatre fois)
+                DateTimeStyles.None, out var start)) start = DateTime.MinValue;
         bool guard = ColonneSettings.Value("prepa_garde", "0") == "1";   // v241e : éteinte par défaut (journal du 07/12 : elle refusait toutes les semaines de prépa, des matchs tombant le samedi ou le mardi)
+        var official = TrainingAdvisor.FirstOfficial;
+        bool auto = start == DateTime.MinValue && official != DateTime.MinValue;   // v254f : la trêve ne compte que pour l'automatique
+        var officialMonday = auto ? official.Date.AddDays(-(((int)official.DayOfWeek + 6) % 7)) : DateTime.MinValue;
+        if (auto) PrepaTreve.Begin(official);
         for (int w = 0; w < 2; w++)
         {
             if (Files[w].Length == 0 || Mondays[w] == DateTime.MinValue) continue;   // conseil non lu : rien à remplacer
             if (WeekMode[w].Length > 0) continue;   // une phase du calendrier l'emporte sur la prépa
-            var mode = Phase10Rules.PrepaMode(start, weeks, Mondays[w], Matches[w], guard, out var why);
+            var afterTreve = DateTime.MinValue;
+            if (auto && Mondays[w] < officialMonday)
+            {
+                afterTreve = Phase10Rules.AfterTreve(official, Mondays[w], PrepaTreve.Text, out bool unknown);
+                if (unknown)
+                {
+                    if (!PrepaTreve.GraceOver) { TrevePending[w] = true; continue; }
+                    if (PrepaLogged.Add(Mondays[w].ToString("yyyy-MM-dd") + "|trêve non lue"))
+                        Plugin.L.LogMessage("PREPA trêve : semaines pas encore lues après 20 s pour la semaine du " + Mondays[w].ToString("dd/MM/yyyy")
+                                            + " : la prépa est comptée sans elles (six semaines avant le premier officiel au plus).");
+                }
+            }
+            var mode = Phase10Rules.PrepaWeek(start, official, Mondays[w], Matches[w], guard, semiPro, out var why, afterTreve);
             var file = mode.Length > 0 ? Phase10Rules.FixedFile(mode) : "";
             if (file.Length > 0 && Phase10Rules.IsRefused(file)) { why += " ; programme refusé : " + file; file = ""; }
             // v241e : programme de prépa absent du dossier des programmes (journal du 07/12 : « PREPA SEM 3-6.fmf » demandé, jamais trouvé) : on le dit, le programme du style reste
-            if (file.Length > 0 && !Phase10Rules.Exists(file)) { why += " ; programme ABSENT du dossier des programmes : " + file + " (programme du style conservé)"; file = ""; }
-            if (file.Length > 0) Files[w] = file;
-            if (why.Length > 0 && why != "avant la prépa" && why != "prépa terminée"
+            if (file.Length > 0 && !Phase10Rules.Exists(file)) { why += " ; programme ABSENT du dossier des programmes : " + file + " (programme du style conservé)"; Absent[w] = file; file = ""; }
+            if (file.Length > 0) { Files[w] = file; Prepa[w] = mode; }
+            if (why.Length > 0 && why != "avant la prépa" && why != "prépa terminée" && !why.StartsWith("saison", StringComparison.Ordinal)
                 && PrepaLogged.Add(Mondays[w].ToString("yyyy-MM-dd") + "|" + why))
                 Plugin.L.LogMessage("PREPA CHAINEE " + Mondays[w].ToString("yyyy-MM-dd") + " : " + why + (file.Length > 0 ? " -> " + file : ""));
         }
@@ -414,6 +443,8 @@ internal static class Phase10Apply
     // v240 : calendrier des programmes. Programme du calendrier pour chacune des deux semaines ("" : aucune phase). Il l'emporte
     // sur le programme réglé et sur la prépa chaînée ; sans phase, rien ne change.
     private static readonly string[] WeekMode = { "", "" };
+    // v254 : pour « Cette semaine » : mode de prépa retenu et programme absent du dossier, par semaine
+    private static readonly string[] Prepa = { "", "" }, Absent = { "", "" };
 
     private static void ApplyCalendar()
     {
@@ -427,6 +458,7 @@ internal static class Phase10Apply
             var file = Phase10Rules.FixedFile(mode);
             if (file.Length > 0 && !Phase10Rules.Exists(file))   // v241e : programme absent du dossier : on le dit, le fichier du conseil reste
             {
+                Absent[w] = file;
                 if (PrepaLogged.Add(Mondays[w].ToString("yyyy-MM-dd") + "|cal|" + file))
                     Plugin.L.LogMessage("CALENDRIER semaine du " + Mondays[w].ToString("yyyy-MM-dd") + " : programme ABSENT du dossier des programmes : " + file + " (fichier du conseil conservé)");
                 continue;
@@ -453,7 +485,9 @@ internal static class Phase10Apply
 
     private static string TargetFile(int wi)
     {
-        var file = Phase10Rules.FixedFile(WeekMode[wi].Length > 0 ? WeekMode[wi] : _mode);   // v240 : la phase du calendrier d'abord
+        // v240 : la phase du calendrier d'abord ; v254b : puis la prépa (en semi-pro, le programme fixe SEMI PRO l'aurait masquée)
+        if (WeekMode[wi].Length == 0 && TrevePending[wi]) return "";   // v254f : trêve pas encore lue : on attend plutôt que de corriger ensuite
+        var file = Phase10Rules.FixedFile(WeekMode[wi].Length > 0 ? WeekMode[wi] : Prepa[wi].Length > 0 ? Prepa[wi] : _mode);
         if (file.Length > 0 && Phase10Rules.IsRefused(file)) return "";   // v238d : programme refusé, rien à appliquer
         return file.Length > 0 ? file : Files[wi];
     }
@@ -476,6 +510,7 @@ internal static class Phase10Apply
     private static void MarkStale(string reason)
     {
         Files[0] = Files[1] = ""; Matches[0] = Matches[1] = ""; WeekMode[0] = WeekMode[1] = "";
+        Prepa[0] = Prepa[1] = "";   // v254b : TargetFile la lit
         _targetFile = ""; _targetMatches = "";
         _frozen = false;
         if (reason == _staleReason) return;

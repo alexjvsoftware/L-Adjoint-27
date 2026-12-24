@@ -144,6 +144,11 @@ internal static class Theme
                 t.BackColor = Champ;
                 t.ForeColor = Texte;
                 break;
+            case MaskedTextBox date:   // v250 : champs de date (calendrier, prépa) : plus de blanc en thème sombre
+                date.BorderStyle = BorderStyle.FixedSingle;
+                date.BackColor = Champ;
+                date.ForeColor = Texte;
+                break;
             case ComboBox liste:
                 liste.FlatStyle = FlatStyle.Flat;
                 liste.BackColor = Champ;
@@ -156,6 +161,9 @@ internal static class Theme
                 break;
             case CaseTheme _:
                 c.ForeColor = Texte;
+                break;
+            case Label etat when "erreur".Equals(etat.Tag) || "reussite".Equals(etat.Tag) || "avert".Equals(etat.Tag) || "discret".Equals(etat.Tag):
+                etat.ForeColor = "erreur".Equals(etat.Tag) ? Erreur : "reussite".Equals(etat.Tag) ? Reussite : "avert".Equals(etat.Tag) ? Avert : Discret;
                 break;
             case Label note when "note".Equals(note.Tag) || "detail".Equals(note.Tag):
                 note.ForeColor = Discret;

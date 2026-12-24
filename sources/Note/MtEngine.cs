@@ -208,6 +208,63 @@ internal static class MtEngine
         return map[^1].Shown;
     }
 
+    // ---- v252 : NA de champ à chaque poste (POSTE+ et FORCE) -------------------------------------------------------
+    // Même formule que la note, poste par poste. La maîtrise du poste ne change pas la valeur : elle ne sert, dans la
+    // note, qu'à choisir parmi les postes les mieux maîtrisés. Ici chaque poste est calculé, et sa maîtrise est rendue à part.
+    public static readonly string[] FieldPositions = { "CB", "FB", "WB", "DM", "CM", "AM", "WM", "WG", "ST" };
+
+    // Valeurs lues d'un joueur de champ (attributs bornés 1 à 20, puis maîtrise 0 à 20 par poste de FieldPositions) ;
+    // null : gardien ou valeur manquante. Gardé en octets : 74 000 joueurs tiennent en quelques Mo.
+    public static byte[] ReadPositionInputs(Func<string, string> cell)
+    {
+        bool masked = false;
+        var data = new byte[MtTables.Codes.Length + FieldPositions.Length];
+        foreach (var (property, position) in Familiarities)
+        {
+            if (!TryRead(cell(property), out int level, ref masked)) return null;
+            if (property == GoalkeeperAbility) { if (level >= GoalkeeperThreshold) return null; continue; }
+            int at = MtTables.Codes.Length + Array.IndexOf(FieldPositions, position);
+            data[at] = (byte)Math.Max(data[at], Math.Max(0, Math.Min(20, level)));
+        }
+        for (int i = 0; i < MtTables.Codes.Length; i++)
+        {
+            if (!TryRead(cell(CodeToProperty[MtTables.Codes[i]]), out int v, ref masked)) return null;
+            data[i] = (byte)(v <= 0 ? 10 : Math.Min(v, 20));
+        }
+        return data;
+    }
+
+    // NA (dixièmes sur 20, comme na10) à chaque poste de FieldPositions ; 0 si le poste n'a pas de poids
+    public static int[] PositionNa10(byte[] inputs, bool ultime)
+    {
+        var levels = new int[MtTables.Codes.Length];
+        for (int i = 0; i < levels.Length; i++) levels[i] = inputs[i];
+        var tables = Curves(ultime);
+        var na = new int[FieldPositions.Length];
+        for (int p = 0; p < FieldPositions.Length; p++)
+            if (MtTables.Weights.TryGetValue(FieldPositions[p], out var w))
+                na[p] = (int)Math.Round(Math.Max(1.0, Math.Min(100.0, SolveNeutral(w, tables, levels) * 5.0)) * 2.0, MidpointRounding.AwayFromZero);
+        return na;
+    }
+
+    // v254d : note d'un joueur de champ à un poste choisi dans la fenêtre (« Harit en BU ») : même formule que la note,
+    // au poste donné, sans retenue pour un poste mal maîtrisé (décision retenue : marque « hors poste » dans la fenêtre
+    // seulement). null : gardien, valeur manquante ou poste sans poids.
+    public static (int MtRaw, int Note, double Level, int Na10)? AtPosition(byte[] inputs, bool ultime, string position)
+    {
+        if (inputs == null || position == null || !MtTables.Weights.TryGetValue(position, out var w)) return null;
+        var levels = new int[MtTables.Codes.Length];
+        for (int i = 0; i < levels.Length; i++) levels[i] = inputs[i];
+        double neu = SolveNeutral(w, Curves(ultime), levels);
+        double level = Math.Max(1.0, Math.Min(100.0, neu * 5.0));
+        int raw = Clamp((int)Math.Round(neu * 5.0));
+        return (raw, raw, level, (int)Math.Round(level * 2.0, MidpointRounding.AwayFromZero));
+    }
+
+    // Maîtrise (0 à 20) à chaque poste de FieldPositions
+    public static int[] PositionFamiliarity(byte[] inputs) =>
+        Enumerable.Range(0, FieldPositions.Length).Select(p => (int)inputs[MtTables.Codes.Length + p]).ToArray();
+
     private static double[][] Curves(bool ultime) => ultime ? UltimeCurves : MtTables.V1;
 
     private static readonly double[][] UltimeCurves =

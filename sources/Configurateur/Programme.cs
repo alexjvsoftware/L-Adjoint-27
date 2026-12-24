@@ -9,8 +9,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("L'Adjoint 27 — Réglages")]
 [assembly: AssemblyProduct("L'Adjoint 27")]
-[assembly: AssemblyVersion("2.24.0.0")]
-[assembly: AssemblyFileVersion("2.24.0.0")]
+[assembly: AssemblyVersion("2.27.6.0")]
+[assembly: AssemblyFileVersion("2.27.6.0")]
 
 namespace FM27Reglages;
 
@@ -28,8 +28,14 @@ internal static class Programme
         var config = Dossier.Trouver(Environment.GetEnvironmentVariable("FM27_CONFIG_DIR"),
             Path.GetDirectoryName(Application.ExecutablePath), Retenu("dossier.txt"), Steam());
         Langue.Choisir(Langue.Normaliser(Retenu("langue.txt"), CultureInfo.CurrentUICulture.TwoLetterISOLanguageName));
+        Langue.Touche = Reglages.ToucheDu(config);   // v254c : les textes nomment la touche du calcul choisie
         var fenetre = new Fenetre(config, c => Retenir("dossier.txt", c), Retenu("theme.txt"), t => Retenir("theme.txt", t),
                                   l => Retenir("langue.txt", l));
+        fenetre.AssistantVu = () => Retenu("assistant.txt").Length > 0;   // v254 : assistant du premier lancement, une fois
+        fenetre.AssistantFini = () => Retenir("assistant.txt", "1");
+        fenetre.MajActive = () => Retenu("maj.txt") != "0";   // v254 : mise à jour disponible, coupable
+        fenetre.RetenirMaj = v => Retenir("maj.txt", v ? "1" : "0");
+        fenetre.ChercherMaj = MiseAJour.Chercher;
         // Changer de langue ferme la fenêtre et ouvre la suivante, déjà construite
         for (; fenetre != null; fenetre = fenetre.Suivante) Application.Run(fenetre);
     }

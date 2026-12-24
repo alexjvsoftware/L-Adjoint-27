@@ -23,11 +23,15 @@
     <Compile Include="../Mission1/PreviewSettle.cs" />
     <Compile Include="../Note/NotesPublish.cs" />
     <Compile Include="../Note/RgEngine.cs" />
+    <Compile Include="../Note/PosteChoisi.cs" />
     <Compile Include="../Note/SquadRefresh.cs" />
     <Compile Include="../Note/NotesStore.cs" />
     <Compile Include="../Note/GameValue.cs" />
     <Compile Include="../Note/MtTables.g.cs" />
     <Compile Include="../Note/MtEngine.cs" />
+    <Compile Include="../Note/MmaxEngine.cs" />
+    <Compile Include="../Note/MmaxTables.g.cs" />
+    <Compile Include="../Note/Suivi.cs" />
     <Compile Include="../Shared/MtContract.cs" />
     <Compile Include="../Shared/MtRepository.cs" />
     <Compile Include="../Shared/NotesGate.cs" />
@@ -38,6 +42,9 @@
     <Compile Include="../Shared/Credits.cs" />
     <Compile Include="../Shared/CalendrierPhases.cs" />
     <Compile Include="../Shared/VacancesTouches.cs" />
+    <Compile Include="../Shared/ReglagesCarriere.cs" />
+    <Compile Include="../Shared/RgPostes.cs" />
+    <Compile Include="../Shared/PostesChoisis.cs" />
     <Compile Include="../Shared/Interrupteurs.cs" />
     <Compile Include="../MmaxGameHarness/Stubs.cs" />
   </ItemGroup>

@@ -157,8 +157,8 @@ internal static class NotesCheck
             Say((_witnesses.Count == 0
                     ? "NOTES_PARTIE : notes masquées, leur fichier ne porte pas l'identité des joueurs (calcul antérieur à cette version)."
                     : $"NOTES_PARTIE : notes masquées, elles ne sont pas celles de cette partie ({matched} joueurs témoins reconnus sur {_asked}, {answered} réponses).") +
-                (NoteAuto.KeepsNotes ? " Notes gardées de cette partie recherchées" + (NoteAuto.AutoEnabled ? ", sinon nouveau calcul automatique." : " ; F9 pour les recalculer.")
-                    : NoteAuto.AutoEnabled ? " Nouveau calcul automatique." : " F9 pour les recalculer."), true);
+                (NoteAuto.KeepsNotes ? " Notes gardées de cette partie recherchées" + (NoteAuto.AutoEnabled ? ", sinon nouveau calcul automatique." : " ; " + NoteAuto.CalcKeyName + " pour les recalculer.")
+                    : NoteAuto.AutoEnabled ? " Nouveau calcul automatique." : " " + NoteAuto.CalcKeyName + " pour les recalculer."), true);
     }
 
     private static void Say(string line, bool warning)

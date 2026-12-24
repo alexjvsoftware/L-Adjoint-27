@@ -364,6 +364,10 @@ internal static partial class NoteAuto
     // F9 (lancer ou arrêter le calcul à la main) : activée par défaut, touche_f9=0 pour la rendre au jeu
     private static bool _f9 = true;
     public static bool F9Enabled { get { if (!_loaded) LoadConfig(); return _f9; } }
+    // v254c : touche du calcul au choix (F9 par défaut) : un autre mod peut déjà se servir de F9 (Discord, 24/12)
+    internal static readonly string[] CalcKeys = { "F5", "F6", "F7", "F8", "F9" };   // F10, F11 : déjà au module ; F12 : vacances (Ctrl+F12)
+    private static string _calcKey = "F9";
+    public static string CalcKeyName { get { if (!_loaded) LoadConfig(); return _calcKey; } }
 
     // Carrière reconnue (entraîneur / équipe) : celle des dernières notes, celle de la lecture en cours,
     // et celle affichée par le jeu (retenue seulement après être restée stable)
@@ -397,6 +401,8 @@ attente=15
 garder=12
 # touche_f9=1 : F9 lance ou arrête le calcul. 0 : laisse F9 au jeu.
 touche_f9=1
+# touche_calcul : la touche du calcul (F5, F6, F7, F8 ou F9), si un autre mod se sert déjà de F9.
+touche_calcul=F9
 # touche_f11=1 : F11 ajoute nos colonnes au tableau affiché. 0 : laisse F11 au jeu.
 touche_f11=1
 # touches_dev=1 : réactive les touches de développement (F2, F3, F5–F8, F10, Maj+F11 et Ctrl+F11).
@@ -494,7 +500,7 @@ gk_profile=matchlab
 
     private static string Summary() => _auto
         ? $"ACTIF, {Rythme.Libelle(_period)}, le {DayNames[(int)_day]} (date du jeu)"
-        : "désactivé (F9 seulement)";
+        : "désactivé (" + _calcKey + " seulement)";
 
     // Un réglage absent reprend sa valeur par défaut
     private static void ReadSettings(string[] lines)
@@ -521,6 +527,7 @@ gk_profile=matchlab
                 case "touches_dev": _devKeys = v is "1" or "oui" or "true"; break;
                 case "diagnostics": _diagnostics = v is "1" or "oui" or "true"; break;
                 case "touche_f9": _f9 = v is "1" or "oui" or "true"; break;
+                case "touche_calcul": _calcKey = Array.IndexOf(CalcKeys, v.ToUpperInvariant()) >= 0 ? v.ToUpperInvariant() : "F9"; break;
                 case "touche_f11": _f11 = v is "1" or "oui" or "true"; break;
                 case "calcul_jeu": _calculJeu = v is "1" or "2" or "oui" or "true"; _afficheJeu = v == "2"; break;
                 case "notes_read_only": _notesReadOnly = v is "1" or "oui" or "true"; break;

@@ -24,7 +24,18 @@ internal static class NotesPublish
     // Na10 et Pot10 : NA et POT en dixièmes (141 = 14,1), tirés des valeurs non arrondies.
     // Uid : UniqueId du joueur à ce rang, relu dans le jeu avant tout affichage (NotesGate)
     // Cond (v240) : condition en % du joueur de l'effectif ; colonne « cond » écrite seulement si au moins une ligne en porte une
-    public readonly record struct Line(int Index, int Note, int? Mmax, int Rg, int MtRaw, int? Na10 = null, int? Pot10 = null, string Uid = null, int? Cond = null);
+    // Gk (v251) : gardien ; colonne « gardien » écrite seulement si au moins une ligne le dit. Depuis que les gardiens de
+    // 22 ans et plus ont un POT, un MMAX vide ne suffit plus à reconnaître un gardien (voir MtRepository).
+    public readonly record struct Line(int Index, int Note, int? Mmax, int Rg, int MtRaw, int? Na10 = null, int? Pot10 = null, string Uid = null, int? Cond = null,
+                                       bool? Gk = null);
+
+    // Ceiling et POT (dixièmes) d'un gardien, ou (null, null) sous 22 ans ou si l'âge, la CA ou la PA manque
+    public static (int? Mmax, int? Pot10) KeeperValues(double? pot, int note)
+    {
+        if (pot == null) return (null, null);
+        return (Math.Max(note, (int)Math.Round(pot.Value, MidpointRounding.AwayFromZero)),
+                (int)Math.Round(pot.Value * 2.0, MidpointRounding.AwayFromZero));
+    }
 
     private static string Variant(bool ultime) => ultime ? "fm27_notes.ultime.tsv" : "fm27_notes.v1.tsv";
 
@@ -79,8 +90,8 @@ internal static class NotesPublish
     public static byte[] BuildTsv(IEnumerable<Line> lines)
     {
         var all = lines as IReadOnlyCollection<Line> ?? lines.ToList();
-        bool cond = all.Any(l => l.Cond.HasValue);
-        var text = new StringBuilder("index\tnote\tmmax_p90\trg\tmt_raw\tna10\tpot10\tuid" + (cond ? "\tcond" : "") + "\n");
+        bool cond = all.Any(l => l.Cond.HasValue), gk = all.Any(l => l.Gk.HasValue);
+        var text = new StringBuilder("index\tnote\tmmax_p90\trg\tmt_raw\tna10\tpot10\tuid" + (cond ? "\tcond" : "") + (gk ? "\t" + MtContract.Goalkeeper : "") + "\n");
         foreach (var l in all.OrderBy(l => l.Index))
             text.Append(l.Index.ToString(CultureInfo.InvariantCulture)).Append('\t')
                 .Append(l.Note.ToString(CultureInfo.InvariantCulture)).Append('\t')
@@ -89,7 +100,8 @@ internal static class NotesPublish
                 .Append(l.MtRaw.ToString(CultureInfo.InvariantCulture)).Append('\t')
                 .Append(l.Na10?.ToString(CultureInfo.InvariantCulture)).Append('\t')
                 .Append(l.Pot10?.ToString(CultureInfo.InvariantCulture)).Append('\t')
-                .Append(l.Uid).Append(cond ? "\t" + l.Cond?.ToString(CultureInfo.InvariantCulture) : "").Append('\n');
+                .Append(l.Uid).Append(cond ? "\t" + l.Cond?.ToString(CultureInfo.InvariantCulture) : "")
+                .Append(gk ? (l.Gk == true ? "\t1" : "\t0") : "").Append('\n');
         return new UTF8Encoding(false).GetBytes(text.ToString());
     }
 

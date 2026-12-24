@@ -85,8 +85,12 @@ internal static class SquadMerge
     // updateNotes faux : rien n'est changé dans les notes (seule la condition est ajoutée aux lignes publiées).
     // updatePot faux : le MMAX et le POT des lignes relues ne sont pas touchés (coût en capacité actuelle inconnu).
     // condition : index du joueur -> condition (0 à 100) ; absent pour les autres joueurs.
+    // v254d : chosen : joueurs du club placés à un autre poste (identifiant -> valeurs à ce poste), déjà filtrés par
+    // l'appelant (réglage en cours, joueur toujours au club). Leur RG suit le poste choisi, classés à part (ils restent
+    // comptés à leur meilleur poste) ; chosenNote vrai : note, NA et POT publiés à ce poste aussi.
     internal static Result Apply(GameTable table, IReadOnlyList<SquadUpdate> updates, bool updateNotes, bool updatePot,
-                                 IReadOnlyDictionary<int, int> condition, int[] rgThresholds)
+                                 IReadOnlyDictionary<int, int> condition, int[] rgThresholds,
+                                 IReadOnlyDictionary<string, FM27Explorer.PosteCalcule> chosen = null, bool chosenNote = true)
     {
         int updated = 0, skipped = 0;
         if (updateNotes)
@@ -116,10 +120,18 @@ internal static class SquadMerge
                 }
                 updated++;
             }
-        var players = new List<(string Division, string Family, int Note)>(table.Rows.Count);
-        foreach (var r in table.Rows)
-            players.Add((GameTable.PoolOf(r), r[GameTable.Family], ParseInt(r[GameTable.Note]) ?? 0));
-        var ranks = RgEngine.Compute(players, rgThresholds);
+        var players = new List<(string Division, string Position, int Note)>(table.Rows.Count);
+        var moved = new FM27Explorer.PosteCalcule[table.Rows.Count];
+        var rankedAt = new (string Position, int Note)?[table.Rows.Count];
+        for (int i = 0; i < table.Rows.Count; i++)
+        {
+            var r = table.Rows[i];
+            // Poste choisi devenu son meilleur poste : plus rien à changer, ses valeurs fraîches comptent (v254d)
+            if (chosen != null && r[GameTable.Gk] != "1" && chosen.TryGetValue(r[GameTable.Uid], out var m) && m.Position != r[GameTable.Position])
+            { moved[i] = m; rankedAt[i] = (m.Position, m.Note); }
+            players.Add((GameTable.PoolOf(r), r[GameTable.Position], ParseInt(r[GameTable.Note]) ?? 0));
+        }
+        var ranks = RgEngine.Compute(players, rgThresholds, rankedAt);
         var lines = new List<NotesPublish.Line>(table.Rows.Count);
         for (int i = 0; i < table.Rows.Count; i++)
         {
@@ -127,10 +139,14 @@ internal static class SquadMerge
             if (updateNotes) r[GameTable.Rg] = Text(ranks[i]);
             int index = int.Parse(r[GameTable.Index], CultureInfo.InvariantCulture);
             int? cond = condition != null && condition.TryGetValue(index, out var c) ? c : null;
-            lines.Add(new NotesPublish.Line(index, ParseInt(r[GameTable.Note]) ?? 0, ParseInt(r[GameTable.Mmax]),
-                                            updateNotes ? ranks[i] : ParseInt(r[GameTable.Rg]) ?? ranks[i],
-                                            ParseInt(r[GameTable.MtRaw]) ?? 0, ParseInt(r[GameTable.Na10]), ParseInt(r[GameTable.Pot10]),
-                                            r[GameTable.Uid], cond));
+            int rank = updateNotes ? ranks[i] : ParseInt(r[GameTable.Rg]) ?? ranks[i];
+            var m = moved[i];
+            if (m != null && chosenNote)
+                lines.Add(new NotesPublish.Line(index, m.Note, m.Mmax, rank, m.MtRaw, m.Na10, m.Pot10, r[GameTable.Uid], cond, Gk: false));
+            else
+                lines.Add(new NotesPublish.Line(index, ParseInt(r[GameTable.Note]) ?? 0, ParseInt(r[GameTable.Mmax]), rank,
+                                                ParseInt(r[GameTable.MtRaw]) ?? 0, ParseInt(r[GameTable.Na10]), ParseInt(r[GameTable.Pot10]),
+                                                r[GameTable.Uid], cond, Gk: r[GameTable.Gk] == "1"));
         }
         return new Result(lines, updated, skipped, ranks);
     }

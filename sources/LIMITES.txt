@@ -1,4 +1,4 @@
-L'Adjoint 27 - limites connues (v249, 19/12/2026)
+L'Adjoint 27 - limites connues (v254, 24/12/2026)
 =======================================================
 
 Notes
@@ -15,11 +15,24 @@ Notes
    et le POT reste vide. NA, GEN et RG fonctionnent dans les deux cas.
    (POT and MMAX only show in a career created with the game's built-in editor option enabled. It is free, not
    the paid add-on. Without it POT stays empty; the other ratings work either way.)
- - Les gardiens n'ont pas de MMAX ni de POT.
+ - Les gardiens n'ont pas de MMAX. Depuis la v251, leur POT est donné à partir de 22 ans, par une table propre aux
+   gardiens ; en dessous de 22 ans, il reste vide.
  - Le POT annonce le niveau que le joueur ne dépassera pas, 9 fois sur 10, au sommet de sa carrière. Environ
    1 joueur sur 10 le dépasse quand même (temps de jeu, blessures, part de hasard du jeu). Pour les moins de
    23 ans, il est calé sur un monde où l'ordinateur gère tous les clubs, suivi sur 10 ans : sur 2-3 saisons, il
    paraît donc généreux. (POT is the peak a player will not pass 9 times out of 10; about 1 in 10 still does.)
+ - RG (depuis la v254) : chaque joueur est classé parmi les joueurs de son championnat qui ont le même meilleur
+   poste. Un poste qui compte moins de 30 joueurs est comparé avec ses voisins, puis avec tous les joueurs de côté,
+   puis avec tout le championnat. Environ 15 à 20 % des lettres changent par rapport à la v249. Les notes gardées
+   d'une autre partie montrent l'ancien RG jusqu'à son prochain calcul complet.
+ - Page « Seuils RG » : seuils et niveau par poste du seul championnat de votre équipe 1. Le RG d'un joueur de
+   l'équipe B, d'un jeune ou d'un autre championnat ne se compare pas à ce tableau : comparez sa NA.
+ - Joueur du club placé à un autre poste (page « Seuils RG ») : joueurs de champ seulement, pas d'échange avec le
+   poste de gardien. La liste apparaît après le premier calcul complet. Le changement compte à la relecture
+   quotidienne pour l'équipe 1, au calcul complet suivant pour les autres.
+ - Suivi des joueurs (depuis la v252) : après chaque calcul complet réussi, un relevé est écrit au plus une fois
+   par mois de jeu dans BepInEx\config\fm27_suivi (environ 0,6 Mo compressé par relevé, soit 7 Mo environ par
+   saison et par partie). Seule la page « Force des équipes » s'en sert pour l'instant.
  - Une autre sauvegarde du même monde, avec les mêmes joueurs aux mêmes rangs, passe le contrôle des notes :
    ses notes restent montrées jusqu'au calcul suivant.
  - Les notes de douze parties au plus sont gardées (BepInEx/config/fm27_notes_parties). Au retour sur une partie,
@@ -33,8 +46,8 @@ Vue tactique
    « Afficher » décochée au lancement du jeu : la recocher prend effet au lancement suivant.
 
 Fenêtre de réglages et console
- - La fenêtre de réglages existe en français et en anglais ; elle a été refaite en v242 (navigation à gauche,
-   recherche, thèmes clair et sombre). Les journaux restent en français ; les programmes d'entraînement gardent
+ - La fenêtre de réglages existe en français et en anglais ; sa présentation a été refaite en v253 (pages à
+   gauche, recherche, thèmes clair et sombre). Les journaux restent en français ; les programmes d'entraînement gardent
    leurs noms. Les titres de colonnes CUR / OVR / RNK et leurs infobulles anglaises (réglage « Titres des
    colonnes ») n'ont pas été vus dans un jeu en anglais.
  - Le mod n'a été essayé qu'avec le jeu réglé en français : le contrôle des semaines d'entraînement reconnaît
@@ -47,10 +60,21 @@ Fenêtre de réglages et console
  - Sans console, rien ne montre l'avancement quand BepInEx prépare le jeu (juste après une mise à jour du jeu, par
    exemple) : le lancement peut sembler long. Le journal BepInEx\LogOutput.log reste écrit.
  - Si BepInEx lui-même échoue à charger les modules, il rouvre la console pour montrer l'erreur.
+ - Mise à jour disponible (depuis la v254) : à chaque ouverture, la fenêtre de réglages fait une seule demande
+   anonyme à GitHub pour lire la liste publique des versions du dépôt. Rien d'autre n'est envoyé, rien n'est
+   téléchargé ni installé tout seul : si une version plus récente existe, un lien vers sa page apparaît. À couper
+   dans la page « État et touches » (« Chercher une nouvelle version à l'ouverture »). Le jeu, lui, ne se
+   connecte jamais. Sans Internet, rien ne s'affiche.
+ - Assistant du premier lancement : montré une seule fois, et seulement sur une installation neuve. Rien n'est
+   enregistré avant « Appliquer ».
+ - « Copier le rapport pour l'aide » (page « État et touches ») : votre nom de compte Windows, vos chemins et vos
+   adresses sont masqués, mais relisez le rapport avant de le coller quelque part. Rien n'est envoyé par le mod.
+ - Touche du calcul : F9 par défaut, au choix de F5 à F9 ; Maj et Ctrl suivent la touche choisie. Une touche déjà
+   prise par les vacances par touches est refusée.
 
 Programmes fournis
  - Les programmes DEV 01 et DEV 03 ne sont pas fournis (en attente d'une correction de leur auteur). Avec le style
-   Dev Meta, ces deux semaines-types n'ont donc pas leur programme DEV : ce cas n'a pas été essayé en jeu.
+   Progression + victoire, ces deux semaines-types n'ont donc pas leur programme DEV : ce cas n'a pas été essayé en jeu.
  - Le jeu garde le nom écrit dans un programme, pas le nom du fichier : ceux du paquet portent le bon nom.
    Si vous renommez un fichier à la main, le mod peut ne plus le retrouver.
 
@@ -77,15 +101,28 @@ Vacances par touches (éteintes par défaut)
  - Le message à l'écran suit le réglage « Titres des colonnes » (français ou anglais). Relevé :
    BepInEx\config\VACANCES.txt.
 
-Calendrier et prépa chaînée
+Calendrier et pré-saison
  - Le calendrier (onglet Calendrier) impose un programme à une équipe entre deux dates du jeu ; il l'emporte sur
-   la prépa chaînée. Les programmes cités doivent exister dans Documents\Sports Interactive\Football Manager 27\schedules
+   la pré-saison. Les programmes cités doivent exister dans Documents\Sports Interactive\Football Manager 27\schedules
    (ou dans le même chemin sous votre dossier utilisateur si Windows bloque Documents) : la fenêtre signale ceux qui manquent.
- - Prépa chaînée : six semaines (SEM 1, SEM 2, puis SEM 3-6 quatre fois), début à régler à la main, pas de détection
-   automatique ; si la fatigue est forte, repoussez le début d'une semaine. La « garde » (garder le programme du style
-   si un match tombe un jour non prévu par la prépa) est éteinte par défaut.
+ - Pré-saison automatique (depuis la v254, équipe 1 seulement) : calée sur le premier match officiel lu dans le
+   jeu (le jeu dit lui-même quels matchs sont des amicaux). Elle commence à la première semaine qui n'est pas une
+   trêve de l'effectif, au plus six semaines avant ce match : six semaines = SEM 1, SEM 2, puis SEM 3-6 ; cinq =
+   SEM 2 sautée ; quatre ou moins = SEM 3-6 seulement. Si la trêve n'est pas lue dans les 20 secondes, le compte
+   se fait sans elle (six semaines avant le match). Essayée en jeu sur une seule carrière.
+ - Une date de début tapée à la main l'emporte toujours sur la pré-saison automatique. Une date trop ancienne ne
+   fait rien, mais bloque l'automatique : la fenêtre le dit en rouge. Effacez-la pour revenir à l'automatique.
+ - La fatigue n'est pas prise en compte : si elle est forte, repoussez le début d'une semaine (date à la main).
+   La « garde » (garder le programme du style si un match tombe un jour non prévu par la prépa) est éteinte par
+   défaut.
 
 Entraînement automatique
+ - Réglages d'entraînement par carrière (depuis la v254) : chaque carrière garde les siens
+   (BepInEx\config\fm27_carrieres). Après le chargement d'une partie, le module attend de reconnaître la carrière
+   (12 à 90 secondes) avant de poser un programme. Une carrière sans réglages propres prend les derniers appliqués.
+ - Vos programmes personnels (PREP, SEMI PRO…) sont confirmés en lisant le nom du programme posé sur la semaine
+   dans le calendrier du jeu (depuis la v254). Si le jeu ne donne pas ce nom, la semaine reste « Posé, sans preuve ».
+ - Page Entraînement, « Cette semaine » : en direct pendant la partie ; jeu fermé, le dernier état connu.
  - Équipes de jeunes, semaine avec match à l'extérieur sans séance de préparation : le mod ne peut pas vérifier
    que son programme a bien été appliqué. Il l'écrit « non vérifiable » dans son journal.
  - La même situation sans déplacement (match à domicile) peut encore être signalée « à vérifier » à tort.

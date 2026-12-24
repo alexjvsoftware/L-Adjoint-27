@@ -220,7 +220,7 @@ internal static partial class Extract
         NoteAuto.CaptureStartCareer();
         Active = true;
         Plugin.L.LogMessage($"F9 : extraction complète DÉMARRÉE{(auto ? " (automatique)" : "")} (≈ 2 à 3 min). Le jeu reste utilisable ; " +
-                            "garde un écran avec des joueurs si possible. F9 pour arrêter.");
+                            "garde un écran avec des joueurs si possible. " + NoteAuto.CalcKeyName + " pour arrêter.");
         return true;
     }
 

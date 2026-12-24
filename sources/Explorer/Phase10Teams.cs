@@ -112,7 +112,7 @@ internal static class Phase10Teams
 
     private static string Config(string key, string fallback) => ColonneSettings.Value(key, fallback);
 
-    private static bool ApplyEnabled() => Config("phase10_apply", "0") == "1";
+    private static bool ApplyEnabled() => Config("phase10_apply", "0") == "1" && !ColonneSettings.CareerPending(Environment.TickCount64);   // v254
 
     // Programme voulu pour une semaine. Les matchs viennent du calendrier d'entraînement de CETTE
     // équipe et de sa liste de matchs réunis (amicaux et reports compris), jamais de l'équipe 1.
@@ -404,7 +404,15 @@ internal static class Phase10Teams
                            (category == Phase10Rules.Category.Second ? "équipe 2" : "jeunes") + " mode=" + mode);
             }
             s.Team = team;
-            if (mode == "off") { if (s.File.Length > 0) Idle(s); s.Mode = mode; continue; }
+            if (mode == "off")
+            {
+                if (s.File.Length > 0) Idle(s);
+                s.Mode = mode;
+                var cat = category == Phase10Rules.Category.Youth ? "jeunes" : "2";   // v254 : « Cette semaine »
+                Semaine.Poser(cat, team.Id, 0, DateTime.MinValue, "", "", "off");
+                Semaine.Poser(cat, team.Id, 1, DateTime.MinValue, "", "", "off");
+                continue;
+            }
             try { VerifyTick(s); }
             catch (Exception e) { Log(s, "ERREUR_VERIFY " + e.GetType().Name + " " + e.Message); }
             try { Step(s, mode, ref looked); }
@@ -483,6 +491,8 @@ internal static class Phase10Teams
                 if (weekMode == "matches" && plan.File.Length > 0)   // v241c : style (Dev Meta ou Belle fiche) de la phase
                     plan.File = Phase10Calendar.Restyle(Phase10Rules.CategoryOf(s.Team.Type) == Phase10Rules.Category.Youth ? "jeunes" : "2", mon.AddDays(7 * w), plan.File);
                 s.Plan[w] = plan;
+                Semaine.Poser(Phase10Rules.CategoryOf(s.Team.Type) == Phase10Rules.Category.Youth ? "jeunes" : "2", s.Team.Id, w,   // v254
+                    mon.AddDays(7 * w), plan.File, plan.Matches, weekMode == "matches" ? (plan.File.Length > 0 ? "matchs" : "aucun") : "mode:" + weekMode);
                 var text = "M=" + plan.Matches + " -> " + (plan.File.Length == 0 ? "rien" : plan.File) + " | " + plan.Why;
                 if (plan.Known && text != s.Logged[w])
                 {
@@ -606,6 +616,7 @@ internal static class Phase10Teams
             {
                 s.Missing = s.File;
                 Log(s, "PROGRAMME_ABSENT : ni dans les programmes personnalisés ni dans le dossier schedules");
+                Semaine.Manquant(s.Team.Id, s.File);   // v254
             }
             return;
         }

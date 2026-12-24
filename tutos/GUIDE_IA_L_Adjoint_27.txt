@@ -1,5 +1,5 @@
 GUIDE COMPLET DE « L'ADJOINT 27 » POUR UNE INTELLIGENCE ARTIFICIELLE
-Version d'essai v249 - Football Manager 27 versions 27.1.1 et 27.2.0 - Windows
+Version d'essai v254 - Football Manager 27 version 27.2.0 - Windows
 ====================================================================
 
 COMMENT S'EN SERVIR (utilisateur)
@@ -49,9 +49,10 @@ Mod non officiel, sans lien avec Sports Interactive ni SEGA. Il fonctionne avec 
 Il apporte :
  a) des notes de joueurs calculées dans le jeu (niveau actuel, potentiel, rang dans le championnat) ;
  b) leur affichage : colonnes dans les tableaux, aperçu au survol, pastilles sur la fiche, vue tactique ;
- c) un entraînement automatique facultatif (désactivé à l'installation) ;
+ c) un entraînement automatique facultatif (éteint tant qu'il n'est pas coché ; les trois questions du premier
+    lancement de la fenêtre de réglages proposent de l'activer, case cochée d'office) ;
  d) une fenêtre de réglages séparée.
-Essayé seulement sur Football Manager 27 versions 27.1.1 et 27.2.0, sous Windows, jeu en français. La version d'essai n'a pas encore été
+Essayé seulement sur Football Manager 27 version 27.2.0, sous Windows, jeu en français. La version d'essai n'a pas encore été
 essayée sur une installation Steam ou Epic neuve. Le contrat de licence du jeu limite la modification : un mod
 s'installe aux risques de l'utilisateur.
 
@@ -85,6 +86,12 @@ Principaux fichiers dans <JEU>\BepInEx\config :
   fm27_notes.tsv, fm27_notes.meta.json   notes calculées (écrits par le mod)
   fm27_notes_parties\          notes gardées pour 12 parties au plus
   fm27_notes_etat.txt, PHASE10_*         fichiers d'état (écrits par le mod)
+  fm27_carrieres\              réglages d'entraînement propres à chaque carrière (v254, écrits par la fenêtre) ;
+                               <carrière>.postes.txt : joueurs du club placés à un autre poste (page Seuils RG)
+  fm27_semaine.txt             « Cette semaine » : programme posé pour chaque équipe (écrit par le mod)
+  fm27_suivi\                  suivi des joueurs par carrière : relevés mensuels, force des équipes (écrit par le mod)
+  fm27_postes_choisis.tsv      notes des joueurs placés à un autre poste (écrit par le mod)
+La fenêtre de réglages garde ses préférences (thème, langue, mise à jour, assistant vu) dans %APPDATA%\Adjoint27.
 Certains fichiers n'apparaissent qu'après un premier lancement, un premier calcul ou un premier réglage.
 
 ====================================================================
@@ -103,7 +110,13 @@ Retirer : jeu fermé, Retirer.cmd (les sauvegardes ne sont pas touchées ; régl
 programmes ajoutés sont retirés sauf ceux modifiés). « Retirer.cmd -Tout » (depuis une invite de commandes
 ouverte dans le dossier du paquet) enlève aussi réglages et notes.
 Mettre à jour le mod : jeu fermé, lancer le nouvel installateur (ou relancer Installer.cmd de la nouvelle
-archive). Réglages et notes sont gardés.
+archive). Réglages et notes sont gardés. Depuis la v254, la fenêtre de réglages signale une version plus récente
+par un lien « Nouvelle version … : télécharger » en haut (une seule demande anonyme à GitHub, à l'ouverture de la
+fenêtre ; rien n'est téléchargé ni installé tout seul ; à couper dans État et touches > Mises à jour).
+Premier lancement de la fenêtre sur une installation neuve : trois questions (club professionnel ou
+semi-professionnel, deuxième équipe ou non, langue du jeu) et une case « Activer l'entraînement automatique »
+(cochée d'office) préparent les réglages ; « Passer » est possible et rien
+n'est écrit avant « Appliquer ».
 Après une mise à jour du jeu : le chargeur refait sa préparation (lancement long, sans rien à l'écran si la
 fenêtre noire est masquée) ; le mod peut ne plus fonctionner sur la nouvelle version du jeu.
 
@@ -112,22 +125,28 @@ fenêtre noire est masquée) ; le mod peut ne plus fonctionner sur la nouvelle v
 ====================================================================
 NA   niveau actuel, sur 20, avec une décimale.
 GEN  le même niveau sur une échelle de 1 à 99 (conversion de la section 10).
-POT  potentiel, sur la même échelle que la vue choisie. Les gardiens n'en ont pas. Dans les réglages et les
-     fichiers, il s'appelle aussi MMAX (champ « mmax_p90 »).
+POT  potentiel, sur la même échelle que la vue choisie. Dans les réglages et les fichiers, il s'appelle aussi
+     MMAX (champ « mmax_p90 »). Gardiens (v251) : POT à partir de 22 ans seulement, par une table propre aux
+     gardiens ; en dessous de 22 ans, vide ; pas de MMAX.
      Sens (v248) : le niveau que le joueur ne dépassera pas, 9 fois sur 10, au sommet de sa carrière, selon son
      âge et son potentiel restant (potentiel enregistré par le jeu moins capacité actuelle). Jamais sous le NA.
      Environ 1 joueur sur 10 le dépasse quand même (temps de jeu, blessures, hasard du jeu) : c'est voulu, ce
      n'est pas un défaut. Pour les moins de 23 ans, il vise le sommet (5 à 10 ans plus tard) : sur 2 ou 3
      saisons il paraît généreux. Au-delà de 30 ans, POT = NA le plus souvent.
-RG   rang de S à E : niveau du joueur comparé à ceux de son championnat.
-     - Comparaison aux joueurs du même poste naturel s'ils sont au moins 30, sinon à tout le championnat.
-       Un joueur à plusieurs postes naturels est classé dans un groupe « autres ».
+RG   rang de S à E : niveau du joueur comparé aux joueurs de son championnat qui ont le même meilleur poste
+     (règle de la v254 ; environ 15 à 20 % des lettres changent par rapport à la v249).
+     - Un poste qui compte au moins 30 joueurs dans le championnat est comparé seul ; sinon avec ses voisins
+       (MO (D/G) + M (D/G) ; AL + D (D/G) ; MO (C) + M (C) + MD), puis avec tous les joueurs de côté, puis avec
+       tout le championnat. BU, DC et GB : seuls, sinon tout le championnat.
+     - Un joueur du club placé à un autre poste (page Seuils RG) est classé parmi les joueurs de ce poste, sans
+       entrer dans leur groupe : le RG des autres ne change pas.
      - Les équipes de jeunes sont classées à part de l'équipe première.
      - Seuils d'origine, en centiles : S 95 et plus, A 85, B 60, C 35, D 15, E en dessous.
 
 Quand le calcul se fait :
- - touche F9 (lance ou arrête) ; Maj+F9 relit tout de suite le championnat (relecture de l'effectif activée) ;
-   Ctrl+F9 relit tout de suite la condition (colonne COND), même pendant un calcul complet ;
+ - touche F9 (lance ou arrête ; depuis la v254, touche au choix de F5 à F9, clé touche_calcul, Maj et Ctrl la
+   suivent ; ci-dessous « F9 » désigne la touche choisie) ; Maj+F9 relit tout de suite le championnat (relecture
+   de l'effectif activée) ; Ctrl+F9 relit tout de suite la condition (colonne COND), même pendant un calcul complet ;
  - si le calcul automatique est activé : au premier lancement, puis au rythme choisi (jour de la semaine, date du
    jeu), quand on charge une autre carrière ou une date plus ancienne.
 Il attend que la date du jeu soit stable pendant quelques secondes. Il dure plusieurs minutes (environ 6 à 11
@@ -173,59 +192,83 @@ Limites à connaître :
 ====================================================================
 7. LA FENÊTRE DE RÉGLAGES
 ====================================================================
-Le jeu doit avoir été lancé au moins une fois avec le mod. Depuis la v242, la fenêtre a une colonne de pages à gauche
-(Entraînement, Calendrier, Notes, Colonnes et pastilles, Vue tactique, Couleurs, État et touches, Crédits) ; chaque
-réglage est dans une carte, ses notes longues se déplient avec « Plus de détails ». En haut à droite : une recherche
-(accents et majuscules ignorés ; les réglages trouvés sont surlignés, un compteur marque les pages concernées,
-Échap la vide). En bas à gauche : « Tout est appliqué » (vert) ou « N changements à appliquer » (orange) : rien n'est
-écrit avant « Appliquer ». Aussi : « Dossier du jeu » (« Changer… »), « Thème » (Comme Windows, Clair, Sombre),
-« Langue / Language ». En bas : « Appliquer » (enregistre), « Valeurs recommandées » (affichage, calcul et touches
-d'origine ; entraînement et couleurs inchangés ; puis « Appliquer »), « Ouvrir le dossier », « Fermer ».
-Un jeu ouvert prend les changements en compte en quelques secondes. La fenêtre garde une copie .bak des fichiers
-qu'elle écrit.
+Le jeu doit avoir été lancé au moins une fois avec le mod. Présentation refaite en v253 : en haut, le logo, l'état
+« Football Manager 27 trouvé » avec « Changer » (dossier du jeu), le lien « Nouvelle version » s'il y en a une, et la
+recherche (accents et majuscules ignorés ; les réglages trouvés sont surlignés, un compteur marque les pages
+concernées, Échap la vide). À gauche, les pages : Entraînement, Calendrier, Notes, Seuils RG, Affichage dans le jeu,
+Couleurs, Force des équipes, État et touches, Crédits ; dessous, « Thème » (Comme Windows, Clair, Sombre) et
+« Langue / Language ». En bas : « Tout est appliqué » (vert) ou le nombre de changements à appliquer, puis « Fermer »
+et « Appliquer » : rien n'est écrit avant « Appliquer ». Un jeu ouvert prend les changements en compte en quelques
+secondes. La fenêtre garde une copie .bak des fichiers qu'elle écrit.
 
 Page Entraînement
-  « Entraînement automatique activé (décochez en fin de saison) »
+  « Entraînement automatique » (pensez à le couper en fin de saison). Depuis la v254, les réglages d'entraînement
+  sont ceux de la carrière chargée dans le jeu (son nom est affiché) : chaque carrière garde les siens.
+  « Cette semaine » : pour chaque équipe, le programme de la semaine en cours et de la suivante, pourquoi (style,
+  pré-saison, réglage…) et l'état (« Vérifié », « Posé, sans preuve »…), en direct ; jeu fermé, le dernier état connu.
   « Programme de chaque équipe » : « Équipe 1 » et « Équipe 2 (B / réserve) » : Match (suit les matchs), Physique,
   Semi-pro : saison, Semi-pro : préparation, Pré-saison : semaine 1 / semaine 2 / semaines 3 à 6, Désactivé.
   « Jeunes (U18 à U23) » : Jeunes, Jeunes : mon programme (fichier MON YOUTH à créer dans le jeu), Physique,
   Semi-pro, Pré-saison, Désactivé.
-  « Style des semaines de match » : Belle fiche (Meta + Efficacité) ou Dev Meta (Full Dev v2), choix séparé pour
-  l'équipe 1 et pour « Équipe 2 et jeunes ». Ne concerne que les équipes sur Match.
-  « Prépa chaînée (équipe 1) » : case, « Début (JJ/MM/AAAA) », « Garde » (voir la section 11 bis).
+  « Style des semaines de match » : Progression maximale (programmes Belle fiche, numérotés) ou Progression +
+  victoire (programmes DEV), choix séparé pour l'équipe 1 et pour « Équipe 2 (B / réserve) et jeunes ». Ne
+  concerne que les équipes sur Match.
+  « Pré-saison (équipe 1) » : « Pré-saison automatique de l'équipe 1 », « Début à la main (facultatif) », « Garde »
+  (voir la section 11 bis).
   « Contrôle après envoi » : « Vérifier les semaines posées et reposer le programme s'il a disparu ».
-Page Calendrier (voir la section 11 bis)
-  Calendrier visuel sur deux mois (clic sur le premier puis le dernier jour), liste des phases posées, « Une
-  phase » : Carrière, Équipe, Programme, Style, Début, Fin (comprise), JJ/MM/AAAA ; « Ajouter », « Remplacer la
-  ligne choisie », « Supprimer la ligne choisie », « Effacer les phases de la carrière choisie », « Tout effacer ».
+Page Calendrier (refaite en v250 ; voir la section 11 bis)
+  Frise de toute la saison (une ligne par équipe), puis deux mois côte à côte pour l'équipe choisie : cliquez (ou
+  glissez) du premier au dernier jour, choisissez le programme, « Ajouter la phase ». Les phases posées sont des
+  barres nommées (un clic les ouvre pour les modifier) ; les jours ajoutés pour faire des semaines entières sont
+  hachurés, la pré-saison de l'équipe 1 aussi. Clavier : flèches, Entrée, Page préc./suiv., Origine, Échap.
 Page Notes
-  « Vue » : NA (note sur 20), GEN (note sur 99), Désactivé (aucune note affichée).
-  « Moteur de calcul », « Gardiens », « Calculer les notes automatiquement », « Rythme », « Jour (date du jeu) »,
-  « Attendre avant de lancer » (5, 10, 15, 30, 60 s), « Calcul discret ».
-  « Effectif relu chaque jour » : « Relire les notes de mon effectif chaque jour de jeu », « Championnat relu »
-  (chaque semaine, chaque jour, seulement avec le calcul complet), « Calcul complet imposé après » (2 à 12
-  semaines), « Relire aussi les autres équipes du club », « Colonne de condition (%) de mon effectif ».
-  « Championnat relu » propose aussi « Manuellement (Maj+F9 dans le jeu) » (v248).
-Page Colonnes et pastilles
-  Colonnes Note, Potentiel, Rang ; « Titres des colonnes » (Français : NA, GEN, RG / Anglais : CUR, OVR, RNK) ;
-  « Ajouter les colonnes d'elles-mêmes aux tableaux de joueurs » ; « Colorer les cellules de ces colonnes » ;
-  « Aperçu rapide au survol d'un joueur » ; « Pastilles sur la fiche du joueur » (chacun avec Note, Potentiel,
-  Rang). Une colonne recochée revient à côté des nôtres, sinon F11.
-Page Vue tactique
-  « Afficher sur les joueurs du terrain » (Note, Rang) ; « Afficher dans l'encadré « Remplaçants » » (Note, Rang).
-  Une case « Afficher » décochée au lancement du jeu : la recocher prend effet au lancement suivant.
+  « Calcul en cours » (%, temps restant, heure de fin). « Notes affichées » : « Vue » (NA sur 20, GEN sur 99,
+  Désactivé), « Moteur de calcul », « Gardiens ». « Calcul automatique » : « Calculer les notes automatiquement »,
+  « Rythme », « Jour (date du jeu) », « Attendre avant de lancer », « Calcul discret ». « Effectif relu chaque jour » :
+  « Relire les notes de mon effectif chaque jour de jeu », « Championnat relu » (chaque semaine, chaque jour,
+  seulement avec le calcul complet, Manuellement), « Calcul complet imposé après », « Relire aussi les autres
+  équipes du club », « Colonne de condition (%) de mon effectif ».
+Page Seuils RG (v254)
+  « Seuils RG de votre championnat » : la NA qu'il faut, poste par poste, pour chaque lettre (S, A, B, C, D) dans le
+  championnat de l'équipe 1. « Niveau de l'équipe 1 par poste » : RG moyen (S à E), meilleur RG et NA moyenne des
+  joueurs de l'équipe 1 à chaque poste ; un poste à C ou moins est le premier à renforcer. « Joueurs placés à un
+  autre poste » : « Joueur du club » (équipe 1, équipe B, moins de 18 à 23 ans, joueurs de champ ; liste remplie
+  après le premier calcul complet), « Poste où il joue », case « Recalculer aussi la note, la NA et le POT au poste choisi »
+  cochée d'office.
+  Pris en compte à la relecture quotidienne pour l'équipe 1, au calcul complet suivant pour les autres. Ces
+  seuils valent pour le championnat de l'équipe 1 : le RG d'un joueur de l'équipe B, d'un jeune ou d'un autre
+  championnat ne s'y compare pas (comparer sa NA).
+Page Affichage dans le jeu
+  « Colonnes dans les tableaux » : Note, Potentiel, Rang ; « Titres des colonnes » (Français : NA, GEN, RG /
+  Anglais : CUR, OVR, RNK) ; « Ajouter les colonnes d'elles-mêmes aux tableaux de joueurs » ; « Colorer les cellules
+  de ces colonnes ». « Aperçu rapide » et « Fiche du joueur » (pastilles), chacun avec Note, Potentiel, Rang.
+  « Vue tactique » : « Afficher sur les joueurs du terrain » et « Afficher dans l'encadré « Remplaçants » » (Note,
+  Rang). Une colonne recochée revient à côté des nôtres, sinon F11. Une case « Afficher » décochée au lancement du
+  jeu : la recocher prend effet au lancement suivant.
 Page Couleurs
-  Sous-onglets NA, GEN, RG, Conversion NA vers GEN ; « Remettre les couleurs d'origine » puis « Appliquer ».
+  Couleurs NA, GEN, RG et conversion NA vers GEN ; « Remettre les couleurs d'origine » puis « Appliquer ».
+Page Force des équipes (v252-v253)
+  Les équipes du championnat de chaque équipe du club classées par la note moyenne de leur meilleur onze (4-3-3,
+  chaque joueur à la place où il vaut le plus), avec les remplaçants et l'âge du onze ; votre club est surligné.
+  Apparaît après le prochain calcul complet, puis se met à jour à chacun.
 Page État et touches
-  « F9 : lancer ou arrêter le calcul des notes (Maj+F9 : championnat ; Ctrl+F9 : condition) » ; « F11 : ajouter nos colonnes au tableau affiché » ;
-  « Ne pas afficher la fenêtre BepInEx » (le journal reste écrit ; si BepInEx échoue à charger, il rouvre la
-  console) ; état du dernier et du prochain calcul, joueurs notés, programmes préparés pour l'équipe 2 et les
-  jeunes ; « Actualiser » ; « Ouvrir le journal du jeu » ; « Préparer un rapport de diagnostic… » (zip local, noms
-  et chemins masqués, contenu montré avant l'enregistrement, rien n'est envoyé : l'utilisateur le joint lui-même).
+  « Besoin d'aide ? » : « Copier le rapport pour l'aide » (court résumé : versions, réglages, semaine, dernières
+  erreurs ; nom, chemins et adresses masqués ; à coller soi-même sur Discord, rien n'est envoyé) et « Rapport
+  complet (zip)… » (tous les journaux, masqués, montrés avant l'enregistrement).
+  « Touches dans le jeu » : « F9 : lancer ou arrêter le calcul des notes (Maj+F9 : championnat ; Ctrl+F9 :
+  condition) », « Touche du calcul » (F5 à F9 ; une touche déjà prise par les vacances est refusée), « F11 : ajouter
+  nos colonnes au tableau affiché ».
   « Vacances par touches » (voir la section 11 ter) : « Partir en vacances avec des touches », touches de
   « Jusqu'au prochain match », « Un mois », « Une semaine », « Offres de transfert », « Vendre uniquement les
   joueurs sur la liste des transferts », « Utiliser la tactique de match actuelle », « Utiliser la sélection
   d'équipe si possible ».
+  « Fenêtre BepInEx (la console noire) » : « Ne pas afficher la fenêtre BepInEx » (le journal reste écrit ; si
+  BepInEx échoue à charger, il rouvre la console).
+  « Notes » : état du dernier et du prochain calcul, joueurs notés ; « Actualiser » ; « Ouvrir le journal du jeu ».
+  « Dossier et valeurs d'origine » : « Ouvrir le dossier des réglages », « Valeurs recommandées » (notes et
+  affichage d'origine ; entraînement et couleurs inchangés ; puis « Appliquer »).
+  « Mises à jour » : « Chercher une nouvelle version à l'ouverture » (une seule demande à GitHub ; le jeu, lui, ne
+  se connecte jamais).
 Page Crédits
 
 ====================================================================
@@ -279,10 +322,13 @@ Entraînement (passer de préférence par la fenêtre, qui écrit ces lignes ens
   phase10_team_b_mode=matches|physical|semipro|semiprep|prep1|prep2|prep36|off    équipe 2. Absent : matches.
   phase10_team_u19_mode=youth|myyouth|physical|semipro|semiprep|prep1|prep2|prep36|off
                                                         toutes les équipes de jeunes. Absent : youth.
-  phase10_style=efficacite|fulldev                      style des semaines de match, équipe 1 (Belle fiche |
-                                                        Dev Meta). Absent : efficacite.
+  phase10_style=efficacite|fulldev                      style des semaines de match, équipe 1 (Progression
+                                                        maximale = programmes Belle fiche | Progression +
+                                                        victoire = programmes DEV). Absent : efficacite.
   phase10_style_b=efficacite|fulldev                    idem pour l'équipe 2 et les jeunes. Absent : efficacite.
-  prepa_chaine=1|0, prepa_debut=AAAA-MM-JJ, prepa_garde=1|0     prépa chaînée (section 11 bis). Absents : 0, vide, 0.
+  prepa_chaine=1|0, prepa_debut=AAAA-MM-JJ, prepa_garde=1|0     pré-saison de l'équipe 1 (section 11 bis) :
+                                                        prepa_chaine=1 et prepa_debut vide = automatique.
+                                                        Absents : 0, vide, 0.
   effectif_quotidien=1|0        effectif relu chaque jour de jeu. Absent : 0.
   condition_pct=1|0             colonne COND (condition en %). Absent : 0.
   effectif_toutes_equipes=1|0   relire aussi la réserve et les jeunes. Absent : 0.
@@ -305,6 +351,12 @@ Vacances par touches (passer de préférence par la fenêtre, page État et touc
   vacances_liste, vacances_tactique, vacances_selection = 1|0     vendre seulement les joueurs listés, tactique
                                 de match actuelle, sélection d'équipe si possible. Absents : 0.
 
+Depuis la v254, une carrière qui a son fichier fm27_carrieres\<carrière>.txt y lit ses clés d'entraînement
+(phase10_apply, phase10_advisory, phase10_teamauto, phase10_keep, phase10_style, phase10_style_b,
+phase10_team1_mode, phase10_team_b_mode, phase10_team_b_default, phase10_team_u19_mode, prepa_chaine, prepa_debut,
+prepa_garde) ; une clé vide doit y rester écrite (sinon la valeur du fichier commun revient). Une carrière sans
+fichier suit fm27explorer_colonne.txt, qui garde les derniers réglages appliqués. Passer par la fenêtre.
+
 Revenir au fichier d'origine : jeu fermé, renommer le fichier (par exemple en .ancien) ; il est recréé avec les
 valeurs d'une installation neuve au lancement suivant (l'entraînement redevient désactivé).
 
@@ -317,7 +369,8 @@ Relu pendant que le jeu tourne, environ une fois par seconde après un changemen
   frequence=1s        1s (chaque semaine), 2s (2 semaines), 1m, 3m, 6m (mois), 1a (année). Défaut : 1s.
   attente=15          secondes sans changement de date avant de lancer. Défaut : 15.
   garder=12           nombre d'extractions gardées dans le dossier « exports » (0 = toutes).
-  touche_f9=1|0       0 : F9 est laissée au jeu.
+  touche_f9=1|0       0 : la touche du calcul est laissée au jeu.
+  touche_calcul=F9    touche du calcul : F5, F6, F7, F8 ou F9 (Maj et Ctrl la suivent). Défaut : F9.
   touche_f11=1|0      0 : F11 est laissée au jeu.
   notes_gardees=1|0   garder les notes de chaque partie. 0 : recalcul au retour.
   calcul_jeu=2        doit rester à 2, sinon les notes ne sont plus calculées ou plus affichées.
@@ -385,7 +438,7 @@ Contenu complet d'origine :
 ====================================================================
 11. ENTRAÎNEMENT AUTOMATIQUE
 ====================================================================
-Désactivé à l'installation. Activé, le mod pose un programme pour la semaine en cours et la suivante, pour
+Éteint tant qu'il n'est pas coché (les trois questions du premier lancement proposent de l'activer). Activé, le mod pose un programme pour la semaine en cours et la suivante, pour
 chaque équipe dont le mode n'est pas « off ». Le programme posé ne reste que si l'utilisateur sauvegarde sa
 partie. « Contrôle après envoi » : le mod relit les semaines et renvoie un programme disparu, 2 fois au plus ;
 ce n'est pas un verrou.
@@ -424,28 +477,40 @@ Le contenu d'un .fmf n'est pas du texte : il se modifie dans le jeu, pas dans un
 
 Vérification : le mod relit la semaine posée et juge par familles de séances (heuristique). Pour les jeunes, une
 semaine avec match à l'extérieur sans séance de préparation est notée « non vérifiable » ; la même situation à
-domicile peut être signalée « à vérifier » à tort.
+domicile peut être signalée « à vérifier » à tort. Programmes sans séances de référence (PREP, SEMI PRO, programmes
+de l'utilisateur) : depuis la v254, confirmés par le nom du programme posé sur la semaine, lu dans le calendrier du
+jeu (journal : « CONFORME (nom du programme lu dans le calendrier : … ) ») ; sans ce nom, « Posé, sans preuve ».
+« Cette semaine » (page Entraînement, fichier fm27_semaine.txt) montre le résultat pour chaque équipe.
+Réglages par carrière (v254) : après le chargement d'une partie, le mod attend de reconnaître la carrière (12 à
+90 secondes) avant de poser un programme, puis applique les réglages de cette carrière.
 
 ====================================================================
-11 bis. NOUVEAUTÉS v242 : CALENDRIER, PRÉPA CHAÎNÉE, EFFECTIF RELU
+11 bis. CALENDRIER, PRÉ-SAISON, EFFECTIF RELU
 ====================================================================
 Calendrier (page Calendrier ; fichier BepInEx\config\fm27_calendrier.txt, écrit par la fenêtre, lu par le mod)
   Une ligne par phase :
     phase=<carrière|*>|<1|2|jeunes>|<début AAAA-MM-JJ>|<fin AAAA-MM-JJ>|<programme>[|<style efficacite|fulldev>]
   Une équipe suit tel programme entre deux dates du jeu (fin comprise), quel que soit le mode choisi sur la page
   Entraînement. Une phase s'applique aux semaines lundi-dimanche qu'elle touche (début en dimanche = semaine
-  suivante). Deux phases de la même équipe ne se chevauchent pas. Une phase de l'équipe 1 l'emporte sur la prépa
-  chaînée (la fenêtre avertit). Le style ne vaut que pour le programme « matches ». Les programmes cités doivent
+  suivante). Deux phases de la même équipe ne se chevauchent pas. Une phase de l'équipe 1 l'emporte sur la
+  pré-saison (la fenêtre avertit). Le style ne vaut que pour le programme « matches ». Les programmes cités doivent
   exister dans le dossier schedules du jeu. L'entraînement automatique doit être activé, l'équipe pas sur « off ».
   Sans phase, rien ne change. « carrière » : celle de l'utilisateur est proposée une fois le jeu lancé avec le mod
   (fichier fm27_carriere.txt) ; « * » = toutes.
-Prépa chaînée (équipe 1 sur « matches », six semaines à partir de prepa_debut)
-  SEM 1 : PREP - Dim - SEM 1 - AJV ; SEM 2 : PREP - Dim - SEM 2 - AJV ; puis SEM 3-6 : PREP - Mer Dim - SEM 3-6 -
-  AJV pour les semaines restantes ; ensuite le style choisi reprend. Les noms PREPA SEM 1 / PREPA SEM 2 / PREPA
-  SEM 3-6 que l'utilisateur aurait créés sont acceptés aussi. Le début est réglé à la main (pas de détection) ; un
-  début en dimanche ouvre la semaine suivante. Garde (prepa_garde, éteinte par défaut) : garde le programme du
-  style si un match tombe un jour que la prépa ne prévoit pas (SEM 1 et 2 : aucun match ; SEM 3-6 : mercredi et
-  dimanche). Si un des trois fichiers manque, la fenêtre le dit.
+Pré-saison de l'équipe 1 (prepa_chaine=1 ; équipe 1 sur « matches », semi-pro : SEMI PRO PREPA)
+  Automatique depuis la v254 (prepa_debut vide) : calée sur le premier match officiel de l'équipe 1 lu dans le jeu
+  (le jeu dit lui-même quels matchs sont des amicaux). Elle commence à la première semaine qui n'est pas une trêve
+  de l'effectif, au plus six semaines avant la semaine de ce match : six semaines = SEM 1, SEM 2, puis SEM 3-6 ;
+  cinq = SEM 2 sautée ; quatre ou moins = SEM 3-6 seulement. Trêve pas lue dans les 20 secondes : le compte se fait
+  sans elle. Dès la semaine du premier match officiel, le style choisi reprend.
+  Programmes : PREP - Dim - SEM 1 - AJV, PREP - Dim - SEM 2 - AJV, PREP - Mer Dim - SEM 3-6 - AJV (fournis) ; les
+  noms PREPA SEM 1 / PREPA SEM 2 / PREPA SEM 3-6 que l'utilisateur aurait créés servent si ceux-là manquent.
+  Date à la main (prepa_debut) : l'emporte toujours, bornée à six semaines ; une date trop ancienne ne fait rien mais
+  bloque l'automatique (la fenêtre l'écrit en rouge) : la vider pour revenir à l'automatique. Un début en dimanche
+  ouvre la semaine suivante. Fatigue : non prise en compte (repousser le début à la main si besoin).
+  Garde (prepa_garde, éteinte par défaut) : garde le programme du style si un match tombe un jour que la prépa ne
+  prévoit pas (SEM 1 et 2 : aucun match ; SEM 3-6 : mercredi et dimanche). Si un des trois fichiers manque, la
+  fenêtre le dit.
 Effectif relu chaque jour (éteint par défaut ; premier calcul complet nécessaire)
   Chaque jour de jeu, jeu au repos : les notes de l'équipe 1 sont relues (et, selon division_frequence, celles de
   son championnat), fusionnées dans le dernier calcul complet, rangs RG recalculés. Les seuils de couleur
@@ -481,10 +546,27 @@ v249 : nouveau moteur des notes par défaut, « HG22 (test du 05/12) + Purity »
   rechargement d'une partie (« ce fichier ne peut pas être chargé »).
 
 ====================================================================
+11 quater. NOUVEAUTÉS v250 À v254
+====================================================================
+v250 : page Calendrier refaite (frise de la saison, deux mois, clic ou glisser, phases en barres nommées).
+v251 : POT des gardiens à partir de 22 ans (table propre aux gardiens) ; les deux modules changent.
+v252 : suivi des joueurs par carrière (BepInEx\config\fm27_suivi, environ 0,6 Mo par relevé mensuel) ; page
+  « Force des équipes ».
+v253 : présentation de la fenêtre refaite (pages à gauche, en-tête, « Fermer » et « Appliquer » en bas) ; styles
+  renommés « Progression maximale » (Belle fiche) et « Progression + victoire » (DEV).
+v254 : « Cette semaine » en direct ; « Copier le rapport pour l'aide » ; lien « Nouvelle version » (une demande à
+  GitHub, coupable) ; trois questions au premier lancement ; réglages d'entraînement par carrière ; touche du calcul
+  au choix (F5 à F9) ; RG par meilleur poste et page « Seuils RG » (seuils, niveau de l'équipe 1 par poste, joueurs
+  placés à un autre poste) ; pré-saison automatique calée sur le premier match officiel et la trêve de l'effectif ;
+  programmes personnels confirmés par leur nom ; nouveau logo.
+  Après la mise à jour, le prochain calcul complet (automatique, ou F9 tout de suite) donne le nouveau RG et la
+  liste des joueurs du club de la page Seuils RG.
+
+====================================================================
 12. DÉPANNAGE
 ====================================================================
 Le mod ne se charge pas
-  - Le jeu est-il en 27.1.1 ou 27.2.0 ? L'installateur a-t-il fini sans erreur ?
+  - Le jeu est-il en 27.2.0 ? L'installateur a-t-il fini sans erreur ?
   - <JEU>\BepInEx\LogOutput.log existe-t-il et mentionne-t-il « L'Adjoint 27 » ? Que dit ErrorLog.log ?
   - Un antivirus a-t-il mis winhttp.dll en quarantaine ?
   - Premier lancement : Internet disponible ?
@@ -493,7 +575,9 @@ Pas de colonnes
 Pas de notes (colonnes vides)
   - Ouvrir une liste de joueurs, F9, attendre plusieurs minutes ; page « État et touches ».
   - calcul_jeu=2 dans fm27explorer_notes.txt.
-  - Gardiens sans POT : normal.
+  - Gardiens sans POT : normal sous 22 ans (et sans MMAX à tout âge).
+F9 ne fait rien, ou lance aussi un autre mod (KiniTool par exemple)
+  - État et touches > « Touche du calcul » : choisir F5 à F8 ; ou décocher la touche (le calcul part aussi seul).
 Aucun programme posé
   - phase10_apply, phase10_advisory, phase10_teamauto à 1 ; mode de l'équipe différent de off.
   - Le fichier attendu existe-t-il dans « schedules » ? Lire (sans les modifier) BepInEx\config\PHASE10_APPLY_LOG.txt
@@ -508,8 +592,9 @@ Un jeune dépasse son POT
 Tout désinstaller pour comparer : Retirer.cmd, puis vérifier que le problème persiste sans le mod.
 Quelques avertissements dans LogOutput.log sont normaux ; ErrorLog.log vide est bon signe.
 
-Pour signaler un problème à l'auteur : ce qui était fait, une capture, LogOutput.log et ErrorLog.log (à relire
-avant envoi).
+Pour signaler un problème à l'auteur : État et touches > « Copier le rapport pour l'aide », coller le rapport
+(Ctrl+V) avec ce qui était fait et une capture. Pour un souci difficile : LogOutput.log et ErrorLog.log, ou
+« Rapport complet (zip)… » (à relire avant envoi).
 
 ====================================================================
 13. RECETTES
@@ -527,6 +612,10 @@ avant envoi).
 « Partir en vacances avec une touche » État et touches > Vacances par touches (copie de la sauvegarde avant)
 « Revoir la fenêtre noire »          décocher « Ne pas afficher la fenêtre BepInEx »
 « Couleurs d'origine »               Couleurs > « Remettre les couleurs d'origine » > Appliquer
+« Une autre touche que F9 »          État et touches > Touche du calcul. Fichier notes : touche_calcul=F8
+« Il joue ailier, je le fais jouer en pointe »   Seuils RG > Joueurs placés à un autre poste (après un calcul complet)
+« Ma pré-saison commence le 15/07 »  Entraînement > Pré-saison > Début à la main : 15/07/2026 ; vider pour l'automatique
+« Plus de recherche de mise à jour » État et touches > Mises à jour : décocher
 
 ====================================================================
 14. CRÉDITS

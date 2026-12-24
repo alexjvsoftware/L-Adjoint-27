@@ -1,6 +1,7 @@
 // Entraînement automatique : règles pures (aucune dépendance au jeu), vérifiées par ReglesHarness.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 
 namespace FM27Explorer;
@@ -90,6 +91,33 @@ internal static class Phase10Rules
         return dow == 6 ? d.AddDays(1) : d.AddDays(-dow);   // un dimanche ouvre la semaine suivante (« Dim - SEM 1 »)
     }
 
+    // v254f : trêve de l'effectif. Le calendrier du jeu affiche un texte à la place des séances pendant la trêve (WeekOverrideText,
+    // prouvé en jeu le 24/12/2026 : « Trêve de fin saison de l'effectif » sur la semaine du 22/06/2026, vide dès le 29/06). C'est la
+    // présence d'un texte qui compte, pas le mot : la langue du jeu change. Semaines lues : celles des six semaines avant la semaine du
+    // premier officiel, jusqu'à la semaine décidée comprise. overrideText : texte de la semaine ("" : séances normales ; null : pas
+    // encore lu, unknown vaut alors vrai). Retour : lundi qui suit la dernière semaine en trêve ; MinValue : aucune trêve lue.
+    internal static List<DateTime> TreveWeeks(DateTime firstOfficial, DateTime monday)
+    {
+        var weeks = new List<DateTime>();
+        if (firstOfficial == DateTime.MinValue) return weeks;
+        var official = firstOfficial.Date.AddDays(-(((int)firstOfficial.DayOfWeek + 6) % 7));
+        for (var m = official.AddDays(-42); m <= monday.Date && m < official; m = m.AddDays(7)) weeks.Add(m);
+        return weeks;
+    }
+
+    internal static DateTime AfterTreve(DateTime firstOfficial, DateTime monday, Func<DateTime, string> overrideText, out bool unknown)
+    {
+        unknown = false;
+        var last = DateTime.MinValue;
+        foreach (var m in TreveWeeks(firstOfficial, monday))
+        {
+            var text = overrideText?.Invoke(m);
+            if (text == null) { unknown = true; continue; }
+            if (text.Trim().Length > 0) last = m;
+        }
+        return last == DateTime.MinValue ? DateTime.MinValue : last.AddDays(7);
+    }
+
     // Jours de match que le programme de chaque étape prévoit : aucun pour SEM 1 et SEM 2, mercredi et dimanche pour SEM 3-6
     private static bool PrepaDayAllowed(string mode, string day) =>
         mode == "prep36" && (day == "Mer" || day == "Dim");
@@ -111,6 +139,55 @@ internal static class Phase10Rules
         else mode = "prep36";
         why = "semaine " + (n + 1) + "/" + length + " de la prépa : " + mode;
         if (guard && !string.IsNullOrWhiteSpace(matches))
+            foreach (var day in matches.Split(','))
+                if (!PrepaDayAllowed(mode, day.Trim()))
+                { why = "match le " + day.Trim() + " : jour non prévu par " + mode + " (garde), programme du style conservé"; return ""; }
+        return mode;
+    }
+
+    // v254b : prépa calée sur le premier match officiel de la saison (Competition.IsFriendly lu dans la liste des matchs).
+    // start : date réglée à la main (DateTime.MinValue : aucune) ; elle prime toujours sur l'automatique. firstOfficial : premier
+    // match officiel de la saison (MinValue : pas encore lu). Sans date : les 6 semaines qui précèdent la semaine de ce match
+    // (SEM 1, SEM 2, SEM 3-6 quatre fois). Avec une date : de cette date jusqu'à ce match, six semaines au plus (une date d'une
+    // saison passée ne fait donc rien) ; 5 semaines : SEM 2 sautée, 4 ou moins : SEM 3-6 seulement. Dès la semaine du premier match officiel, la saison
+    // (le style choisi) reprend. semiPro : SEMI PRO PREPA pour toutes les semaines de la prépa.
+    // v254f : afterTreve : lundi de la première semaine sans trêve de l'effectif avant le premier officiel (Phase10Rules.AfterTreve ;
+    // MinValue : aucune trêve lue, règle d'avant). Sans date à la main, la prépa part de cette semaine quand elle tombe après le début
+    // des six semaines : 5 semaines, SEM 2 sautée ; 4 ou moins, SEM 3-6, comme une date à la main. La date à la main prime toujours.
+    internal static string PrepaWeek(DateTime start, DateTime firstOfficial, DateTime monday, string matches, bool guard, bool semiPro, out string why,
+                                     DateTime afterTreve = default)
+    {
+        why = "";
+        bool manual = start != DateTime.MinValue;
+        if (firstOfficial == DateTime.MinValue)
+        {
+            if (!manual) { why = "premier match officiel pas encore lu"; return ""; }
+            var m = PrepaMode(start, "6", monday, matches, guard, out why);   // date à la main, match officiel inconnu : six semaines
+            return semiPro && m.Length > 0 ? "semiprep" : m;
+        }
+        var official = firstOfficial.Date.AddDays(-(((int)firstOfficial.DayOfWeek + 6) % 7));   // lundi de la semaine du match
+        monday = monday.Date;
+        if (monday >= official) { why = "saison : premier match officiel le " + firstOfficial.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture); return ""; }
+        var first = manual ? PrepaFirstMonday(start) : official.AddDays(-42);
+        bool treve = false;
+        if (!manual && afterTreve != DateTime.MinValue)
+        {
+            var after = afterTreve.Date.AddDays(-(((int)afterTreve.DayOfWeek + 6) % 7));
+            if (after > first) { first = after; treve = true; }
+        }
+        if (manual && first >= official) { why = "date de début réglée à la main après le premier match officiel"; return ""; }
+        if (treve && first >= official) { why = "trêve de l'effectif jusqu'à la semaine du premier match officiel : pas de prépa"; return ""; }
+        int n = (int)Math.Floor((monday - first).TotalDays / 7.0);
+        if (n < 0) { why = "avant la prépa"; return ""; }
+        if (n >= 6) { why = "prépa terminée"; return ""; }
+        int length = Math.Min(6, (int)Math.Round((official - first).TotalDays / 7.0));
+        string mode;
+        if (semiPro) mode = "semiprep";
+        else if (length >= 6) mode = n == 0 ? "prep1" : n == 1 ? "prep2" : "prep36";
+        else if (length == 5) mode = n == 0 ? "prep1" : "prep36";
+        else mode = "prep36";
+        why = "semaine " + (n + 1) + "/" + length + " de la prépa " + (manual ? "(date réglée à la main)" : treve ? "(automatique, après la trêve)" : "(automatique)") + " : " + mode;
+        if (guard && !semiPro && !string.IsNullOrWhiteSpace(matches))
             foreach (var day in matches.Split(','))
                 if (!PrepaDayAllowed(mode, day.Trim()))
                 { why = "match le " + day.Trim() + " : jour non prévu par " + mode + " (garde), programme du style conservé"; return ""; }
@@ -345,6 +422,19 @@ internal static class Phase10Rules
 
     // Délai laissé au jeu après un envoi avant de relire la semaine : sinon on lirait encore l'ancienne
     internal static bool ReadyToRead(double secondsSinceSent) => secondsSinceSent >= 5;
+
+    // v254g : le programme posé porte-t-il le nom du fichier envoyé ? (« PREP - Dim - SEM 1 - AJV.fmf » et le nom lu dans le
+    // calendrier « PREP - Dim - SEM 1 - AJV »). Casse et espaces autour ignorés ; un nom vide ou différent ne prouve rien.
+    internal static bool SameSchedule(string file, string scheduleName)
+    {
+        if (string.IsNullOrWhiteSpace(file) || string.IsNullOrWhiteSpace(scheduleName)) return false;
+        var f = file.Trim();
+        if (f.EndsWith(".fmf", StringComparison.OrdinalIgnoreCase)) f = f.Substring(0, f.Length - 4);
+        return string.Equals(f.Trim(), scheduleName.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    // v254g : un programme personnel dont le nom n'est pas encore lu : on relit pendant 20 s après l'envoi avant de conclure
+    internal static bool WaitScheduleName(double secondsSinceSent) => secondsSinceSent < 20;
 
     // Une relecture de semaine ne dit quelque chose du programme posé que si elle contient des séances
     // d'entraînement : certaines vues du jeu ne montrent que les matchs.

@@ -1,6 +1,6 @@
 # Tuto 1 : utiliser L'Adjoint 27
 
-Version d'essai (v249) · Football Manager 27 versions 27.1.1 et 27.2.0 · Windows
+Version d'essai (v254) · Football Manager 27 version 27.2.0 · Windows
 
 L'Adjoint 27 ajoute des notes de joueurs dans le jeu et peut poser les programmes d'entraînement à votre place. Mod **non officiel**, sans lien avec Sports Interactive ni SEGA.
 
@@ -16,7 +16,8 @@ L'Adjoint 27 ajoute des notes de joueurs dans le jeu et peut poser les programme
 1. Fermez le jeu.
 2. Lancez `Installer_Adjoint_27.exe`, vérifiez le dossier du jeu, cliquez « Installer ». (Autre façon : décompressez `Adjoint_27.zip` et lancez `Installer.cmd`.)
 3. Windows peut avertir « éditeur inconnu », le fichier n'étant pas signé : vérifiez que vous l'avez pris sur la page officielle.
-4. Lancez le jeu. La première fois, une fenêtre noire s'ouvre pendant la préparation : **ne la fermez pas**. C'est long (environ 3 minutes sur un portable, écran figé), c'est normal, une seule fois. Elle disparaît quand le mod est chargé.
+4. Ouvrez `Adjoint 27 - Reglages.exe` (dans le dossier du jeu) : trois questions (club professionnel ou semi-pro, deuxième équipe, langue du jeu) préparent vos réglages. Cliquez « Préparer mes réglages », puis « Appliquer ». (« Passer » est possible.)
+5. Lancez le jeu. La première fois, une fenêtre noire s'ouvre pendant la préparation : **ne la fermez pas**. C'est long (environ 3 minutes sur un portable, écran figé), c'est normal, une seule fois. Elle disparaît quand le mod est chargé.
 
 D'autres mods ? Un BepInEx 6 (IL2CPP) déjà là est gardé et seul l'Adjoint est ajouté (pas encore essayé avec d'autres mods). Un chargeur d'un autre type : rien n'est installé.
 
@@ -27,20 +28,22 @@ Windows bloque Documents pour le jeu (« Accès contrôlé aux dossiers ») ? FM
 ## Premiers pas
 
 1. Chargez ou créez une partie.
-2. Ouvrez une liste de joueurs (votre effectif, par exemple).
-3. Laissez faire, ou appuyez sur **F9** pour lancer le calcul des notes (F9 à nouveau l'arrête).
+2. Laissez faire : le premier calcul des notes démarre seul (le plus long). Vous pouvez aussi appuyer sur **F9** pour le lancer (F9 à nouveau l'arrête).
 
-Le calcul prend du temps, surtout avec une grande base. Pendant ce temps, la fenêtre de réglages (page « Notes » et titre de la fenêtre) montre le %, le temps restant et l'heure de fin ; mieux vaut ne pas jouer. Il ralentit de lui-même quand vous utilisez la souris ou le clavier (« Calcul discret », réglable : décoché, il va à pleine vitesse). Ensuite il se refait tout seul chaque semaine de jeu (réglable).
+Pendant le calcul, la fenêtre de réglages (page « Notes » et titre de la fenêtre) montre le %, le temps restant et l'heure de fin ; mieux vaut ne pas jouer. Il ralentit de lui-même quand vous utilisez la souris ou le clavier (« Calcul discret », réglable : décoché, il va à pleine vitesse). Ensuite il se refait tout seul chaque semaine de jeu (réglable).
 
 - **Maj+F9** : relire le championnat tout de suite (avec « Effectif relu chaque jour » activé)
 - **Ctrl+F9** : relire la condition (colonne COND) tout de suite, même pendant un calcul
+- F9 déjà pris par un autre mod ? Choisissez une autre touche (F5 à F8) : page « État et touches », « Touche du calcul ».
 
 ## Les notes
 
 - **NA** : niveau actuel sur 20 (ou **GEN** sur 99, au choix)
-- **POT** : potentiel (les gardiens n'en ont pas). Il faut une carrière créée avec le petit éditeur intégré au jeu activé (gratuit), sinon la colonne reste vide.
-  Depuis la v248, c'est le niveau que le joueur ne dépassera pas, 9 fois sur 10, au sommet de sa carrière, d'après son âge et son potentiel restant. Environ 1 joueur sur 10 le dépasse quand même (temps de jeu, blessures, hasard) : c'est voulu. Pour un jeune, il vise le sommet de carrière, pas la saison prochaine : sur 2 ou 3 ans il paraît généreux. Après 30 ans, POT = NA le plus souvent.
-- **RG** : rang de S à E, le niveau du joueur par rapport à son championnat. Il est comparé aux joueurs du même poste quand ils sont au moins 30, sinon à tout le championnat.
+- **POT** : potentiel. Il faut une carrière créée avec le petit éditeur intégré au jeu activé (gratuit), sinon la colonne reste vide.
+  C'est le niveau que le joueur ne dépassera pas, 9 fois sur 10, au sommet de sa carrière, d'après son âge et son potentiel restant. Environ 1 joueur sur 10 le dépasse quand même (temps de jeu, blessures, hasard) : c'est voulu. Pour un jeune, il vise le sommet de carrière, pas la saison prochaine : sur 2 ou 3 ans il paraît généreux. Après 30 ans, POT = NA le plus souvent.
+  Gardiens : POT à partir de 22 ans seulement.
+- **RG** : rang de S à E, le niveau du joueur comparé aux joueurs de son championnat qui ont le **même meilleur poste** (depuis la v254). Un poste qui a moins de 30 joueurs est comparé avec les postes voisins.
+  Page « Seuils RG » : la NA qu'il faut pour chaque lettre, poste par poste, et le niveau de votre équipe 1 à chaque poste.
 
 ## Où les voir
 
@@ -48,14 +51,17 @@ Le calcul prend du temps, surtout avec une grande base. Pendant ce temps, la fen
 - **Aperçu rapide** : survolez un joueur.
 - **Fiche du joueur** : des pastilles affichent ses notes (pas sur les écrans d'offre de transfert et de contrat).
 - **Vue tactique** : sur les joueurs du terrain et dans l'encadré « Remplaçants ».
+- **Force des équipes** (fenêtre de réglages) : les équipes de votre championnat classées par leur meilleur onze, après chaque calcul complet.
 
-## Entraînement automatique (désactivé au départ)
+## Entraînement automatique
 
-1. Ouvrez `Adjoint 27 - Reglages.exe`, dans le dossier du jeu.
-2. Onglet **Entraînement** : cochez la case d'activation.
-3. Cliquez sur **Appliquer**.
+Coché par les trois questions du premier lancement (case « Activer l'entraînement automatique »). Sinon : page **Entraînement**, case « Entraînement automatique », puis **Appliquer**.
 
 Le mod pose alors les programmes de la semaine en cours et de la suivante : selon les matchs pour l'équipe 1 et l'équipe B, programme jeunes pour les jeunes.
+
+- **Cette semaine** (page Entraînement) : pour chaque équipe, ce qui est posé, pourquoi, et « Vérifié » quand le mod a relu la semaine dans le jeu.
+- **Pré-saison automatique** de l'équipe 1 : semaine 1, semaine 2, puis semaines 3 à 6, calée sur votre premier match officiel. Une date « Début à la main » l'emporte si vous en mettez une.
+- **Chaque carrière garde ses réglages** d'entraînement.
 
 ⚠️ L'équipe B est gérée elle aussi : choisissez « Désactivé » si vous voulez vous en occuper.
 
@@ -63,14 +69,13 @@ Le mod pose alors les programmes de la semaine en cours et de la suivante : selo
 
 Pour aller plus loin (détails dans le Tuto 2) :
 
-- **Style des semaines de match** : Belle fiche (Meta + Efficacité) ou Dev Meta (Full Dev v2)
-- **Prépa chaînée** : SEM 1, SEM 2, puis SEM 3-6 sur six semaines pour l'équipe 1
+- **Style des semaines de match** : Progression maximale (programmes Belle fiche) ou Progression + victoire (programmes DEV)
 - **Calendrier** : un programme précis pour une équipe entre deux dates du jeu
 - **Effectif relu chaque jour** et colonne **COND** (condition en %)
 
 ## Mise à jour
 
-Fermez le jeu et relancez l'installateur de la nouvelle version : réglages et notes sont gardés.
+Fermez le jeu et la fenêtre de réglages, puis lancez l'installateur de la nouvelle version : réglages et notes sont gardés. La fenêtre de réglages signale une nouvelle version par un lien « Nouvelle version : télécharger » en haut (une seule demande à GitHub à l'ouverture ; rien n'est téléchargé tout seul ; à couper dans « État et touches »).
 
 ## Vacances par touches (éteintes au départ)
 
@@ -96,13 +101,12 @@ Jeu fermé, bouton « Retirer le mod » de l'installateur, ou `Retirer.cmd`. Vos
 
 ## Un problème ?
 
-Signalez-le sous le post Discord avec :
+Page « État et touches », bouton **Copier le rapport pour l'aide**, puis collez-le (Ctrl+V) sous le post Discord avec :
 
 - ce que vous faisiez au moment du problème
 - une capture d'écran
-- les fichiers `BepInEx\LogOutput.log` et `BepInEx\ErrorLog.log` (dossier du jeu)
 
-Relisez ces journaux avant de les envoyer : ils peuvent contenir le nom de votre compte Windows et des noms de joueurs de votre partie.
+Le rapport masque votre nom, vos chemins et vos adresses ; rien n'est envoyé tout seul. Pour un souci difficile : les fichiers `BepInEx\LogOutput.log` et `BepInEx\ErrorLog.log` (dossier du jeu), ou « Rapport complet (zip)… ». Relisez-les avant de les envoyer : ils peuvent contenir des noms de joueurs de votre partie.
 
 Merci de ne pas republier le paquet ailleurs.
 

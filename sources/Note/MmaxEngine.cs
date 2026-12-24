@@ -250,6 +250,46 @@ internal sealed class MmaxEngine
         return Growth90[i, j];
     }
 
+    // v251 (20/12/2026) : POT des gardiens, à partir de 22 ans seulement. Progression de la note (points sur 20) jusqu'au
+    // sommet que 92 % des gardiens n'ont pas dépassée, selon l'âge et PA - CA (0-11, 12 et plus) : monde public
+    // « Unemployed » (27.0.0) relu hors jeu en 2026, 2031 et 2036, 2 574 gardiens de 22 ans et plus. Contrôle croisé
+    // (moitié des gardiens contre l'autre) : 5,8 à 8,6 % dépassent le POT selon la tranche d'âge (22-23, 24-26, 27-29).
+    // Moins de 22 ans : pas de POT (100 à 160 gardiens par tranche, 3 à 30 % de dépassement selon la moitié essayée).
+    // Pas de MMAX gardien : pas de modèle de trajectoire, le POT est la table seule.
+    public const int KeeperMinimumAge = 22;
+    private static readonly int[] KeeperAgeTop = { 22, 23, 25, 27 };   // 28 ans et plus : plus de progression
+    private static readonly double[,] KeeperGrowth92 =
+    {
+        { 0.4, 0.9 },   // 22 ans
+        { 0.4, 0.9 },   // 23
+        { 0.4, 0.6 },   // 24-25
+        { 0.4, 0.5 },   // 26-27
+    };   // colonnes : PA - CA 0-11, 12 et plus
+
+    public static double KeeperGrowth(int age, int gap)
+    {
+        int i = Array.FindIndex(KeeperAgeTop, top => age <= top);
+        return age < KeeperMinimumAge || i < 0 ? 0.0 : KeeperGrowth92[i, Math.Max(0, gap) <= 11 ? 0 : 1];
+    }
+
+    // POT d'un gardien sur 100 (niveau non arrondi), ou null : moins de 22 ans, âge, CA ou PA non lus
+    public static double? KeeperPot(double level, int age, int ca, int pa)
+    {
+        if (age < KeeperMinimumAge || ca <= 0 || pa <= 0) return null;
+        return Math.Max(level, Math.Min(100.0, level + KeeperGrowth(age, pa - ca) * 5.0));
+    }
+
+    // Âge, CA et PA d'un gardien lus dans le jeu ; null si l'un manque
+    public static (int Age, int Ca, int Pa)? ReadKeeper(Func<string, string> cell)
+    {
+        if (!TryRead(cell("Age"), out int age) || !TryRead(cell("PlayerCurrentAbility"), out int ca)
+            || !TryRead(cell("PlayerPotentialAbility"), out int pa)) return null;
+        return (age, ca, pa);
+    }
+
+    public static double? KeeperPot(Func<string, string> cell, double level) =>
+        ReadKeeper(cell) is var (age, ca, pa) ? KeeperPot(level, age, ca, pa) : null;
+
     private static double Calibrate(MmaxPlayer p, double level, double model)
     {
         double table = Math.Min(100.0, level + Growth(p.Age, p.Pa - p.Ca) * 5.0);
